@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Age of Mythology for Windows Media Player 7 (2002)</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/aom.css">
+</head>
+<body class="aom-body">
+
+<!-- RETRO NAV SWITCHER -->
+<nav class="retro-nav-bar">
+    <div class="retro-nav-brand"><span class="live-dot"></span> PIRATE WEB RADIO</div>
+    <div class="retro-nav-links">
+        <a href="index.html" class="retro-nav-pill">📻 SHARP GF-9494</a>
+        <a href="televideo.html" class="retro-nav-pill">📺 TELEVIDEO</a>
+        <a href="corona.html" class="retro-nav-pill">💎 Y2K CORONA</a>
+        <a href="alienware.html" class="retro-nav-pill">👽 ALIENWARE INVADER</a>
+        <a href="xbox.html" class="retro-nav-pill">🟢 XBOX 2002</a>
+        <a href="aom.html" class="retro-nav-pill active">🐺 AGE OF MYTHOLOGY</a>
+        <a href="cdj100s.html" class="retro-nav-pill">💿 CDJ-100S</a>
+        <a href="technics.html" class="retro-nav-pill">🎛️ TECHNICS 1200</a>
+    </div>
+</nav>
+
+<!-- CORE AUDIO & LOCAL MP3/WAV OPEN DIALOG -->
+<audio id="aom-audio" src="test-track.mp3" preload="auto"></audio>
+<input type="file" id="aom-file-input" accept="audio/*" hidden>
+
+<!-- CLASSIC WINDOWS 2000 / WMP7 FLOATING PIXEL TOOLTIP -->
+<div id="wmp7-tooltip" class="wmp7-tooltip" hidden></div>
+
+<!-- ==========================================================================
+     SINGLE CENTERED YEAR-2002 WINDOWS MEDIA PLAYER 7 SKIN STAGE
+     On load, ONLY the sculpted Golden Head of Anubis (mainView 282x397) is visible.
+     Clicking the sculpted WMP7 buttons ON Anubis toggles its authentic 2002
+     frameless sub-windows (eqView, plView, contentView, videoView), just like WMP7.
+     ========================================================================== -->
+<main class="wmp7-desktop-stage" id="wmp7-desktop-stage">
+
+    <!-- ======================================================================
+         CENTRAL HERO SKIN: mainView (Exact 282x397 coordinates from aom.wms)
+         ====================================================================== -->
+    <div class="wmp7-anubis-skin" id="wmp7-anubis-skin">
+        <div class="anubis-main-view" id="anubis-main-view">
+
+            <!-- mainBack (left:0, top:0, 282x397, zIndex:10) -->
+            <div class="anubis-main-back"></div>
+
+            <!-- eyeGlow (left:72, top:52, 138x94, zIndex:15) -->
+            <div class="anubis-eye-glow" id="anubis-eye-glow"></div>
+
+            <!-- visMask (left:40, top:171, 203x142, zIndex:15, clipped by vis_mask_alpha.png) -->
+            <div class="anubis-orb-vis-mask" id="anubis-orb-vis-mask">
+                <canvas id="anubis-orb-canvas" width="203" height="142"></canvas>
+            </div>
+
+            <!-- aomLogo (left:70, top:217, 147x57, zIndex:20) -->
+            <button type="button" class="anubis-aom-logo" id="btn-anubis-logo" data-wmp-tip="Enter the Age of Mythology"></button>
+
+            <!-- visNavButtons (left:49, top:233, 188x24, zIndex:21) -->
+            <div class="anubis-vis-nav" id="anubis-vis-nav">
+                <button type="button" class="anubis-vis-arrow prev" id="btn-orb-vis-prev" data-wmp-tip="Previous Visual Effect"></button>
+                <button type="button" class="anubis-vis-arrow next" id="btn-orb-vis-next" data-wmp-tip="Next Visual Effect"></button>
+            </div>
+
+            <!-- metaSub: metadata marquee (left:80, top:269, 125x20) & time (left:111, top:285, 60x14) -->
+            <div class="anubis-metadata-box">
+                <div class="anubis-metadata-marquee" id="anubis-marquee-text">Stephen Rippy - A Cat Named Mittens</div>
+            </div>
+            <div class="anubis-time-readout" id="anubis-time-readout">00:00</div>
+
+            <!-- shutterSub (left:43, top:167, 198x173, zIndex:26 - 14-frame golden iris doors) -->
+            <div class="anubis-shutter-doors" id="anubis-shutter-doors" data-wmp-tip="Open Shutter"></div>
+
+            <!-- shutterButton Ruby Collar Jewel (left:107, top:145, 69x44, zIndex:30) -->
+            <button type="button" class="anubis-collar-jewel" id="btn-anubis-jewel" data-wmp-tip="Close Shutter"></button>
+
+            <!-- volSub 18-Step Curved Left Golden Tusk (left:60, top:282, 51x41, zIndex:29) -->
+            <div class="anubis-vol-slider" id="anubis-vol-slider" data-wmp-tip="Volume - [85%]"></div>
+
+            <!-- seekSub 13-Step Curved Right Golden Tusk (left:174, top:282, 53x41, zIndex:29) -->
+            <div class="anubis-seek-slider" id="anubis-seek-slider" data-wmp-tip="Seek - [00:00]"></div>
+
+            <!-- mainButton Curved Golden Collar Wing Group (left:2, top:271, 278x126, zIndex:24) -->
+            <div class="anubis-buttons-collar" id="anubis-buttons-collar">
+                <div class="anubis-buttons-base"></div>
+                <div class="anubis-pause-base" id="anubis-pause-base"></div>
+                <div class="anubis-buttons-state-overlay" id="anubis-buttons-overlay"></div>
+                <canvas class="anubis-buttons-hit-canvas" id="anubis-buttons-hit-canvas" width="278" height="126"></canvas>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         WMP7 POPUP VIEW 1: eqView (Exact 241x184 frameless skin from aom.wms L82)
+         Hidden on startup; toggled ONLY by clicking the EQ button (|||) on Anubis
+         ====================================================================== -->
+    <div class="wmp7-popup wmp7-eq-view" id="wmp7-eq-view" hidden>
+        <div class="wmp7-drag-zone" data-drag-target="wmp7-eq-view"></div>
+        <div class="aom-eq-patch"></div>
+        <button type="button" class="wmp7-close-x" style="left:208px; top:7px;" data-close-view="wmp7-eq-view" data-wmp-tip="Close"></button>
+        <button type="button" class="aom-eq-reset-btn" id="btn-eq-reset" data-wmp-tip="Reset EQ Settings"></button>
+        <div id="aom-eq-sliders-host"></div>
+        <button type="button" class="aom-eq-arrow prev" id="btn-eq-prev" data-wmp-tip="Previous EQ Preset"></button>
+        <div class="aom-eq-preset-text" id="aom-eq-preset-name">Pharaoh Gold</div>
+        <button type="button" class="aom-eq-arrow next" id="btn-eq-next" data-wmp-tip="Next EQ Preset"></button>
+    </div>
+
+    <!-- ======================================================================
+         WMP7 POPUP VIEW 2: plView (Exact 420x296 9-slice skin from aom.wms L117)
+         Hidden on startup; toggled ONLY by clicking Playlist (≡) on Anubis
+         ====================================================================== -->
+    <div class="wmp7-popup wmp7-framed-view wmp7-pl-view" id="wmp7-pl-view" hidden>
+        <div class="wf-top-s"></div>
+        <div class="wf-bot-s"></div>
+        <div class="wf-left-s"></div>
+        <div class="wf-right-s"></div>
+        <div class="wf-top-left" data-drag-target="wmp7-pl-view"></div>
+        <div class="wf-top-right" data-drag-target="wmp7-pl-view"></div>
+        <div class="wf-bot-left"></div>
+        <div class="wf-bot-right"></div>
+
+        <button type="button" class="wmp7-close-x" style="right:6px; top:7px;" data-close-view="wmp7-pl-view" data-wmp-tip="Close"></button>
+        <div class="wmp7-resizer-corner" id="pl-resizer-grip" data-wmp-tip="Resize - [use mouse]"></div>
+
+        <!-- plcenterBox (left:23, top:32, right:24, bottom:27, bg:#430101) -->
+        <div class="wmp7-pl-centerbox">
+            <div class="wmp7-pl-dropdown-bar">
+                <span class="wmp7-pl-dropdown-label">Age of Mythology OST (2002)</span>
+                <div class="wmp7-pl-mini-btns">
+                    <button type="button" class="wmp7-win2k-btn" id="btn-aom-shuffle" data-wmp-tip="Shuffle">Shuffle: Off</button>
+                    <button type="button" class="wmp7-win2k-btn" id="btn-aom-open-file" data-wmp-tip="Open File...">Open...</button>
+                </div>
+            </div>
+            <div class="wmp7-pl-columns">
+                <span>Name</span>
+                <span>Artist</span>
+                <span>Time</span>
+            </div>
+            <div class="wmp7-pl-list" id="aom-playlist-rows"></div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         WMP7 POPUP VIEW 3: contentView (Exact 375x415 9-slice Codex from aom.wms L210)
+         Hidden on startup; toggled ONLY by clicking the Age of Mythology Logo in Orb
+         ====================================================================== -->
+    <div class="wmp7-popup wmp7-framed-view wmp7-content-view" id="wmp7-content-view" hidden>
+        <div class="wf-top-s"></div>
+        <div class="wf-bot-s"></div>
+        <div class="wf-left-s"></div>
+        <div class="wf-right-s"></div>
+        <div class="wf-top-left" data-drag-target="wmp7-content-view"></div>
+        <div class="wf-top-right" data-drag-target="wmp7-content-view"></div>
+        <div class="wf-bot-left"></div>
+        <div class="wf-bot-right"></div>
+        <div class="wf-content-patch"></div>
+
+        <button type="button" class="wmp7-close-x" style="right:6px; top:7px;" data-close-view="wmp7-content-view" data-wmp-tip="Close"></button>
+
+        <!-- c_main_back.jpg (343x382 at left:16, top:16) -->
+        <div class="aom-codex-screen" id="aom-codex-screen">
+            <div class="codex-main-menu" id="codex-main-menu">
+                <button type="button" class="codex-menu-item item-enter" data-csec="enter" data-wmp-tip="Enter the Age of Mythology"></button>
+                <button type="button" class="codex-menu-item item-concept" data-csec="concept" data-wmp-tip="Conceptual Artwork"></button>
+                <button type="button" class="codex-menu-item item-units" data-csec="units" data-wmp-tip="Game Units"></button>
+                <button type="button" class="codex-menu-item item-ss" data-csec="ss" data-wmp-tip="Game Screenshots"></button>
+                <button type="button" class="codex-menu-item item-web" data-csec="web" data-wmp-tip="Web Destinations"></button>
+            </div>
+
+            <div class="codex-subpage" id="codex-subpage" hidden>
+                <div class="codex-page-bg" id="codex-page-bg"></div>
+                <div class="codex-header-banner" id="codex-header-banner"></div>
+                <div class="codex-artwork-frame" id="codex-artwork-frame"></div>
+
+                <div class="codex-links-box" id="codex-links-box" hidden>
+                    <a href="https://www.ageofempires.com/games/aom/" target="_blank" rel="noopener noreferrer" class="codex-link-hit link-1" data-wmp-tip="Age of Mythology Web Site"></a>
+                    <a href="https://en.wikipedia.org/wiki/Ensemble_Studios" target="_blank" rel="noopener noreferrer" class="codex-link-hit link-2" data-wmp-tip="Ensemble Studios"></a>
+                    <a href="https://www.xbox.com/games" target="_blank" rel="noopener noreferrer" class="codex-link-hit link-3" data-wmp-tip="Microsoft Game Studios"></a>
+                </div>
+
+                <div class="codex-bottom-nav">
+                    <button type="button" class="codex-nav-btn back" id="btn-codex-back" data-wmp-tip="Back"></button>
+                    <button type="button" class="codex-nav-btn menu" id="btn-codex-menu" data-wmp-tip="Menu"></button>
+                    <button type="button" class="codex-nav-btn more" id="btn-codex-more" data-wmp-tip="More"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         WMP7 POPUP VIEW 4: videoView (Exact 375x362 + sliding vid_drawer from aom.wms L148)
+         Hidden on startup; toggled ONLY by clicking Full/Video Mode (❐) on Anubis
+         ====================================================================== -->
+    <div class="wmp7-popup wmp7-video-view" id="wmp7-video-view" hidden>
+        <!-- Sliding Sandstone Video Settings Drawer underneath main frame (zIndex:1 in aom.wms L171) -->
+        <div class="aom-vid-drawer" id="aom-vid-drawer">
+            <div class="aom-drawer-sliders-frame" id="aom-drawer-sliders-frame">
+                <button type="button" class="aom-drawer-reset-hit" style="top:7px;" data-reset="contrast" data-wmp-tip="Reset Contrast"></button>
+                <div class="aom-drawer-slider-track" style="top:7px;" data-param="contrast" data-wmp-tip="Contrast">
+                    <div class="aom-drawer-thumb" id="athumb-contrast"></div>
+                </div>
+
+                <button type="button" class="aom-drawer-reset-hit" style="top:17px;" data-reset="brightness" data-wmp-tip="Reset Brightness"></button>
+                <div class="aom-drawer-slider-track" style="top:17px;" data-param="brightness" data-wmp-tip="Brightness">
+                    <div class="aom-drawer-thumb" id="athumb-brightness"></div>
+                </div>
+
+                <button type="button" class="aom-drawer-reset-hit" style="top:27px;" data-reset="hue" data-wmp-tip="Reset Hue"></button>
+                <div class="aom-drawer-slider-track" style="top:27px;" data-param="hue" data-wmp-tip="Hue">
+                    <div class="aom-drawer-thumb" id="athumb-hue"></div>
+                </div>
+
+                <button type="button" class="aom-drawer-reset-hit" style="top:37px;" data-reset="saturation" data-wmp-tip="Reset Saturation"></button>
+                <div class="aom-drawer-slider-track" style="top:37px;" data-param="saturation" data-wmp-tip="Saturation">
+                    <div class="aom-drawer-thumb" id="athumb-saturation"></div>
+                </div>
+            </div>
+            <button type="button" class="aom-vid-drawer-btn" id="btn-toggle-vid-drawer" data-wmp-tip="Close Video Settings Drawer"></button>
+        </div>
+
+        <!-- Upper 375x296 Frame Housing -->
+        <div class="wmp7-video-housing">
+            <div class="wf-top-s"></div>
+            <div class="wf-bot-s"></div>
+            <div class="wf-left-s"></div>
+            <div class="wf-right-s"></div>
+            <div class="wf-top-left" data-drag-target="wmp7-video-view"></div>
+            <div class="wf-top-right" data-drag-target="wmp7-video-view"></div>
+            <div class="wf-bot-left"></div>
+            <div class="wf-bot-right"></div>
+
+            <button type="button" class="wmp7-close-x" style="right:6px; top:7px;" data-close-view="wmp7-video-view" data-wmp-tip="Close"></button>
+            <div class="wmp7-resizer-corner" style="right:0; bottom:0;"></div>
+
+            <!-- vid_back.jpg (355x273 at left:9, top:12) & centerBox canvas (left:24, top:24, 320x246) -->
+            <div class="wmp7-vid-bg" id="aom-vid-triad-bg"></div>
+            <div class="wmp7-vid-centerbox" id="wmp7-vid-centerbox">
+                <canvas id="aom-video-canvas" width="320" height="246"></canvas>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script defer src="js/aom/aom.js"></script>
+</body>
+</html>

@@ -1,0 +1,1086 @@
+/* ============================================================================
+   AGE OF MYTHOLOGY FOR WINDOWS MEDIA PLAYER 7 (2002) — css/aom.css
+   Pure Early-2000s Skin Reconstruction (Ensemble Studios & The Skins Factory)
+   Single centered sculpted Anubis graphic (mainView 282x397) + authentic
+   frameless WMP7 satellite popups (eqView, plView, contentView, videoView)
+   that appear ONLY when triggered from the sculpted buttons on Anubis.
+   ============================================================================ */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body.aom-body {
+    min-height: 100vh;
+    background-color: #090303;
+    background-image:
+        radial-gradient(circle at 50% 48%, #260a0b 0%, #110404 44%, #060202 100%),
+        repeating-linear-gradient(0deg, rgba(255, 215, 110, 0.018) 0px, rgba(255, 215, 110, 0.018) 1px, transparent 1px, transparent 3px);
+    color: #ffe988;
+    font-family: Tahoma, Verdana, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* Classic Windows 2000 / XP Yellow Pixel Tooltip */
+.wmp7-tooltip {
+    position: fixed;
+    z-index: 99999;
+    background-color: #ffffe1;
+    color: #000000;
+    border: 1px solid #000000;
+    padding: 2px 5px;
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+}
+
+/* ============================================================================
+   1. SINGLE CENTRAL DESKTOP STAGE
+   ============================================================================ */
+
+.wmp7-desktop-stage {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: calc(100vh - 38px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* Scaled Hero Container for the Single Central Anubis Graphic */
+.wmp7-anubis-skin {
+    position: relative;
+    z-index: 20;
+    transform: scale(1.44);
+    transform-origin: center center;
+    filter:
+        drop-shadow(0 22px 38px rgba(0, 0, 0, 0.96))
+        drop-shadow(0 0 28px rgba(190, 95, 20, 0.22));
+    transition: transform 0.25s ease;
+}
+
+/* ============================================================================
+   2. CENTRAL HERO GRAPHIC: mainView (Exact 282x397 from aom.wms L6-78)
+   ============================================================================ */
+
+.anubis-main-view {
+    position: relative;
+    width: 282px;
+    height: 397px;
+}
+
+/* mainBack (0, 0, 282x397) */
+.anubis-main-back {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 282px;
+    height: 397px;
+    background-image: url('../assets/aom/mainback.png');
+    background-repeat: no-repeat;
+    background-size: 282px 397px;
+    z-index: 10;
+    pointer-events: none;
+}
+
+/* eyeGlow (left:72, top:52, 138x94, 5-frame eyes_strip.png 690x94) */
+.anubis-eye-glow {
+    position: absolute;
+    left: 72px;
+    top: 52px;
+    width: 138px;
+    height: 94px;
+    background-image: url('../assets/aom/eyes_strip.png');
+    background-repeat: no-repeat;
+    background-size: 690px 94px;
+    background-position: 0 0;
+    z-index: 15;
+    pointer-events: none;
+}
+
+.anubis-eye-glow.blazing {
+    filter: drop-shadow(0 0 6px rgba(255, 38, 12, 0.78));
+}
+
+/* visMask (left:40, top:171, 203x142, masked by vis_mask_alpha.png) */
+.anubis-orb-vis-mask {
+    position: absolute;
+    left: 40px;
+    top: 171px;
+    width: 203px;
+    height: 142px;
+    z-index: 16;
+    -webkit-mask-image: url('../assets/aom/vis_mask_alpha.png');
+    mask-image: url('../assets/aom/vis_mask_alpha.png');
+    -webkit-mask-size: 203px 142px;
+    mask-size: 203px 142px;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.anubis-orb-vis-mask.visible {
+    opacity: 1;
+}
+
+#anubis-orb-canvas {
+    width: 203px;
+    height: 142px;
+    display: block;
+    image-rendering: pixelated;
+}
+
+/* aomLogo (left:70, top:217, 147x57) */
+.anubis-aom-logo {
+    position: absolute;
+    left: 70px;
+    top: 217px;
+    width: 147px;
+    height: 57px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/aom/aom_logo.png');
+    background-repeat: no-repeat;
+    background-size: 147px 57px;
+    cursor: pointer;
+    z-index: 20;
+}
+
+.anubis-aom-logo:hover {
+    background-image: url('../assets/aom/aom_logo_hov.png');
+}
+
+.anubis-aom-logo.hidden {
+    display: none;
+}
+
+/* visNavButtons (left:49, top:233, 188x24) */
+.anubis-vis-nav {
+    position: absolute;
+    left: 49px;
+    top: 233px;
+    width: 188px;
+    height: 24px;
+    z-index: 21;
+    pointer-events: none;
+}
+
+.anubis-vis-arrow {
+    position: absolute;
+    top: 0;
+    width: 17px;
+    height: 24px;
+    border: none;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    background-size: 17px 24px;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.anubis-vis-arrow.prev {
+    left: 0;
+    background-image: url('../assets/aom/vis_prev_no.png');
+}
+.anubis-vis-arrow.prev:hover { background-image: url('../assets/aom/vis_prev_hov.png'); }
+.anubis-vis-arrow.prev:active { background-image: url('../assets/aom/vis_prev_do.png'); }
+
+.anubis-vis-arrow.next {
+    left: 171px;
+    background-image: url('../assets/aom/vis_next_no.png');
+}
+.anubis-vis-arrow.next:hover { background-image: url('../assets/aom/vis_next_hov.png'); }
+.anubis-vis-arrow.next:active { background-image: url('../assets/aom/vis_next_do.png'); }
+
+/* metaSub: non-smoothed Y2K Tahoma 7pt marquee (#ffffa0) + Arial Narrow 10pt bold time */
+.anubis-metadata-box {
+    position: absolute;
+    left: 80px;
+    top: 269px;
+    width: 125px;
+    height: 14px;
+    overflow: hidden;
+    z-index: 21;
+    pointer-events: none;
+}
+
+.anubis-metadata-marquee {
+    display: inline-block;
+    white-space: nowrap;
+    font-family: Tahoma, Geneva, sans-serif;
+    font-size: 9.5px;
+    line-height: 13px;
+    color: #ffffa0;
+    -webkit-font-smoothing: none;
+    text-shadow: 1px 1px 0 #2b0404;
+    animation: wmp7-marquee 10s linear infinite;
+}
+
+@keyframes wmp7-marquee {
+    0%   { transform: translateX(125px); }
+    100% { transform: translateX(-105%); }
+}
+
+.anubis-time-readout {
+    position: absolute;
+    left: 111px;
+    top: 284px;
+    width: 60px;
+    text-align: center;
+    font-family: 'Arial Narrow', Arial, Tahoma, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: #ffffa0;
+    text-shadow: 1px 1px 0 #2b0404;
+    z-index: 21;
+    pointer-events: none;
+}
+
+/* shutterSub (left:43, top:167, 198x173, 14-frame shutter_strip.png 2772x173) */
+.anubis-shutter-doors {
+    position: absolute;
+    left: 43px;
+    top: 167px;
+    width: 198px;
+    height: 173px;
+    background-image: url('../assets/aom/shutter_strip.png');
+    background-repeat: no-repeat;
+    background-size: 2772px 173px;
+    background-position: 0 0;
+    z-index: 26;
+    pointer-events: none;
+}
+
+.anubis-shutter-doors.is-closed {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+/* shutterButton Ruby Collar Jewel (left:107, top:145, 69x44) */
+.anubis-collar-jewel {
+    position: absolute;
+    left: 107px;
+    top: 145px;
+    width: 69px;
+    height: 44px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/aom/anubishead_jewel.png');
+    background-repeat: no-repeat;
+    background-size: 69px 44px;
+    cursor: pointer;
+    z-index: 30;
+}
+
+.anubis-collar-jewel:hover {
+    background-image: url('../assets/aom/anubishead_jewel_hover.gif');
+}
+
+.anubis-collar-jewel:active {
+    background-image: url('../assets/aom/anubishead_jewel_down.gif');
+}
+
+/* volSub 18-Frame Curved Left Tusk (left:60, top:282, 51x41, vol.png 918x41) */
+.anubis-vol-slider {
+    position: absolute;
+    left: 60px;
+    top: 282px;
+    width: 51px;
+    height: 41px;
+    background-image: url('../assets/aom/vol.png');
+    background-repeat: no-repeat;
+    background-size: 918px 41px;
+    background-position: -765px 0;
+    cursor: pointer;
+    z-index: 29;
+    touch-action: none;
+}
+
+.anubis-vol-slider:hover,
+.anubis-vol-slider.dragging {
+    background-image: url('../assets/aom/vol_hov.png');
+}
+
+/* seekSub 13-Frame Curved Right Tusk (left:174, top:282, 53x41, seek.png 689x41) */
+.anubis-seek-slider {
+    position: absolute;
+    left: 174px;
+    top: 282px;
+    width: 53px;
+    height: 41px;
+    background-image: url('../assets/aom/seek.png');
+    background-repeat: no-repeat;
+    background-size: 689px 41px;
+    background-position: 0 0;
+    cursor: pointer;
+    z-index: 29;
+    touch-action: none;
+}
+
+.anubis-seek-slider:hover,
+.anubis-seek-slider.dragging {
+    background-image: url('../assets/aom/seek_hov.png');
+}
+
+/* mainButton Curved Golden Collar Wing Group (left:2, top:271, 278x126) */
+.anubis-buttons-collar {
+    position: absolute;
+    left: 2px;
+    top: 271px;
+    width: 278px;
+    height: 126px;
+    z-index: 24;
+}
+
+.anubis-buttons-base {
+    position: absolute;
+    inset: 0;
+    background-image: url('../assets/aom/anubishead_buttons.png');
+    background-repeat: no-repeat;
+    background-size: 278px 126px;
+    pointer-events: none;
+}
+
+.anubis-pause-base {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 45px;
+    height: 62px;
+    background-image: url('../assets/aom/anubishead_buttons_pause.png');
+    background-repeat: no-repeat;
+    background-size: 45px 62px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.anubis-pause-base.visible {
+    opacity: 1;
+}
+
+.anubis-buttons-state-overlay {
+    position: absolute;
+    inset: 0;
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+.anubis-buttons-hit-canvas {
+    position: absolute;
+    inset: 0;
+    width: 278px;
+    height: 126px;
+    opacity: 0;
+}
+
+/* ============================================================================
+   3. AUTHENTIC WMP7 FRAMELESS FLOATING POPUP VIEWS (Hidden by default!)
+   ============================================================================ */
+
+.wmp7-popup {
+    position: fixed;
+    z-index: 40;
+    filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.92));
+}
+
+.wmp7-popup[hidden] {
+    display: none !important;
+}
+
+.wmp7-close-x {
+    position: absolute;
+    width: 27px;
+    height: 25px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/aom/f_close_no.png');
+    background-repeat: no-repeat;
+    background-size: 27px 25px;
+    cursor: pointer;
+    z-index: 30;
+}
+.wmp7-close-x:hover  { background-image: url('../assets/aom/f_close_hov.png'); }
+.wmp7-close-x:active { background-image: url('../assets/aom/f_close_do.png'); }
+
+.wmp7-resizer-corner {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 30px;
+    height: 29px;
+    background-image: url('../assets/aom/f_resizer.png');
+    background-repeat: no-repeat;
+    background-size: 30px 29px;
+    z-index: 30;
+    cursor: nwse-resize;
+}
+
+/* Shared 9-Slice Frame for plView, contentView & videoView (aom.wms L120-128) */
+.wmp7-framed-view,
+.wmp7-video-housing {
+    background-color: #852e30;
+}
+
+.wf-top-s {
+    position: absolute;
+    top: 0;
+    left: 204px;
+    right: 152px;
+    height: 41px;
+    background-image: url('../assets/aom/f_top_s.png');
+    background-repeat: repeat-x;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.wf-bot-s {
+    position: absolute;
+    bottom: 0;
+    left: 162px;
+    right: 155px;
+    height: 33px;
+    background-image: url('../assets/aom/f_bot_s.png');
+    background-repeat: repeat-x;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.wf-left-s {
+    position: absolute;
+    left: 0;
+    top: 138px;
+    bottom: 140px;
+    width: 31px;
+    background-image: url('../assets/aom/f_left_s.png');
+    background-repeat: repeat-y;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.wf-right-s {
+    position: absolute;
+    right: 0;
+    top: 131px;
+    bottom: 140px;
+    width: 41px;
+    background-image: url('../assets/aom/f_right_s.png');
+    background-repeat: repeat-y;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.wf-top-left {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 204px;
+    height: 138px;
+    background-image: url('../assets/aom/f_top_left.png');
+    background-repeat: no-repeat;
+    z-index: 5;
+    cursor: move;
+}
+
+.wf-top-right {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 152px;
+    height: 131px;
+    background-image: url('../assets/aom/f_top_right.png');
+    background-repeat: no-repeat;
+    z-index: 5;
+    cursor: move;
+}
+
+.wf-bot-left {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 162px;
+    height: 140px;
+    background-image: url('../assets/aom/f_bot_left.png');
+    background-repeat: no-repeat;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.wf-bot-right {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 155px;
+    height: 140px;
+    background-image: url('../assets/aom/f_bot_right.png');
+    background-repeat: no-repeat;
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* ============================================================================
+   4. POPUP 1: eqView (Exact 241x184 frameless eq_back.png from aom.wms L82-112)
+   ============================================================================ */
+
+.wmp7-eq-view {
+    width: 241px;
+    height: 184px;
+    background-image: url('../assets/aom/eq_back.png');
+    background-repeat: no-repeat;
+    background-size: 241px 184px;
+    transform: scale(1.15);
+    transform-origin: top left;
+}
+
+.wmp7-drag-zone {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 36px;
+    height: 26px;
+    cursor: move;
+    z-index: 10;
+}
+
+.aom-eq-patch {
+    position: absolute;
+    left: 210px;
+    top: 121px;
+    width: 26px;
+    height: 55px;
+    background-image: url('../assets/aom/f_content_patch.png');
+    background-repeat: no-repeat;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.aom-eq-reset-btn {
+    position: absolute;
+    left: 102px;
+    top: 28px;
+    width: 34px;
+    height: 17px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/aom/eq_reset_no.png');
+    cursor: pointer;
+    z-index: 12;
+}
+.aom-eq-reset-btn:hover  { background-image: url('../assets/aom/eq_reset_hov.png'); }
+.aom-eq-reset-btn:active { background-image: url('../assets/aom/eq_reset_do.png'); }
+
+.aom-eq-band-slot {
+    position: absolute;
+    top: 49px;
+    width: 13px;
+    margin-left: -2px;
+    height: 76px;
+    cursor: ns-resize;
+    touch-action: none;
+    z-index: 12;
+}
+
+.aom-eq-knob {
+    position: absolute;
+    left: 2px;
+    width: 9px;
+    height: 9px;
+    margin-top: -4.5px;
+    background-image: url('../assets/aom/eq_slider_knob.png');
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+.aom-eq-arrow {
+    position: absolute;
+    top: 133px;
+    width: 13px;
+    height: 24px;
+    border: none;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    z-index: 12;
+}
+.aom-eq-arrow.prev {
+    left: 69px;
+    background-image: url('../assets/aom/eq_prev_no.png');
+}
+.aom-eq-arrow.prev:hover  { background-image: url('../assets/aom/eq_prev_hov.png'); }
+.aom-eq-arrow.prev:active { background-image: url('../assets/aom/eq_prev_do.png'); }
+
+.aom-eq-arrow.next {
+    left: 156px;
+    height: 23px;
+    background-image: url('../assets/aom/eq_next_no.png');
+}
+.aom-eq-arrow.next:hover  { background-image: url('../assets/aom/eq_next_hov.png'); }
+.aom-eq-arrow.next:active { background-image: url('../assets/aom/eq_next_do.png'); }
+
+.aom-eq-preset-text {
+    position: absolute;
+    left: 75px;
+    top: 138px;
+    width: 86px;
+    height: 12px;
+    line-height: 12px;
+    text-align: center;
+    font-family: Arial, Tahoma, sans-serif;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #ffffa0;
+    pointer-events: none;
+    z-index: 12;
+}
+
+/* ============================================================================
+   5. POPUP 2: plView (Exact 420x296 Windows 2000 / WMP7 Playlist from aom.wms L117)
+   ============================================================================ */
+
+.wmp7-pl-view {
+    width: 420px;
+    height: 296px;
+    min-width: 360px;
+    min-height: 280px;
+}
+
+.wmp7-pl-centerbox {
+    position: absolute;
+    left: 23px;
+    top: 32px;
+    right: 24px;
+    bottom: 27px;
+    background-color: #430101;
+    border: 1px inset #6a1d1f;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 11px;
+}
+
+/* Classic Win2000 WMP7 Playlist Top Dropdown Strip */
+.wmp7-pl-dropdown-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 5px;
+    background-color: #5c181a;
+    border-bottom: 1px solid #2b0000;
+    color: #ffe988;
+}
+
+.wmp7-pl-dropdown-label {
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.wmp7-pl-mini-btns {
+    display: flex;
+    gap: 4px;
+}
+
+.wmp7-win2k-btn {
+    background-color: #742224;
+    color: #ffe988;
+    border-top: 1px solid #b55759;
+    border-left: 1px solid #b55759;
+    border-right: 1px solid #2b0000;
+    border-bottom: 1px solid #2b0000;
+    padding: 1px 6px;
+    font-family: Tahoma, sans-serif;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.wmp7-win2k-btn:active,
+.wmp7-win2k-btn.active {
+    background-color: #461919;
+    border-top: 1px solid #2b0000;
+    border-left: 1px solid #2b0000;
+    border-right: 1px solid #b55759;
+    border-bottom: 1px solid #b55759;
+    color: #ffffff;
+}
+
+/* Win2000 Beveled Column Header Row */
+.wmp7-pl-columns {
+    display: grid;
+    grid-template-columns: 1fr 118px 44px;
+    background-color: #6b2123;
+    color: #ffe988;
+    border-bottom: 1px solid #2b0000;
+    font-size: 10px;
+}
+
+.wmp7-pl-columns span {
+    padding: 2px 6px;
+    border-top: 1px solid #a14649;
+    border-left: 1px solid #a14649;
+    border-right: 1px solid #380708;
+}
+
+/* Authentic WMP7 Playlist Table (#852e30 bg, #ffe988 text, #461919 active) */
+.wmp7-pl-list {
+    flex: 1;
+    background-color: #852e30;
+    overflow-y: auto;
+}
+
+.wmp7-pl-list::-webkit-scrollbar {
+    width: 14px;
+}
+.wmp7-pl-list::-webkit-scrollbar-track {
+    background: #5c181a;
+    border-left: 1px solid #380708;
+}
+.wmp7-pl-list::-webkit-scrollbar-thumb {
+    background: #852e30;
+    border-top: 1px solid #c2696c;
+    border-left: 1px solid #c2696c;
+    border-right: 1px solid #2b0000;
+    border-bottom: 1px solid #2b0000;
+}
+
+.aom-pl-row {
+    display: grid;
+    grid-template-columns: 1fr 118px 44px;
+    padding: 3px 6px;
+    color: #ffe988;
+    background-color: #852e30;
+    cursor: pointer;
+    white-space: nowrap;
+    font-size: 11px;
+    -webkit-font-smoothing: none;
+}
+
+.aom-pl-row span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: 4px;
+}
+
+.aom-pl-row:hover {
+    background-color: #722426;
+}
+
+.aom-pl-row.active {
+    background-color: #461919;
+    color: #ffffff;
+}
+
+/* ============================================================================
+   6. POPUP 3: contentView (Exact 375x415 Ensemble Codex from aom.wms L210-283)
+   ============================================================================ */
+
+.wmp7-content-view {
+    width: 375px;
+    height: 415px;
+}
+
+.wf-content-patch {
+    position: absolute;
+    left: 344px;
+    top: 352px;
+    width: 26px;
+    height: 55px;
+    background-image: url('../assets/aom/f_content_patch.png');
+    background-repeat: no-repeat;
+    z-index: 6;
+    pointer-events: none;
+}
+
+.aom-codex-screen {
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    width: 343px;
+    height: 382px;
+    background-image: url('../assets/aom/c_main_back.jpg');
+    background-repeat: no-repeat;
+    background-size: 343px 382px;
+    z-index: 10;
+    overflow: hidden;
+}
+
+.codex-main-menu {
+    position: absolute;
+    inset: 0;
+}
+
+.codex-menu-item {
+    position: absolute;
+    left: 14px;
+    height: 19px;
+    border: none;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    cursor: pointer;
+}
+
+.codex-menu-item.item-enter   { top: 77px;  width: 203px; background-image: url('../assets/aom/c_enter_aom_no.gif'); }
+.codex-menu-item.item-enter:hover  { background-image: url('../assets/aom/c_enter_aom_hov.gif'); }
+.codex-menu-item.item-enter:active { background-image: url('../assets/aom/c_enter_aom_do.gif'); }
+
+.codex-menu-item.item-concept { top: 97px;  width: 160px; background-image: url('../assets/aom/c_concept_no.gif'); }
+.codex-menu-item.item-concept:hover  { background-image: url('../assets/aom/c_concept_hov.gif'); }
+.codex-menu-item.item-concept:active { background-image: url('../assets/aom/c_concept_do.gif'); }
+
+.codex-menu-item.item-units   { top: 117px; width: 140px; background-image: url('../assets/aom/c_units_no.gif'); }
+.codex-menu-item.item-units:hover  { background-image: url('../assets/aom/c_units_hov.gif'); }
+.codex-menu-item.item-units:active { background-image: url('../assets/aom/c_units_do.gif'); }
+
+.codex-menu-item.item-ss      { top: 137px; width: 140px; background-image: url('../assets/aom/c_ss_no.gif'); }
+.codex-menu-item.item-ss:hover  { background-image: url('../assets/aom/c_ss_hov.gif'); }
+.codex-menu-item.item-ss:active { background-image: url('../assets/aom/c_ss_do.gif'); }
+
+.codex-menu-item.item-web     { top: 157px; width: 140px; background-image: url('../assets/aom/c_web_no.gif'); }
+.codex-menu-item.item-web:hover  { background-image: url('../assets/aom/c_web_hov.gif'); }
+.codex-menu-item.item-web:active { background-image: url('../assets/aom/c_web_do.gif'); }
+
+.codex-subpage {
+    position: absolute;
+    inset: 0;
+}
+
+.codex-page-bg {
+    position: absolute;
+    left: 11px;
+    top: 12px;
+    width: 321px;
+    height: 361px;
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+
+.codex-page-bg.units-wide {
+    left: -2px;
+    width: 347px;
+    height: 361px;
+}
+
+.codex-header-banner {
+    position: absolute;
+    left: 24px;
+    top: 21px;
+    width: 158px;
+    height: 20px;
+    background-repeat: no-repeat;
+}
+
+.codex-artwork-frame {
+    position: absolute;
+    left: 20px;
+    top: 50px;
+    width: 304px;
+    height: 299px;
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+
+.codex-artwork-frame.is-screenshot {
+    top: 69px;
+    height: 246px;
+}
+
+.codex-links-box {
+    position: absolute;
+    left: 70px;
+    top: 132px;
+    width: 203px;
+    height: 121px;
+    background-image: url('../assets/aom/c_links_no.gif');
+    background-repeat: no-repeat;
+}
+.codex-links-box:hover {
+    background-image: url('../assets/aom/c_links_hov.gif');
+}
+
+.codex-link-hit {
+    position: absolute;
+    left: 0;
+    width: 203px;
+    display: block;
+}
+.codex-link-hit.link-1 { top: 2px;  height: 24px; }
+.codex-link-hit.link-2 { top: 47px; height: 22px; }
+.codex-link-hit.link-3 { top: 90px; height: 23px; }
+
+.codex-bottom-nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 353px;
+    height: 24px;
+    z-index: 20;
+}
+
+.codex-nav-btn {
+    position: absolute;
+    top: 0;
+    width: 60px;
+    height: 24px;
+    border: none;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    cursor: pointer;
+}
+
+.codex-nav-btn.back { left: 29px; background-image: url('../assets/aom/c_back_no.gif'); }
+.codex-nav-btn.back:hover:not(:disabled)  { background-image: url('../assets/aom/c_back_hov.gif'); }
+.codex-nav-btn.back:active:not(:disabled) { background-image: url('../assets/aom/c_back_do.gif'); }
+.codex-nav-btn.back:disabled { background-image: url('../assets/aom/c_back_dis.gif'); cursor: default; }
+
+.codex-nav-btn.menu { left: 139px; background-image: url('../assets/aom/c_menu_no.gif'); }
+.codex-nav-btn.menu:hover  { background-image: url('../assets/aom/c_menu_hov.gif'); }
+.codex-nav-btn.menu:active { background-image: url('../assets/aom/c_menu_do.gif'); }
+
+.codex-nav-btn.more { left: 252px; background-image: url('../assets/aom/c_more_no.gif'); }
+.codex-nav-btn.more:hover:not(:disabled)  { background-image: url('../assets/aom/c_more_hov.gif'); }
+.codex-nav-btn.more:active:not(:disabled) { background-image: url('../assets/aom/c_more_do.gif'); }
+.codex-nav-btn.more:disabled { background-image: url('../assets/aom/c_more_dis.gif'); cursor: default; }
+
+/* ============================================================================
+   7. POPUP 4: videoView (Exact 375x362 + sliding vid_drawer from aom.wms L148)
+   ============================================================================ */
+
+.wmp7-video-view {
+    width: 375px;
+    height: 366px;
+}
+
+.wmp7-video-housing {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 375px;
+    height: 296px;
+    z-index: 5;
+}
+
+.wmp7-vid-bg {
+    position: absolute;
+    left: 9px;
+    top: 12px;
+    width: 355px;
+    height: 273px;
+    background-image: url('../assets/aom/vid_back.jpg');
+    background-repeat: no-repeat;
+    z-index: 10;
+}
+
+.wmp7-vid-centerbox {
+    position: absolute;
+    left: 24px;
+    top: 24px;
+    width: 320px;
+    height: 246px;
+    background: #000000;
+    z-index: 15;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.wmp7-vid-centerbox.playing {
+    opacity: 1;
+}
+
+/* Sliding Sandstone Video Drawer underneath housing (zIndex:1 in aom.wms L171) */
+.aom-vid-drawer {
+    position: absolute;
+    left: 60px;
+    top: 292px;
+    width: 255px;
+    height: 74px;
+    background-image: url('../assets/aom/vid_drawer.png');
+    background-repeat: no-repeat;
+    background-size: 255px 141px;
+    z-index: 2;
+    transition: top 0.35s ease;
+}
+
+.aom-vid-drawer.retracted {
+    top: 241px;
+}
+
+.aom-drawer-sliders-frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 255px;
+    height: 52px;
+}
+
+.aom-vid-drawer.retracted .aom-drawer-sliders-frame {
+    pointer-events: none;
+}
+
+.aom-drawer-reset-hit {
+    position: absolute;
+    left: 8px;
+    width: 50px;
+    height: 8px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.aom-drawer-slider-track {
+    position: absolute;
+    left: 61px;
+    width: 186px;
+    height: 8px;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.aom-drawer-thumb {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 7px;
+    height: 8px;
+    margin-left: -3.5px;
+    background-image: url('../assets/aom/seek_thumb.gif');
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+.aom-vid-drawer-btn {
+    position: absolute;
+    left: 110px;
+    top: 54px;
+    width: 37px;
+    height: 16px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/aom/vid_button_no.png');
+    background-repeat: no-repeat;
+    cursor: pointer;
+}
+.aom-vid-drawer-btn:hover { background-image: url('../assets/aom/vid_button_hov.png'); }
+.aom-vid-drawer.retracted .aom-vid-drawer-btn { background-image: url('../assets/aom/vid_button_do.png'); }
+.aom-vid-drawer.retracted .aom-vid-drawer-btn:hover { background-image: url('../assets/aom/vid_button_hov_do.png'); }
+
+/* Mobile Scale Adaptation */
+@media (max-width: 560px) {
+    .wmp7-anubis-skin {
+        transform: scale(1.12);
+    }
+    .wmp7-popup {
+        transform: scale(0.88);
+        transform-origin: center center;
+    }
+}
