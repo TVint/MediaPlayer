@@ -884,6 +884,23 @@ class AgeOfMythologyWmp7Skin {
             this.renderPlaylist();
             this.selectTrack(0, true);
         });
+
+        // Sync with Universal Pre-Execution Track Gate
+        window.addEventListener('pirate:trackloaded', (e) => {
+            const d = e.detail || {};
+            if (!d.url) return;
+            this.stopPlayback();
+            AOM_SOUNDTRACKS.unshift({
+                title: d.title || 'Loaded Track',
+                artist: d.artist || 'Local Audio',
+                duration: d.sizeLabel || '--:--',
+                offset: 0,
+                customUrl: d.url
+            });
+            this.currentTrackIdx = 0;
+            this.renderPlaylist();
+            document.getElementById('anubis-marquee-text').textContent = `${d.artist || 'Audio'} - ${d.title || 'Track'}`;
+        });
     }
 
     renderPlaylist() {
@@ -944,6 +961,10 @@ class AgeOfMythologyWmp7Skin {
     }
 
     startPlayback() {
+        if (!this.audioEl.src) {
+            if (window.pirateShell) window.pirateShell.openTrackGate();
+            return;
+        }
         this.ensureAudioContext();
         this.audioEl.play().then(() => {
             this.isPlaying = true;

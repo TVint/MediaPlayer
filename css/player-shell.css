@@ -1,0 +1,380 @@
+/* ============================================================================
+   UNIVERSAL MOBILE-FIRST PLAYER SHELL & PRE-EXECUTION TRACK LOADER
+   File: css/player-shell.css
+   - Compact 46px mobile-first top bar (☰ Vertical Menu | Active Track | 📂 Load)
+   - Pre-execution Track Loader Gate (prompts user for audio track before run)
+   - Full-height Vertical Scrolling Player Menu Drawer
+   ============================================================================ */
+
+/* Override legacy multi-pill retro-nav-bar into a clean mobile-first 46px bar */
+.retro-nav-bar.ps-upgraded {
+    width: 100%;
+    min-height: 46px;
+    padding: 6px 10px;
+    background: #0c0f14;
+    border-bottom: 1px solid #262c36;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 9500;
+}
+
+.ps-nav-btn {
+    appearance: none;
+    background: #1a202c;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 7px 11px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.ps-nav-btn:hover {
+    background: #273042;
+    border-color: #64748b;
+}
+
+.ps-nav-btn:active {
+    transform: scale(0.96);
+}
+
+.ps-nav-btn.accent {
+    background: linear-gradient(180deg, #d97706 0%, #9a3412 100%);
+    border-color: #f59e0b;
+    color: #fffbeb;
+}
+
+.ps-nav-center {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.ps-nav-player-name {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #f59e0b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.ps-nav-track-name {
+    font-family: Tahoma, -apple-system, sans-serif;
+    font-size: 10.5px;
+    color: #cbd5e1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    margin-top: 2px;
+}
+
+/* ============================================================================
+   1. PRE-EXECUTION TRACK LOADER GATE (#ps-track-gate)
+   ============================================================================ */
+
+.ps-gate-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 98000;
+    background: rgba(5, 7, 12, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 1;
+    transition: opacity 0.22s ease;
+}
+
+.ps-gate-backdrop[hidden] {
+    display: none !important;
+}
+
+.ps-gate-card {
+    width: 100%;
+    max-width: 390px;
+    background: linear-gradient(180deg, #161b24 0%, #0d1017 100%);
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 22px 18px 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ps-gate-badge {
+    display: inline-flex;
+    align-self: center;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fbbf24;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    line-height: 1.4;
+}
+
+.ps-gate-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    color: #ffffff;
+}
+
+.ps-gate-desc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #94a3b8;
+}
+
+/* Big Thumb-Friendly File Drop / Tap Zone */
+.ps-upload-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 132px;
+    padding: 18px 14px;
+    background: rgba(30, 41, 59, 0.55);
+    border: 2px dashed #f59e0b;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.12s ease, border-color 0.18s ease;
+}
+
+.ps-upload-dropzone:hover,
+.ps-upload-dropzone.dragover {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: #fde68a;
+}
+
+.ps-upload-dropzone:active {
+    transform: scale(0.98);
+}
+
+.ps-upload-icon {
+    font-size: 32px;
+    line-height: 1;
+}
+
+.ps-upload-cta-text {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fef3c7;
+}
+
+.ps-upload-formats {
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.ps-demo-btn {
+    appearance: none;
+    width: 100%;
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    padding: 11px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ps-demo-btn:hover {
+    background: #283548;
+    color: #ffffff;
+}
+
+.ps-gate-footer-links {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 4px;
+    font-size: 11.5px;
+}
+
+.ps-gate-link {
+    color: #94a3b8;
+    text-decoration: none;
+    background: none;
+    border: none;
+    padding: 4px;
+    cursor: pointer;
+    font-size: 11.5px;
+}
+
+.ps-gate-link:hover {
+    color: #fbbf24;
+}
+
+/* ============================================================================
+   2. FULL-HEIGHT VERTICAL SCROLLING PLAYER DRAWER (#ps-player-drawer)
+   ============================================================================ */
+
+.ps-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 97000;
+    background: rgba(4, 6, 10, 0.82);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    justify-content: flex-start;
+}
+
+.ps-drawer-backdrop[hidden] {
+    display: none !important;
+}
+
+.ps-drawer-panel {
+    width: min(88vw, 370px);
+    height: 100%;
+    background: #0e1219;
+    border-right: 1px solid #2d3748;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 16px 0 48px rgba(0, 0, 0, 0.85);
+}
+
+.ps-drawer-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #131923;
+}
+
+.ps-drawer-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #f59e0b;
+}
+
+.ps-drawer-close {
+    appearance: none;
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+/* Vertical Scrolling List inside Drawer */
+.ps-drawer-scroll {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ps-drawer-home-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 12px;
+    border-radius: 9px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    color: #fde68a;
+    text-decoration: none;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.ps-player-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #161d27;
+    border: 1px solid #263040;
+    color: #f1f5f9;
+    text-decoration: none;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.ps-player-item:hover {
+    background: #1e2837;
+    border-color: #475569;
+    transform: translateX(2px);
+}
+
+.ps-player-item.active {
+    background: linear-gradient(90deg, rgba(217, 119, 6, 0.24) 0%, rgba(30, 41, 59, 0.9) 100%);
+    border-color: #f59e0b;
+}
+
+.ps-player-emoji {
+    font-size: 24px;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #0d1117;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ps-player-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.ps-player-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.ps-player-era {
+    font-size: 11px;
+    color: #94a3b8;
+}

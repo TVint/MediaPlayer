@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Windows Media Player Classic (2000)</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/player-shell.css">
+<link rel="stylesheet" href="css/classic.css">
+</head>
+<body class="classic-body" data-player-id="classic">
+
+<!-- MOBILE-FIRST TOP BAR (Upgraded dynamically by js/core/player-shell.js) -->
+<nav class="retro-nav-bar"></nav>
+
+<!-- CORE AUDIO ELEMENT -->
+<audio id="classic-audio" preload="auto"></audio>
+
+<!-- CLASSIC WINDOWS 2000 FLOATING YELLOW PIXEL TOOLTIP -->
+<div id="classic-tooltip" class="classic-win2k-tooltip" hidden></div>
+
+<!-- ==========================================================================
+     SINGLE CENTERED YEAR-2000 WINDOWS MEDIA PLAYER CLASSIC (mplayer2.exe / WMP7)
+     Mobile-first single central hardware/software artifact reconstructed 1:1
+     from classic.wms & classic.js (©2000 Microsoft Corporation)
+     ========================================================================== -->
+<main class="classic-desktop-stage">
+
+    <div class="wmpclassic-window" id="wmpclassic-window">
+
+        <!-- 1. Authentic Windows 2000 Active Titlebar -->
+        <div class="win2k-titlebar" id="classic-titlebar">
+            <div class="win2k-title-left">
+                <span class="win2k-app-icon" aria-hidden="true"></span>
+                <span class="win2k-title-text" id="classic-window-title">Windows Media Player</span>
+            </div>
+            <div class="win2k-caption-btns">
+                <button type="button" class="win2k-cap-btn" id="btn-win-min" data-classic-tip="Compact Mode">_</button>
+                <button type="button" class="win2k-cap-btn" id="btn-win-max" data-classic-tip="Toggle Visualization">□</button>
+                <button type="button" class="win2k-cap-btn close" id="btn-win-close" data-classic-tip="Stop">×</button>
+            </div>
+        </div>
+
+        <!-- 2. Classic mplayer2.exe Menu Strip -->
+        <div class="win2k-menubar" role="menubar">
+            <button type="button" class="win2k-menu-item" id="menu-classic-file" data-classic-tip="Open Audio Track..."><u>F</u>ile</button>
+            <button type="button" class="win2k-menu-item" id="menu-classic-view" data-classic-tip="Switch Visualization / Compact"><u>V</u>iew</button>
+            <button type="button" class="win2k-menu-item" id="menu-classic-play" data-classic-tip="Play / Pause"><u>P</u>lay</button>
+            <button type="button" class="win2k-menu-item" id="menu-classic-fav" data-classic-tip="Player Selector Menu">F<u>a</u>vorites</button>
+            <button type="button" class="win2k-menu-item" id="menu-classic-help" data-classic-tip="Windows Media Player 6.4 / 7.0 (2000)"><u>H</u>elp</button>
+        </div>
+
+        <!-- ==================================================================
+             3. EXACT classic.wms VIEWPORT (285px wide x 359px full / 176px compact)
+             ================================================================== -->
+        <div class="classic-wms-view" id="classic-wms-view">
+
+            <!-- Top 1px White Highlight + 23px #D6D3CE Navigation Bar + 1px #848284 Shadow -->
+            <div class="classic-top-highlight"></div>
+            <div class="classic-navbar">
+                <button type="button" class="classic-toggle-mode-btn" id="btn-classic-toggle" data-classic-tip="Toggle Compact / Full Mode"></button>
+                <span class="classic-vis-label" id="classic-vis-label">Visualization: Fire Bars</span>
+            </div>
+            <div class="classic-nav-divider"></div>
+
+            <!-- videoview (285x183, #000000, icon_wmlogo.png centered + live Y2K Visualizer) -->
+            <div class="classic-videoview" id="classic-videoview" data-classic-tip="Tap screen to switch Y2K visualization">
+                <canvas id="classic-vis-canvas" width="285" height="183"></canvas>
+                <div class="classic-wmlogo" id="classic-wmlogo"></div>
+            </div>
+
+            <!-- cpane (285x151, #D6D3CE Controls & Black Info Section) -->
+            <div class="classic-cpane">
+
+                <!-- Seek Slider (left:4, top:5, width:275, height:15, borderSize:7) -->
+                <div class="classic-seek-track" id="classic-seek-track" data-classic-tip="Seek">
+                    <div class="classic-seek-thumb" id="classic-seek-thumb"></div>
+                </div>
+
+                <!-- Transport Toolbar Row (top:25, authentic 21x21 BMP->PNG sprites) -->
+                <button type="button" class="classic-hw-btn btn-play" id="btn-classic-play" data-classic-tip="Play"></button>
+                <button type="button" class="classic-hw-btn btn-pause" id="btn-classic-pause" disabled data-classic-tip="Pause"></button>
+                <button type="button" class="classic-hw-btn btn-stop" id="btn-classic-stop" disabled data-classic-tip="Stop"></button>
+
+                <div class="classic-vdivider" style="left:70px;"></div>
+
+                <button type="button" class="classic-hw-btn btn-prev" id="btn-classic-prev" data-classic-tip="Previous / Restart"></button>
+                <button type="button" class="classic-hw-btn btn-rw" id="btn-classic-rw" data-classic-tip="Rewind (-5s)"></button>
+                <button type="button" class="classic-hw-btn btn-ffw" id="btn-classic-ffw" data-classic-tip="Fast Forward (+5s)"></button>
+                <button type="button" class="classic-hw-btn btn-next" id="btn-classic-next" data-classic-tip="Next / Open Track"></button>
+
+                <div class="classic-vdivider" style="left:165px;"></div>
+
+                <!-- Sticky Mute Button (left:210, top:25, 21x21) -->
+                <button type="button" class="classic-hw-btn btn-mute" id="btn-classic-mute" data-classic-tip="Mute"></button>
+
+                <!-- Triangular Volume Ramp Slider (left:232, top:25, 49x21) -->
+                <div class="classic-vol-track" id="classic-vol-track" data-classic-tip="Volume (85%)">
+                    <div class="classic-vol-thumb" id="classic-vol-thumb"></div>
+                </div>
+
+                <!-- Lower Black Metadata & Status Pane (top:55, 285x96, #000000) -->
+                <div class="classic-infopane">
+                    <div class="classic-info-rule" style="top:0;"></div>
+                    <div class="classic-info-vrule"></div>
+
+                    <div class="classic-meta-row" style="top:4px;">
+                        <span class="classic-meta-label">Show:</span>
+                        <span class="classic-meta-val" id="classic-show">Pirate Web Radio Archive</span>
+                    </div>
+
+                    <div class="classic-info-rule" style="top:22px;"></div>
+
+                    <div class="classic-meta-row" style="top:25px;">
+                        <span class="classic-meta-label">Clip:</span>
+                        <span class="classic-meta-val" id="classic-clip">Waiting for audio track...</span>
+                    </div>
+
+                    <div class="classic-meta-row" style="top:40px;">
+                        <span class="classic-meta-label">Author:</span>
+                        <span class="classic-meta-val" id="classic-author">Local Cartridge</span>
+                    </div>
+
+                    <div class="classic-meta-row" style="top:55px;">
+                        <span class="classic-meta-label">Copyright:</span>
+                        <span class="classic-meta-val" id="classic-copyright">©2000 Microsoft Corp.</span>
+                    </div>
+
+                    <div class="classic-info-rule" style="top:74px;"></div>
+
+                    <!-- Status Bar (y=77: Status | Time | icon_stereo.png) -->
+                    <div class="classic-status-bar">
+                        <span class="classic-status-state" id="classic-status">Ready</span>
+                        <span class="classic-status-time" id="classic-time">00:00 / 00:00</span>
+                        <span class="classic-stereo-icon" id="classic-stereo-icon" data-classic-tip="Stereo Output"></span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+<script defer src="js/core/player-shell.js"></script>
+<script defer src="js/classic/classic.js"></script>
+</body>
+</html>

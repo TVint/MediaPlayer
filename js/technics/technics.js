@@ -113,8 +113,17 @@ class TechnicsSL1200Engine {
         // Setup Continuous Analog Vinyl Dust Crackle + Real-Time Scratch Synthesizer
         this.setupVinylCrackleAndScratchNodes();
 
-        // Attempt to decode test-track.mp3 into an AudioBuffer for true reverse sample scrubbing
+        // Attempt to decode loaded track into an AudioBuffer for true reverse sample scrubbing
         this.loadAndDecodeTrackBuffer();
+
+        if (!this._pirateListenerAttached) {
+            this._pirateListenerAttached = true;
+            window.addEventListener('pirate:trackloaded', (e) => {
+                if (e.detail && e.detail.url) {
+                    this.loadAndDecodeTrackBuffer(e.detail.url);
+                }
+            });
+        }
     }
 
     setupVinylCrackleAndScratchNodes() {
@@ -227,9 +236,11 @@ class TechnicsSL1200Engine {
         }
     }
 
-    async loadAndDecodeTrackBuffer() {
+    async loadAndDecodeTrackBuffer(overrideUrl) {
         try {
-            const resp = await fetch('test-track.mp3');
+            const targetUrl = overrideUrl || (this.audio && (this.audio.currentSrc || this.audio.src));
+            if (!targetUrl) return;
+            const resp = await fetch(targetUrl);
             const arrayBuf = await resp.arrayBuffer();
             if (this.ctx) {
                 this.decodedBuffer = await this.ctx.decodeAudioData(arrayBuf);

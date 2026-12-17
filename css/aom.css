@@ -51,23 +51,36 @@ body.aom-body {
     position: relative;
     flex: 1;
     width: 100%;
-    min-height: calc(100vh - 38px);
+    min-height: calc(100dvh - 46px);
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 16px 8px;
     overflow: hidden;
 }
 
-/* Scaled Hero Container for the Single Central Anubis Graphic */
+/* Mobile-First Scaled Hero Container for the Single Central Anubis Graphic */
 .wmp7-anubis-skin {
     position: relative;
     z-index: 20;
-    transform: scale(1.44);
+    transform: scale(1.16);
     transform-origin: center center;
     filter:
         drop-shadow(0 22px 38px rgba(0, 0, 0, 0.96))
         drop-shadow(0 0 28px rgba(190, 95, 20, 0.22));
     transition: transform 0.25s ease;
+}
+
+@media (max-width: 345px) {
+    .wmp7-anubis-skin {
+        transform: scale(1.02);
+    }
+}
+
+@media (min-width: 640px) {
+    .wmp7-anubis-skin {
+        transform: scale(1.44);
+    }
 }
 
 /* ============================================================================
@@ -1074,13 +1087,10 @@ body.aom-body {
 .aom-vid-drawer.retracted .aom-vid-drawer-btn { background-image: url('../assets/aom/vid_button_do.png'); }
 .aom-vid-drawer.retracted .aom-vid-drawer-btn:hover { background-image: url('../assets/aom/vid_button_hov_do.png'); }
 
-/* Mobile Scale Adaptation */
+/* Mobile Popup Adaptation */
 @media (max-width: 560px) {
-    .wmp7-anubis-skin {
-        transform: scale(1.12);
-    }
     .wmp7-popup {
-        transform: scale(0.88);
+        transform: scale(0.86);
         transform-origin: center center;
     }
 }

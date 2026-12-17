@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHARP GF-9494 // STEREO DYNAMIC SOUND</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/player-shell.css">
+<link rel="stylesheet" href="css/boombox.css">
+</head>
+<body class="boombox-body">
+
+<!-- RETRO NAV SWITCHER -->
+<nav class="retro-nav-bar">
+    <div class="retro-nav-brand"><span class="live-dot"></span> PIRATE WEB RADIO</div>
+    <div class="retro-nav-links">
+        <a href="index.html" class="retro-nav-pill active">📻 SHARP GF-9494</a>
+        <a href="televideo.html" class="retro-nav-pill">📺 TELEVIDEO</a>
+        <a href="corona.html" class="retro-nav-pill">💎 Y2K CORONA</a>
+        <a href="alienware.html" class="retro-nav-pill">👽 ALIENWARE INVADER</a>
+        <a href="xbox.html" class="retro-nav-pill">🟢 XBOX 2002</a>
+        <a href="aom.html" class="retro-nav-pill">🐺 AGE OF MYTHOLOGY</a>
+        <a href="cdj100s.html" class="retro-nav-pill">💿 CDJ-100S</a>
+        <a href="technics.html" class="retro-nav-pill">🎛️ TECHNICS 1200</a>
+    </div>
+</nav>
+
+<!-- CORE AUDIO ELEMENT -->
+<audio id="boombox-audio" src="test-track.mp3" preload="auto" crossorigin="anonymous"></audio>
+
+<div class="boombox-stage">
+    <div class="boombox-chassis">
+        <!-- Chassis Corner Brackets -->
+        <div class="chassis-corner-l"></div>
+        <div class="chassis-corner-r"></div>
+
+        <!-- TOP MECHANICAL BUTTON DECK (LEVERS) -->
+        <div class="top-deck-controls">
+            <div style="font-family:'Arial Black',sans-serif; font-size:10px; color:#475569; letter-spacing:1px;">
+                4-BAND STEREO CASSETTE RECORDER
+            </div>
+            <div class="tape-transport-row">
+                <button type="button" id="btn-bb-rec" class="transport-btn rec" title="Record"><span class="rec-dot"></span>REC</button>
+                <button type="button" id="btn-bb-rew" class="transport-btn" title="Rewind">◄◄ REW</button>
+                <button type="button" id="btn-bb-ff" class="transport-btn" title="Fast Forward">FF ►►</button>
+                <button type="button" id="btn-bb-play" class="transport-btn play" title="Play">► PLAY</button>
+                <button type="button" id="btn-bb-stop" class="transport-btn" title="Stop / Eject">■ STOP</button>
+                <button type="button" id="btn-bb-pause" class="transport-btn" title="Pause">❚❚ PAUSE</button>
+            </div>
+        </div>
+
+        <!-- TOP RECESSED INSTRUMENT PANEL (VU METERS, APLD, TUNER) -->
+        <div class="top-instrument-panel">
+            <!-- 1. DUAL ANALOG VU METERS -->
+            <div class="dual-vu-box">
+                <!-- Left Channel Meter -->
+                <div class="analog-meter">
+                    <svg class="meter-scale-svg" viewBox="0 0 120 58">
+                        <path d="M 12 45 A 50 50 0 0 1 108 45" fill="none" stroke="#334155" stroke-width="1.5" />
+                        <path d="M 85 41 A 50 50 0 0 1 108 45" fill="none" stroke="#dc2626" stroke-width="3" />
+                        <line x1="20" y1="42" x2="23" y2="38" stroke="#1e293b" stroke-width="1.2" />
+                        <line x1="38" y1="36" x2="41" y2="32" stroke="#1e293b" stroke-width="1.2" />
+                        <line x1="58" y1="33" x2="59" y2="29" stroke="#1e293b" stroke-width="1.2" />
+                        <line x1="78" y1="34" x2="77" y2="30" stroke="#1e293b" stroke-width="1.2" />
+                        <line x1="88" y1="37" x2="87" y2="33" stroke="#dc2626" stroke-width="1.4" />
+                        <line x1="102" y1="43" x2="99" y2="39" stroke="#dc2626" stroke-width="1.4" />
+                        <text x="18" y="52" font-size="5" font-family="Arial" fill="#1e293b">-20</text>
+                        <text x="54" y="44" font-size="5" font-family="Arial" fill="#1e293b">-5</text>
+                        <text x="82" y="46" font-size="5.5" font-weight="bold" font-family="Arial" fill="#dc2626">0</text>
+                        <text x="96" y="52" font-size="5.5" font-weight="bold" font-family="Arial" fill="#dc2626">+3</text>
+                    </svg>
+                    <div class="meter-needle" id="needle-left"></div>
+                    <div class="meter-pivot"></div>
+                    <div class="meter-label">VU (L)</div>
+                </div>
+
+                <!-- Right Channel Meter -->
+                <div class="analog-meter">
+                    <svg class="meter-scale-svg" viewBox="0 0 120 58">
+                        <path d="M 12 45 A 50 50 0 0 1 108 45" fill="none" stroke="#334155" stroke-width="1.5" />
+                        <path d="M 85 41 A 50 50 0 0 1 108 45" fill="none" stroke="#dc2626" stroke-width="3" />
+                        <line x1="20" y1="42" x2="23" y2="38" stroke="#1e293b" stroke-width="1.2" />
+                        <line x1="38" y1="36" x2="41" y2="32" stroke="#1e293b" stroke-width="1.2" />
+                        <line x1="58" y1="33" x2="59" y2="29" stroke="#1e293b" stroke-width="1.2" />
+                        <line x1="78" y1="34" x2="77" y2="30" stroke="#1e293b" stroke-width="1.2" />
+                        <line x1="88" y1="37" x2="87" y2="33" stroke="#dc2626" stroke-width="1.4" />
+                        <line x1="102" y1="43" x2="99" y2="39" stroke="#dc2626" stroke-width="1.4" />
+                        <text x="18" y="52" font-size="5" font-family="Arial" fill="#1e293b">-20</text>
+                        <text x="54" y="44" font-size="5" font-family="Arial" fill="#1e293b">-5</text>
+                        <text x="82" y="46" font-size="5.5" font-weight="bold" font-family="Arial" fill="#dc2626">0</text>
+                        <text x="96" y="52" font-size="5.5" font-weight="bold" font-family="Arial" fill="#dc2626">+3</text>
+                    </svg>
+                    <div class="meter-needle" id="needle-right"></div>
+                    <div class="meter-pivot"></div>
+                    <div class="meter-label">VU (R)</div>
+                </div>
+            </div>
+
+            <!-- 2. APLD SYSTEM & LED INDICATORS -->
+            <div class="apld-center-section">
+                <div class="indicator-leds-row">
+                    <div class="led-indicator">
+                        <div class="led-bulb red on" id="led-power"></div>
+                        <span>POWER</span>
+                    </div>
+                    <div class="led-indicator">
+                        <div class="led-bulb amber" id="led-mixing"></div>
+                        <span>MIXING</span>
+                    </div>
+                    <div class="led-indicator">
+                        <div class="led-bulb green" id="led-stereo"></div>
+                        <span>FM STEREO</span>
+                    </div>
+                </div>
+
+                <div class="apld-banner">
+                    <div class="apld-title">APLD // AUTO PROGRAM LOCATE DEVICE</div>
+                    <div class="apld-buttons-rack">
+                        <button type="button" class="apld-btn active" data-track="0">1</button>
+                        <button type="button" class="apld-btn" data-track="1">2</button>
+                        <button type="button" class="apld-btn" data-track="2">3</button>
+                        <button type="button" class="apld-btn" data-track="3">4</button>
+                        <button type="button" class="apld-btn" data-track="4">5</button>
+                        <button type="button" class="apld-btn" data-track="5">6</button>
+                        <button type="button" class="apld-btn" data-track="6">7</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. ANALOG RADIO TUNING SCALE WINDOW -->
+            <div class="tuner-glass-window" id="tuner-window" title="Clicca o trascina per sintonizzare la frequenza radio">
+                <div class="tuner-bands">
+                    <div class="tuner-row">
+                        <span class="band-name">FM</span>
+                        <span class="band-scale">88 · 92 · 96 · 100 · 104 · 108 MHz</span>
+                    </div>
+                    <div class="tuner-row">
+                        <span class="band-name">SW1</span>
+                        <span class="band-scale">1.6 · 2.0 · · 3.0 · · 4.0 MHz</span>
+                    </div>
+                    <div class="tuner-row">
+                        <span class="band-name">SW2</span>
+                        <span class="band-scale">4.0 · 6.0 · · 8.0 · 10 · 12 MHz</span>
+                    </div>
+                    <div class="tuner-row">
+                        <span class="band-name">AM</span>
+                        <span class="band-scale">525 · 700 · 900 · 1200 · 1605 kHz</span>
+                    </div>
+                </div>
+                <!-- Red Indicator Line -->
+                <div class="tuner-needle-line" id="tuner-needle"></div>
+                <div class="tuner-glass-glare"></div>
+            </div>
+        </div>
+
+        <!-- MAIN SECTION: 2 WOOFERS + CASSETTE TAPE RECORDER DECK -->
+        <div class="main-acoustic-deck">
+            <!-- LEFT SPEAKER ASSEMBLY -->
+            <div class="speaker-assembly left">
+                <span class="speaker-badge-ohm">4-16 OHMS</span>
+                <div class="tweeter-horn">
+                    <div class="tweeter-grille-mesh"></div>
+                </div>
+                <div class="woofer-housing">
+                    <div class="woofer-cone" id="woofer-left-cone">
+                        <div class="woofer-dust-cap"></div>
+                    </div>
+                </div>
+                <div class="metal-mesh-overlay"></div>
+            </div>
+
+            <!-- CENTER CASSETTE RECORDER DECK -->
+            <div class="center-deck-section">
+                <!-- Cassette Well Door -->
+                <div class="cassette-well-door">
+                    <div class="tape-window">
+                        <div class="cassette-label-band">
+                            <span id="cassette-track-title">PIRATE ARCHIVE // VOL. 1</span>
+                            <span style="font-size:6px;">TYPE I (Fe)</span>
+                        </div>
+                        <!-- Left Rotating Reel -->
+                        <div class="tape-reel">
+                            <div class="tape-reel-inner">
+                                <div class="reel-spoke"></div>
+                                <div class="reel-spoke"></div>
+                                <div class="reel-spoke"></div>
+                            </div>
+                        </div>
+                        <!-- Right Rotating Reel -->
+                        <div class="tape-reel">
+                            <div class="tape-reel-inner">
+                                <div class="reel-spoke"></div>
+                                <div class="reel-spoke"></div>
+                                <div class="reel-spoke"></div>
+                            </div>
+                        </div>
+                        <div class="cassette-glass-reflection"></div>
+                    </div>
+                </div>
+
+                <!-- 3-Digit Mechanical Tape Counter -->
+                <div class="tape-counter-block">
+                    <span style="font-size:7px; font-weight:bold; color:#94a3b8;">TAPE:</span>
+                    <div class="counter-digits" id="counter-digits">000</div>
+                    <button type="button" class="counter-reset-btn" id="btn-counter-reset" title="Reset Counter"></button>
+                </div>
+
+                <!-- Center Deck Typography -->
+                <div class="deck-typography">
+                    <div class="brand-stereo-dynamic">STEREO DYNAMIC SOUND</div>
+                    <div class="brand-subline">FM/FM STEREO/SW1/SW2/AM RADIO CASSETTE TAPE RECORDER</div>
+                    <div class="sharp-model-badge">
+                        <span class="sharp-text">SHARP <span class="model-text">GF-9494</span></span>
+                    </div>
+                </div>
+
+                <!-- Lower Deck: Phones Jack & 22W Badge -->
+                <div class="lower-deck-row">
+                    <div class="phones-jack-wrap">
+                        <div class="jack-socket"></div>
+                        <span>PHONES</span>
+                    </div>
+                    <div class="power-badge-22w">22w</div>
+                </div>
+            </div>
+
+            <!-- RIGHT SPEAKER ASSEMBLY -->
+            <div class="speaker-assembly right">
+                <span class="speaker-badge-ohm">2-WAY SYSTEM</span>
+                <div class="tweeter-horn">
+                    <div class="tweeter-grille-mesh"></div>
+                </div>
+                <div class="woofer-housing">
+                    <div class="woofer-cone" id="woofer-right-cone">
+                        <div class="woofer-dust-cap"></div>
+                    </div>
+                </div>
+                <div class="metal-mesh-overlay"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script defer src="js/core/player-shell.js"></script>
+<script type="module" src="js/boombox/ui.js"></script>
+</body>
+</html>

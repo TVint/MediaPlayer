@@ -1,0 +1,224 @@
+/* ============================================================================
+   MOBILE-FIRST VERTICAL SCROLLING PLAYER LAUNCHER MENU (css/launcher.css)
+   Dedicated vertical scroll entry screen for selecting any of the 9 players.
+   ============================================================================ */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body.launcher-body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: #080a0f;
+    background-image:
+        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.14) 0%, transparent 52%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 4px);
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Sticky Mobile-First Header */
+.launcher-header {
+    width: 100%;
+    max-width: 520px;
+    padding: 20px 16px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: linear-gradient(180deg, rgba(8, 10, 15, 0.96) 78%, rgba(8, 10, 15, 0) 100%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.launcher-brand-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.launcher-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f59e0b;
+    box-shadow: 0 0 10px #f59e0b;
+    animation: launcher-pulse 1.1s infinite alternate;
+}
+
+@keyframes launcher-pulse {
+    from { opacity: 0.4; transform: scale(0.9); }
+    to   { opacity: 1;   transform: scale(1.12); }
+}
+
+.launcher-kicker {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8.5px;
+    color: #f59e0b;
+    letter-spacing: 1px;
+}
+
+.launcher-title {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #ffffff;
+    margin-bottom: 4px;
+}
+
+.launcher-subtitle {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #94a3b8;
+}
+
+/* ============================================================================
+   VERTICAL SCROLLING PLAYER STACK (Mobile-First Single Vertical Column)
+   ============================================================================ */
+
+.launcher-vertical-scroll {
+    width: 100%;
+    max-width: 520px;
+    padding: 6px 16px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.launcher-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    background: linear-gradient(180deg, #151b26 0%, #0f131c 100%);
+    border: 1px solid #263042;
+    border-radius: 14px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.launcher-card:hover {
+    transform: translateY(-2px);
+    border-color: #f59e0b;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(245, 158, 11, 0.25);
+}
+
+.launcher-card:active {
+    transform: scale(0.985);
+}
+
+/* Theme Accent Left Borders */
+.launcher-card.theme-classic   { border-left: 4px solid #60a5fa; }
+.launcher-card.theme-aom       { border-left: 4px solid #f59e0b; }
+.launcher-card.theme-xbox      { border-left: 4px solid #84cc16; }
+.launcher-card.theme-alienware { border-left: 4px solid #22d3ee; }
+.launcher-card.theme-corona    { border-left: 4px solid #38bdf8; }
+.launcher-card.theme-boombox   { border-left: 4px solid #cbd5e1; }
+.launcher-card.theme-cdj       { border-left: 4px solid #fb923c; }
+.launcher-card.theme-technics  { border-left: 4px solid #ef4444; }
+.launcher-card.theme-televideo { border-left: 4px solid #facc15; }
+
+.launcher-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    background: #090c12;
+    border: 1px solid #232c3d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    padding: 5px;
+}
+
+.launcher-thumb img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.launcher-thumb.emoji-thumb {
+    font-size: 30px;
+}
+
+.launcher-card-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.launcher-era-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.launcher-era-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10.5px;
+    color: #94a3b8;
+    letter-spacing: 0.8px;
+}
+
+.launcher-badge-new {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: rgba(245, 158, 11, 0.18);
+    border: 1px solid rgba(245, 158, 11, 0.5);
+    color: #fbbf24;
+}
+
+.launcher-card-name {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.launcher-card-desc {
+    font-size: 12px;
+    line-height: 1.38;
+    color: #94a3b8;
+}
+
+.launcher-arrow {
+    font-size: 18px;
+    font-weight: 700;
+    color: #64748b;
+    flex-shrink: 0;
+    padding-left: 4px;
+    transition: transform 0.16s ease, color 0.16s ease;
+}
+
+.launcher-card:hover .launcher-arrow {
+    color: #f59e0b;
+    transform: translateX(3px);
+}
+
+.launcher-footer {
+    width: 100%;
+    max-width: 520px;
+    padding: 8px 16px 28px;
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: #64748b;
+    letter-spacing: 1px;
+}
