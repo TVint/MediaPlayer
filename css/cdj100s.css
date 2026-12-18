@@ -1657,39 +1657,48 @@ body.cdj-body {
 }
 
 /* ============================================================================
-   RESPONSIVE MOBILE-FIRST ADAPTATION
+   SINGLE CENTERED MOBILE-FIRST PIONEER CDJ-100S STAGE
    ============================================================================ */
-@media (max-width: 1080px) {
-    .cdj-twins-tabletop {
-        grid-template-columns: 1fr;
-    }
-    .cdj-club-console-grid {
-        grid-template-columns: 1fr;
-    }
+.cdj-booth-header,
+.cdj-mobile-tabs,
+#cdj-unit-b,
+.cdj-rear-cables-svg,
+.cdj-club-console-grid {
+    display: none !important;
 }
 
-@media (max-width: 720px) {
-    .cdj-mobile-tabs {
-        display: flex;
-    }
-    .cdj100s-unit {
-        display: none;
-    }
-    .cdj100s-unit.active-mobile-pane {
-        display: flex;
-    }
-    .cdj-club-console-grid.hidden-mobile-pane {
-        display: none;
-    }
-    .cdj-bottom-controls {
-        grid-template-columns: 1fr;
-    }
+.cdj-booth-stage {
+    min-height: calc(100dvh - 46px);
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 8px !important;
+}
+
+.cdj-twins-tabletop {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto !important;
+    padding: 8px !important;
+}
+
+#cdj-unit-a {
+    display: flex !important;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+@media (max-width: 460px) {
     .cdj-jog-wheel {
-        width: 190px;
-        height: 190px;
+        width: 196px;
+        height: 196px;
     }
     .jog-grooved-platter {
-        width: 176px;
-        height: 176px;
+        width: 180px;
+        height: 180px;
     }
 }

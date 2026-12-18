@@ -1,607 +1,134 @@
 /* ============================================================================
-   OFFICIAL XBOX MP7.1 (2002) // BIO-PLASMA DASHBOARD & BENTO CONSOLE (css/xbox.css)
-   Art Direction: Original 2001/2002 Microsoft Xbox Industrial Design
-                  (Matte Charcoal Heatsink Ribs, Brushed Steel Bevels,
-                  Radioactive Green #7ec509 / #9ef161 Cathode Plasma, Xbox Jewel)
-   Built from the authentic graphical slices of Official_Xbox_MP71 by The Skins Factory
+   OFFICIAL XBOX SKIN FOR WINDOWS MEDIA PLAYER 7.1 (2002) — css/xbox.css
+   Mobile-First Single Centered Reconstruction of xbox.wms (The Skins Factory)
+   - Central Bio-Pod (main.png 350x216) with 30-step Volume & 32-step Seek arches
+   - Authentic Embedded In-Lens 10-Band Equalizer (eq_back.png 169x69)
+   - Green Dome Iris Shutter (intro_anim.png / intro_anim_rev.gif)
+   - Optional frameless WMP7 popups (plBox, videoBox + x_vid_drawer, contentBox)
    ============================================================================ */
-
-:root {
-    --xb-bg-void: #040703;
-    --xb-bg-charcoal: #111510;
-    --xb-heatsink-dark: #181d16;
-    --xb-steel-light: #a6aeb2;
-    --xb-steel-mid: #5b6366;
-    --xb-green-neon: #9ef161;
-    --xb-green-core: #7ec509;
-    --xb-green-deep: #369108;
-    --xb-green-dark: #143804;
-    --xb-glow-sm: 0 0 8px rgba(158, 241, 97, 0.55);
-    --xb-glow-md: 0 0 18px rgba(126, 197, 9, 0.55);
-    --xb-glow-lg: 0 0 34px rgba(126, 197, 9, 0.4);
-    --xb-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-}
 
 *, *::before, *::after {
     box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
 body.xbox-body {
-    margin: 0;
-    padding: 0 0 48px;
     min-height: 100vh;
-    background-color: var(--xb-bg-void);
+    min-height: 100dvh;
+    background-color: #050a03;
     background-image:
-        radial-gradient(circle at 22% 18%, rgba(126, 197, 9, 0.16) 0%, transparent 48%),
-        radial-gradient(circle at 82% 75%, rgba(54, 145, 8, 0.18) 0%, transparent 52%),
-        repeating-linear-gradient(0deg, rgba(158, 241, 97, 0.025) 0px, rgba(158, 241, 97, 0.025) 1px, transparent 1px, transparent 4px),
-        linear-gradient(90deg, rgba(126, 197, 9, 0.04) 1px, transparent 1px),
-        linear-gradient(rgba(126, 197, 9, 0.04) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 100% 4px, 28px 28px, 28px 28px;
-    color: var(--xb-green-neon);
-    font-family: 'Chakra Petch', 'Share Tech Mono', Verdana, sans-serif;
-    overflow-x: hidden;
-}
-
-/* ============================================================================
-   1. TOP XBOX DASHBOARD TELEMETRY HEADER
-   ============================================================================ */
-
-.xbox-sys-header {
-    max-width: 1400px;
-    margin: 12px auto 6px;
-    padding: 10px 18px;
-    background: linear-gradient(180deg, #232922 0%, #0f130e 100%);
-    border: 1px solid rgba(158, 241, 97, 0.38);
-    border-radius: 8px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.xbox-brand-left {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.xbox-jewel-mini {
-    width: 48px;
-    height: 40px;
-    background-image: url('../assets/xbox/x_pulse.png');
-    background-repeat: no-repeat;
-    background-size: contain;
-    background-position: center;
-    cursor: pointer;
-    filter: drop-shadow(0 0 8px rgba(126, 197, 9, 0.65));
-    transition: transform 0.28s var(--xb-spring), filter 0.2s;
-}
-
-.xbox-jewel-mini:hover {
-    background-image: url('../assets/xbox/x_pulse.gif');
-    transform: scale(1.1);
-    filter: drop-shadow(0 0 14px var(--xb-green-neon));
-}
-
-.xbox-title-block h1 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    color: #ffffff;
-    text-shadow: 0 0 10px rgba(126, 197, 9, 0.7);
-    text-transform: uppercase;
-}
-
-.xbox-title-block .sub {
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 10px;
-    color: var(--xb-green-neon);
-    letter-spacing: 1.5px;
-}
-
-.xbox-telemetry-pills {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-}
-
-.xbox-stat-pill {
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 11px;
-    color: var(--xb-green-neon);
-    background: #070b06;
-    border: 1px solid var(--xb-green-deep);
-    padding: 4px 10px;
-    border-radius: 4px;
-    box-shadow: inset 0 0 8px rgba(54, 145, 8, 0.35);
-}
-
-.xbox-boot-btn {
-    appearance: none;
-    background: linear-gradient(180deg, #47a80d 0%, #225c04 100%);
-    color: #fff;
-    border: 1px solid var(--xb-green-neon);
-    border-radius: 4px;
-    padding: 5px 12px;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    cursor: pointer;
-    box-shadow: var(--xb-glow-sm);
-    transition: transform 0.25s var(--xb-spring), box-shadow 0.2s;
-}
-
-.xbox-boot-btn:hover {
-    transform: translateY(-2px) scale(1.04);
-    box-shadow: var(--xb-glow-md);
-}
-
-.xbox-boot-btn:active {
-    transform: scale(0.94);
-}
-
-/* ============================================================================
-   2. AUTHENTIC 9-SLICE XBOX HEATSINK & BRUSHED-STEEL CARD (.xbox-heatsink-card)
-   Assembled from the exact videoBox / plBox slices in xbox.wms:
-   Outer Heatsink Armor:
-     - Corners: x_top_left.png (77x77), x_top_right.png (77x77),
-                x_bot_left.png (77x77), x_bot_right.png (77x77)
-     - Tiled Ribs: x_top.png (276x24), x_bot.png (276x24),
-                   x_left.png (24x184), x_right.png (24x184)
-   Inner Metallic Bevel & Green Cathode Border:
-     - Top: x_f_top.png (153x36), x_f_top_s.png (5x36), x_f_top2.png (86x36)
-     - Sides: x_f_left_s.png (36x6), x_f_right_s.png (36x6)
-     - Bottom: x_f_bot.png (153x47), x_f_bot_s.png (5x47), x_f_bot2.png (86x47)
-   ============================================================================ */
-
-.xbox-bento-grid {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 10px 14px 36px;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 20px;
-}
-
-.xbox-heatsink-card {
-    position: relative;
-    padding: 46px 46px 50px 46px;
-    background-color: #000000;
-    filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.9));
-    isolation: isolate;
-}
-
-/* Outer Ribbed Heatsink Tiled Edges */
-.xh-edge-top {
-    position: absolute;
-    top: 0;
-    left: 65px;
-    right: 65px;
-    height: 24px;
-    background-image: url('../assets/xbox/x_top.png');
-    background-repeat: repeat-x;
-    background-size: 276px 24px;
-    z-index: 1;
-    pointer-events: none;
-}
-
-.xh-edge-bot {
-    position: absolute;
-    bottom: 0;
-    left: 65px;
-    right: 65px;
-    height: 24px;
-    background-image: url('../assets/xbox/x_bot.png');
-    background-repeat: repeat-x;
-    background-size: 276px 24px;
-    z-index: 1;
-    pointer-events: none;
-}
-
-.xh-edge-left {
-    position: absolute;
-    left: 0;
-    top: 65px;
-    bottom: 65px;
-    width: 24px;
-    background-image: url('../assets/xbox/x_left.png');
-    background-repeat: repeat-y;
-    background-size: 24px 184px;
-    z-index: 1;
-    pointer-events: none;
-}
-
-.xh-edge-right {
-    position: absolute;
-    right: 0;
-    top: 65px;
-    bottom: 65px;
-    width: 24px;
-    background-image: url('../assets/xbox/x_right.png');
-    background-repeat: repeat-y;
-    background-size: 24px 184px;
-    z-index: 1;
-    pointer-events: none;
-}
-
-/* Inner Brushed Steel & Green Cathode Frame Strips */
-.xh-inner-top {
-    position: absolute;
-    top: 24px;
-    left: 77px;
-    right: 77px;
-    height: 36px;
-    background-image:
-        url('../assets/xbox/x_f_top.png'),
-        url('../assets/xbox/x_f_top2.png'),
-        url('../assets/xbox/x_f_top_s.png');
-    background-repeat: no-repeat, no-repeat, repeat-x;
-    background-position: left top, right top, left top;
-    background-size: 153px 36px, 86px 36px, 5px 36px;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 14px;
-}
-
-.xh-inner-bot {
-    position: absolute;
-    bottom: 14px;
-    left: 77px;
-    right: 77px;
-    height: 47px;
-    background-image:
-        url('../assets/xbox/x_f_bot.png'),
-        url('../assets/xbox/x_f_bot2.png'),
-        url('../assets/xbox/x_f_bot_s.png');
-    background-repeat: no-repeat, no-repeat, repeat-x;
-    background-position: left bottom, right bottom, left bottom;
-    background-size: 153px 47px, 86px 47px, 5px 47px;
-    z-index: 2;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    padding: 0 14px 8px;
-    pointer-events: none;
-}
-
-.xh-inner-left {
-    position: absolute;
-    left: 24px;
-    top: 77px;
-    bottom: 61px;
-    width: 36px;
-    background-image:
-        url('../assets/xbox/x_f_left.png'),
-        url('../assets/xbox/x_f_left2.png'),
-        url('../assets/xbox/x_f_left_s.png');
-    background-repeat: no-repeat, no-repeat, repeat-y;
-    background-position: left top, left bottom, left top;
-    background-size: 36px 100px, 36px 56px, 36px 6px;
-    z-index: 2;
-    pointer-events: none;
-}
-
-.xh-inner-right {
-    position: absolute;
-    right: 24px;
-    top: 77px;
-    bottom: 61px;
-    width: 36px;
-    background-image:
-        url('../assets/xbox/x_f_right.png'),
-        url('../assets/xbox/x_f_right2.png'),
-        url('../assets/xbox/x_f_right_s.png');
-    background-repeat: no-repeat, no-repeat, repeat-y;
-    background-position: right top, right bottom, right top;
-    background-size: 36px 100px, 36px 56px, 36px 6px;
-    z-index: 2;
-    pointer-events: none;
-}
-
-/* 4 Heavy Molded Corners (77x77) */
-.xh-corner-tl {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 77px;
-    height: 77px;
-    background-image: url('../assets/xbox/x_top_left.png');
-    background-repeat: no-repeat;
-    background-size: 77px 77px;
-    z-index: 4;
-}
-
-.xh-corner-tr {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 77px;
-    height: 77px;
-    background-image: url('../assets/xbox/x_top_right.png');
-    background-repeat: no-repeat;
-    background-size: 77px 77px;
-    z-index: 4;
-}
-
-.xh-corner-bl {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 77px;
-    height: 77px;
-    background-image: url('../assets/xbox/x_bot_left.png');
-    background-repeat: no-repeat;
-    background-size: 77px 77px;
-    z-index: 4;
-    pointer-events: none;
-}
-
-.xh-corner-br {
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 77px;
-    height: 77px;
-    background-image: url('../assets/xbox/x_bot_right.png');
-    background-repeat: no-repeat;
-    background-size: 77px 77px;
-    z-index: 4;
-    pointer-events: none;
-}
-
-/* Corner Close Button (x_vid_close_no.gif at left:30, top:2 inside x_top_right) */
-.xh-close-led-btn {
-    position: absolute;
-    left: 30px;
-    top: 2px;
-    width: 24px;
-    height: 18px;
-    border: none;
-    background-color: transparent;
-    background-image: url('../assets/xbox/x_vid_close_no.gif');
-    background-repeat: no-repeat;
-    background-size: contain;
-    cursor: pointer;
-}
-.xh-close-led-btn:hover {
-    background-image: url('../assets/xbox/x_vid_close_hov.gif');
-}
-.xh-close-led-btn:active {
-    background-image: url('../assets/xbox/x_vid_close_do.gif');
-}
-
-/* Corner Shuffle & Repeat Buttons inside x_top_left (from plBox lines 252-258) */
-.xh-shuff-btn {
-    position: absolute;
-    left: 15px;
-    top: 3px;
-    width: 19px;
-    height: 17px;
-    border: none;
-    background-color: transparent;
-    background-image: url('../assets/xbox/shuff_no.png');
-    background-repeat: no-repeat;
-    cursor: pointer;
-}
-.xh-shuff-btn:hover {
-    background-image: url('../assets/xbox/shuff_hov.gif');
-}
-.xh-shuff-btn.active,
-.xh-shuff-btn:active {
-    background-image: url('../assets/xbox/shuff_do.png');
-}
-
-.xh-rep-btn {
-    position: absolute;
-    left: 38px;
-    top: 3px;
-    width: 20px;
-    height: 17px;
-    border: none;
-    background-color: transparent;
-    background-image: url('../assets/xbox/rep_no.png');
-    background-repeat: no-repeat;
-    cursor: pointer;
-}
-.xh-rep-btn:hover {
-    background-image: url('../assets/xbox/rep_hov.gif');
-}
-.xh-rep-btn.active,
-.xh-rep-btn:active {
-    background-image: url('../assets/xbox/rep_do.png');
-}
-
-.xh-card-title {
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--xb-green-neon);
-    letter-spacing: 1.5px;
-    text-shadow: 0 1px 2px #000, 0 0 8px rgba(126, 197, 9, 0.7);
-    text-transform: uppercase;
-    transform: translateY(-4px);
-}
-
-.xh-card-footer-tag {
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 10px;
-    color: var(--xb-green-core);
-    letter-spacing: 1px;
-}
-
-/* Card Content Interior (framed by the glowing green inner border) */
-.xh-card-body {
-    position: relative;
-    z-index: 5;
-    background: #030602;
-    padding: 14px;
-    min-height: 220px;
-}
-
-/* ============================================================================
-   3. MODULE 01: AUTHENTIC XBOX BIO-POD CONSOLE (mainBox 350x216 scaled & live)
-   Every coordinate matches xbox.wms lines 8-117!
-   ============================================================================ */
-
-.biopod-stage-container {
+        radial-gradient(circle at 50% 48%, rgba(88, 172, 12, 0.22) 0%, #091206 48%, #030602 100%),
+        repeating-linear-gradient(0deg, rgba(158, 241, 97, 0.018) 0px, rgba(158, 241, 97, 0.018) 1px, transparent 1px, transparent 3px);
+    color: #9ef161;
+    font-family: Verdana, Tahoma, Arial, sans-serif;
     display: flex;
     flex-direction: column;
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* Classic Windows 2000 / WMP7 Tooltip */
+.xbox-wmp7-tooltip {
+    position: fixed;
+    z-index: 99999;
+    background-color: #ffffe1;
+    color: #000000;
+    border: 1px solid #000000;
+    padding: 2px 5px;
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* ============================================================================
+   1. MOBILE-FIRST SINGLE CENTERED STAGE
+   ============================================================================ */
+
+.xbox-desktop-stage {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: calc(100dvh - 46px);
+    display: flex;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    padding: 8px 4px;
+    padding: 16px 6px;
+    overflow: hidden;
 }
 
-/* Exact 350x216 Coordinate System from xbox.wms (scaled up cleanly on desktop) */
-.xbox-biopod-unit {
+.xbox-skin-scale-wrap {
     position: relative;
-    width: 350px;
-    height: 216px;
-    user-select: none;
-    filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 18px rgba(126, 197, 9, 0.25));
+    z-index: 20;
+    /* Mobile-first default scale (350px * 1.03 = 360px on phones) */
+    transform: scale(1.03);
     transform-origin: center center;
-    transition: transform 0.35s var(--xb-spring);
+    filter:
+        drop-shadow(0 20px 38px rgba(0, 0, 0, 0.95))
+        drop-shadow(0 0 24px rgba(126, 197, 9, 0.25));
+    transition: transform 0.22s ease;
 }
 
-@media (min-width: 480px) {
-    .xbox-biopod-unit {
-        transform: scale(1.18);
-        margin: 18px 0;
+@media (max-width: 358px) {
+    .xbox-skin-scale-wrap {
+        transform: scale(0.91);
     }
 }
 
-/* Layer 1: main.png (350x216) */
-.biopod-main-shell {
-    position: absolute;
-    left: 0;
-    top: 0;
+@media (min-width: 640px) {
+    .xbox-skin-scale-wrap {
+        transform: scale(1.48);
+    }
+}
+
+/* ============================================================================
+   2. EXACT 350x216 BIO-POD ASSEMBLY (xbox.wms mainBox L8-115)
+   ============================================================================ */
+
+.xbox-mainbox {
+    position: relative;
     width: 350px;
     height: 216px;
-    background-image: url('../assets/xbox/main.png');
-    background-repeat: no-repeat;
-    background-size: 350px 216px;
-    z-index: 2;
-    pointer-events: none;
 }
 
-/* Top Window Micro-Buttons on Pod Shell (left: 169, 195, 219, top: 9) */
-.biopod-win-btn {
-    position: absolute;
-    top: 9px;
-    width: 22px;
-    height: 14px;
-    border: none;
-    background-color: transparent;
-    background-repeat: no-repeat;
-    cursor: pointer;
-    z-index: 25;
-}
-.biopod-win-btn.min {
-    left: 169px;
-    background-image: url('../assets/xbox/min_hov.gif');
-}
-.biopod-win-btn.min:hover { background-image: url('../assets/xbox/min_no.gif'); }
-.biopod-win-btn.min:active { background-image: url('../assets/xbox/min_do.gif'); }
-
-.biopod-win-btn.full {
-    left: 195px;
-    background-image: url('../assets/xbox/full_hov.gif');
-}
-.biopod-win-btn.full:hover { background-image: url('../assets/xbox/full_no.gif'); }
-.biopod-win-btn.full:active { background-image: url('../assets/xbox/full_do.gif'); }
-
-.biopod-win-btn.close {
-    left: 219px;
-    background-image: url('../assets/xbox/close_hov.gif');
-}
-.biopod-win-btn.close:hover { background-image: url('../assets/xbox/close_no.gif'); }
-.biopod-win-btn.close:active { background-image: url('../assets/xbox/close_do.gif'); }
-
-/* Pulsing Xbox Jewel Button (left: 37, top: 99, 68x56) */
-.biopod-xbox-jewel {
-    position: absolute;
-    left: 37px;
-    top: 99px;
-    width: 68px;
-    height: 56px;
-    border: none;
-    padding: 0;
-    background-color: transparent;
-    background-image: url('../assets/xbox/x_pulse.png');
-    background-repeat: no-repeat;
-    background-size: 68px 56px;
-    cursor: pointer;
-    z-index: 25;
-    transition: transform 0.25s var(--xb-spring), filter 0.2s;
-}
-.biopod-xbox-jewel:hover {
-    background-image: url('../assets/xbox/x_pulse.gif');
-    filter: drop-shadow(0 0 10px var(--xb-green-neon));
-}
-.biopod-xbox-jewel:active {
-    background-image: url('../assets/xbox/x_pulse_hov.gif');
-    transform: scale(0.93);
-}
-
-/* Shutter Reverse Button (left: 102, top: 149, 19x18) */
-.biopod-shutter-btn {
-    position: absolute;
-    left: 102px;
-    top: 149px;
-    width: 19px;
-    height: 18px;
-    border: none;
-    padding: 0;
-    background-color: transparent;
-    background-image: url('../assets/xbox/reverse_no.png');
-    background-repeat: no-repeat;
-    background-size: 19px 18px;
-    cursor: pointer;
-    z-index: 35;
-}
-.biopod-shutter-btn:hover {
-    background-image: url('../assets/xbox/reverse_hov.png');
-    filter: drop-shadow(0 0 6px var(--xb-green-neon));
-}
-.biopod-shutter-btn:active,
-.biopod-shutter-btn.closed {
-    background-image: url('../assets/xbox/reverse_do.png');
-}
-
-/* Lens Back Animation Area (left: 127, top: 75) */
-.biopod-lens-backdrop {
+/* Internal Lens Backdrop (left:127, top:75, 169x69 screen_back_blur.jpg) */
+.xbox-lens-back {
     position: absolute;
     left: 127px;
     top: 75px;
     width: 169px;
-    height: 72px;
+    height: 69px;
     background-image: url('../assets/xbox/screen_back_blur.jpg');
     background-repeat: no-repeat;
-    background-size: cover;
+    background-size: 169px 69px;
     z-index: 4;
     overflow: hidden;
 }
 
-.biopod-nobang-gif {
+.xbox-lens-nobang {
     position: absolute;
     inset: 0;
     background-image: url('../assets/xbox/nobang2.gif');
     background-repeat: no-repeat;
     background-size: cover;
-    background-position: center;
-    opacity: 0.92;
+    opacity: 0.45;
+    pointer-events: none;
 }
 
-/* Embedded 10-Band EQ Overlay inside Pod Lens (left: 127, top: 77, 169x69) */
-.biopod-lens-eq {
+#xbox-lens-canvas {
+    position: absolute;
+    inset: 0;
+    width: 169px;
+    height: 69px;
+    display: block;
+}
+
+/* Embedded In-Lens 10-Band Equalizer (xbox.wms L93: left:127, top:77, 169x69 eq_back.png) */
+.xbox-inlens-eq {
     position: absolute;
     left: 127px;
     top: 77px;
@@ -610,15 +137,69 @@ body.xbox-body {
     background-image: url('../assets/xbox/eq_back.png');
     background-repeat: no-repeat;
     background-size: 169px 69px;
-    z-index: 15;
-    display: none;
-}
-.biopod-lens-eq.visible {
-    display: block;
+    z-index: 22;
 }
 
-/* Top Metadata & 32-Step Seek Arch (time_meta_back.png at left: 124, top: 49, 175x37) */
-.biopod-meta-arch {
+.xbox-inlens-eq[hidden] {
+    display: none !important;
+}
+
+.xbox-eq-arrow {
+    position: absolute;
+    top: 25px;
+    width: 14px;
+    height: 18px;
+    border: none;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    cursor: pointer;
+}
+.xbox-eq-arrow.prev { left: 9px;   background-image: url('../assets/xbox/eq_prev_no.gif'); }
+.xbox-eq-arrow.prev:hover  { background-image: url('../assets/xbox/eq_prev_hov.gif'); }
+.xbox-eq-arrow.prev:active { background-image: url('../assets/xbox/eq_prev_do.gif'); }
+
+.xbox-eq-arrow.next { left: 146px; background-image: url('../assets/xbox/eq_next_no.gif'); }
+.xbox-eq-arrow.next:hover  { background-image: url('../assets/xbox/eq_next_hov.gif'); }
+.xbox-eq-arrow.next:active { background-image: url('../assets/xbox/eq_next_do.gif'); }
+
+.xbox-eq-band-slot {
+    position: absolute;
+    top: 10px;
+    width: 11px;
+    height: 42px;
+    cursor: ns-resize;
+    touch-action: none;
+}
+
+.xbox-eq-thumb {
+    position: absolute;
+    left: 0;
+    width: 10px;
+    height: 4px;
+    margin-top: -2px;
+    background-image: url('../assets/xbox/thumb.png');
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+.xbox-eq-band-slot.dragging .xbox-eq-thumb {
+    background-image: url('../assets/xbox/thumb2.png');
+}
+
+.xbox-eq-preset-text {
+    position: absolute;
+    left: 45px;
+    top: 53px;
+    width: 82px;
+    text-align: center;
+    font-family: Verdana, sans-serif;
+    font-size: 8px;
+    color: #73cc00;
+    pointer-events: none;
+}
+
+/* Top Metadata & 32-Step Seek Arch (left:124, top:49, 175x37 time_meta_back.png) */
+.xbox-meta-arch {
     position: absolute;
     left: 124px;
     top: 49px;
@@ -627,41 +208,49 @@ body.xbox-body {
     background-image: url('../assets/xbox/time_meta_back.png');
     background-repeat: no-repeat;
     background-size: 175px 37px;
-    z-index: 11;
+    z-index: 15;
 }
 
-.biopod-time-text {
+.xbox-time-text {
     position: absolute;
-    left: 62px;
+    left: 66px;
     top: 2px;
-    width: 65px;
+    width: 52px;
     text-align: center;
     font-family: Verdana, Arial, sans-serif;
-    font-size: 8px;
-    font-weight: bold;
+    font-size: 8.5px;
+    font-weight: 700;
     color: #9ef161;
-    text-shadow: 0 0 4px rgba(158, 241, 97, 0.7);
     pointer-events: none;
 }
 
-.biopod-marquee-text {
+.xbox-marquee-box {
     position: absolute;
     left: 34px;
     top: 12px;
     width: 114px;
     height: 11px;
     overflow: hidden;
-    white-space: nowrap;
-    font-family: Arial, Verdana, sans-serif;
-    font-size: 7.5px;
-    font-weight: bold;
-    color: #9ef161;
-    text-align: center;
     pointer-events: none;
 }
 
-/* 32-Frame Curved Seek Sprite (seek.png 4192x13 -> 32 frames of 131x13 at left: 26, top: 23) */
-.biopod-seek-arch {
+.xbox-marquee-text {
+    display: inline-block;
+    white-space: nowrap;
+    font-family: Verdana, Tahoma, sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    color: #9ef161;
+    animation: xbox-marquee 9s linear infinite;
+}
+
+@keyframes xbox-marquee {
+    0%   { transform: translateX(114px); }
+    100% { transform: translateX(-105%); }
+}
+
+/* 32-Frame Curved Seek Sprite (left:26, top:23, 131x13, seek.png 4192x13) */
+.xbox-seek-arch {
     position: absolute;
     left: 26px;
     top: 23px;
@@ -672,11 +261,12 @@ body.xbox-body {
     background-size: 4192px 13px;
     background-position: 0 0;
     cursor: pointer;
-    z-index: 16;
+    touch-action: none;
+    z-index: 25;
 }
 
-/* Bottom Control Cradle & 30-Frame Volume Sprite (screen_buttons_back.png at left: 124, top: 125, 175x45) */
-.biopod-buttons-cradle {
+/* Bottom Cradle & 30-Step Curved Volume Arch (left:124, top:125, 175x45 screen_buttons_back.png) */
+.xbox-cradle-arch {
     position: absolute;
     left: 124px;
     top: 125px;
@@ -685,11 +275,11 @@ body.xbox-body {
     background-image: url('../assets/xbox/screen_buttons_back.png');
     background-repeat: no-repeat;
     background-size: 175px 45px;
-    z-index: 12;
+    z-index: 16;
 }
 
-/* 30-Frame Curved Volume Sprite (vol.png 5040x28 -> 30 frames of 168x28 at left: 5, top: -4) */
-.biopod-vol-arch {
+/* 30-Frame Curved Volume Sprite (left:5, top:-4, 168x28, vol.png 5040x28) */
+.xbox-vol-arch {
     position: absolute;
     left: 5px;
     top: -4px;
@@ -699,55 +289,64 @@ body.xbox-body {
     background-repeat: no-repeat;
     background-size: 5040px 28px;
     background-position: -4200px 0;
-    cursor: ew-resize;
-    z-index: 13;
+    cursor: pointer;
+    touch-action: none;
+    z-index: 17;
 }
 
-/* Cradle Micro-Buttons (eqButton left:56 top:22, visButton left:84 top:23, plButton left:113 top:22) */
-.cradle-micro-btn {
+.xbox-cradle-btn {
     position: absolute;
     border: none;
-    padding: 0;
     background-color: transparent;
     background-repeat: no-repeat;
     cursor: pointer;
-    z-index: 18;
+    z-index: 26;
 }
 
-.cradle-eq-btn {
+.xbox-cradle-btn.vis-prev {
+    left: 32px;
+    top: 28px;
+    width: 17px;
+    height: 13px;
+    background-image: url('../assets/xbox/vis_prev_no.gif');
+}
+.xbox-cradle-btn.vis-prev:hover  { background-image: url('../assets/xbox/vis_prev_hov.gif'); }
+.xbox-cradle-btn.vis-prev:active { background-image: url('../assets/xbox/vis_prev_do.gif'); }
+
+.xbox-cradle-btn.eq-btn {
     left: 56px;
     top: 22px;
-    width: 28px;
+    width: 21px;
     height: 19px;
     background-image: url('../assets/xbox/eq_no.gif');
 }
-.cradle-eq-btn:hover { background-image: url('../assets/xbox/eq_hov.gif'); }
-.cradle-eq-btn:active,
-.cradle-eq-btn.active { background-image: url('../assets/xbox/eq_do.gif'); }
+.xbox-cradle-btn.eq-btn:hover,
+.xbox-cradle-btn.eq-btn.active { background-image: url('../assets/xbox/eq_hov.gif'); }
+.xbox-cradle-btn.eq-btn:active { background-image: url('../assets/xbox/eq_do.gif'); }
 
-.cradle-vis-btn {
+.xbox-cradle-btn.vis-btn {
     left: 84px;
-    top: 23px;
-    width: 29px;
-    height: 19px;
-    background-image: url('../assets/xbox/vis_hov.gif');
+    top: 21px;
+    width: 23px;
+    height: 22px;
+    background-image: url('../assets/xbox/vis_no.gif');
 }
-.cradle-vis-btn:hover { background-image: url('../assets/xbox/vis_no.gif'); }
-.cradle-vis-btn:active { background-image: url('../assets/xbox/vis_do.gif'); }
+.xbox-cradle-btn.vis-btn:hover  { background-image: url('../assets/xbox/vis_hov.gif'); }
+.xbox-cradle-btn.vis-btn:active { background-image: url('../assets/xbox/vis_do.gif'); }
 
-.cradle-pl-btn {
+.xbox-cradle-btn.pl-btn {
     left: 113px;
     top: 22px;
-    width: 28px;
-    height: 19px;
+    width: 23px;
+    height: 18px;
     background-image: url('../assets/xbox/pl_no.gif');
 }
-.cradle-pl-btn:hover { background-image: url('../assets/xbox/pl_hov.gif'); }
-.cradle-pl-btn:active,
-.cradle-pl-btn.active { background-image: url('../assets/xbox/pl_do.gif'); }
+.xbox-cradle-btn.pl-btn:hover,
+.xbox-cradle-btn.pl-btn.active { background-image: url('../assets/xbox/pl_hov.gif'); }
+.xbox-cradle-btn.pl-btn:active { background-image: url('../assets/xbox/pl_do.gif'); }
 
-/* Lens Screen Cover & Green Dome Iris Shutter (left: 124, top: 49, 175x121) */
-.biopod-screen-cover {
+/* Curved Glass Screen Cover & Dome Shutter (left:124, top:49, 175x121 screen_cover.png) */
+.xbox-screen-cover {
     position: absolute;
     left: 124px;
     top: 49px;
@@ -756,11 +355,11 @@ body.xbox-body {
     background-image: url('../assets/xbox/screen_cover.png');
     background-repeat: no-repeat;
     background-size: 175px 121px;
-    z-index: 20;
+    z-index: 23;
     pointer-events: none;
 }
 
-.biopod-dome-iris {
+.xbox-dome-shutter {
     position: absolute;
     left: 2px;
     top: 0;
@@ -770,16 +369,91 @@ body.xbox-body {
     background-repeat: no-repeat;
     background-size: 173px 121px;
     opacity: 0;
-    transition: opacity 0.45s ease;
+    transition: opacity 0.28s ease;
+}
+
+.xbox-dome-shutter.closed {
+    opacity: 0.96;
+}
+
+/* Main Bio-Pod Shell (350x216 main.png) */
+.xbox-main-shell {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 350px;
+    height: 216px;
+    background-image: url('../assets/xbox/main.png');
+    background-repeat: no-repeat;
+    background-size: 350px 216px;
+    z-index: 20;
     pointer-events: none;
 }
 
-.biopod-dome-iris.shutter-closed {
-    opacity: 1;
+/* Top Window Micro-Buttons (min:169,9 | full:195,9 | close:219,9) */
+.xbox-top-btn {
+    position: absolute;
+    top: 9px;
+    height: 23px;
+    border: none;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    z-index: 30;
+}
+.xbox-top-btn.min   { left: 169px; width: 26px; background-image: url('../assets/xbox/min_hov.gif'); }
+.xbox-top-btn.min:hover   { background-image: url('../assets/xbox/min_no.gif'); }
+.xbox-top-btn.min:active  { background-image: url('../assets/xbox/min_do.gif'); }
+
+.xbox-top-btn.full  { left: 195px; width: 24px; background-image: url('../assets/xbox/full_hov.gif'); }
+.xbox-top-btn.full:hover  { background-image: url('../assets/xbox/full_no.gif'); }
+.xbox-top-btn.full:active { background-image: url('../assets/xbox/full_do.gif'); }
+
+.xbox-top-btn.close { left: 219px; width: 26px; background-image: url('../assets/xbox/close_hov.gif'); }
+.xbox-top-btn.close:hover  { background-image: url('../assets/xbox/close_no.gif'); }
+.xbox-top-btn.close:active { background-image: url('../assets/xbox/close_do.gif'); }
+
+/* Pulsing Xbox Jewel (left:37, top:99, 68x56 x_pulse.png) */
+.xbox-jewel-btn {
+    position: absolute;
+    left: 37px;
+    top: 99px;
+    width: 68px;
+    height: 56px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/xbox/x_pulse.png');
+    background-repeat: no-repeat;
+    background-size: 68px 56px;
+    cursor: pointer;
+    z-index: 30;
+}
+.xbox-jewel-btn:hover,
+.xbox-jewel-btn.playing {
+    background-image: url('../assets/xbox/x_pulse.gif');
 }
 
-/* Main Transport Bar (left: 46, top: 165, 214x37: up.gif / hover.gif / down.gif) */
-.biopod-transport-bar {
+/* Dome Shutter Reverse Button (left:102, top:149, 19x18 reverse_no.png) */
+.xbox-reverse-btn {
+    position: absolute;
+    left: 102px;
+    top: 149px;
+    width: 19px;
+    height: 18px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/xbox/reverse_no.png');
+    background-repeat: no-repeat;
+    background-size: 19px 18px;
+    cursor: pointer;
+    z-index: 35;
+}
+.xbox-reverse-btn:hover  { background-image: url('../assets/xbox/reverse_hov.png'); }
+.xbox-reverse-btn:active,
+.xbox-reverse-btn.closed { background-image: url('../assets/xbox/reverse_do.png'); }
+
+/* Lower Curved Transport Bar (left:46, top:165, 214x37 up.gif / hover.gif / down.gif) */
+.xbox-transport-bar {
     position: absolute;
     left: 46px;
     top: 165px;
@@ -788,18 +462,16 @@ body.xbox-body {
     background-image: url('../assets/xbox/up.gif');
     background-repeat: no-repeat;
     background-size: 214px 37px;
-    z-index: 8;
+    z-index: 18;
 }
-
-.biopod-transport-bar:hover {
+.xbox-transport-bar:hover {
     background-image: url('../assets/xbox/hover.gif');
 }
-.biopod-transport-bar.active-down {
+.xbox-transport-bar.pressed {
     background-image: url('../assets/xbox/down.gif');
 }
 
-/* Pause Button Overlay (pause_no.gif 51x37 at left:0, top:0 of transport bar) */
-.biopod-pause-overlay {
+.xbox-pause-overlay {
     position: absolute;
     left: 0;
     top: 0;
@@ -807,545 +479,248 @@ body.xbox-body {
     height: 37px;
     background-image: url('../assets/xbox/pause_no.gif');
     background-repeat: no-repeat;
-    background-size: 51px 37px;
-    display: none;
+    opacity: 0;
     pointer-events: none;
-    z-index: 2;
 }
-.biopod-pause-overlay.is-playing {
-    display: block;
+.xbox-pause-overlay.visible {
+    opacity: 1;
 }
 
-/* Exact Hit-Zones mapped from bt_map.png (Play 0..49, Stop 48..86, Open 86..123, Prev 124..161, Next 159..212) */
-.biopod-hit-btn {
+/* Exact Hitboxes from bt_map.png (214x37) */
+.xbox-tbar-hit {
     position: absolute;
-    top: 0;
-    height: 37px;
     border: none;
     background: transparent;
-    padding: 0;
     cursor: pointer;
-    z-index: 3;
 }
-.biopod-hit-btn.play { left: 0px;   width: 48px; }
-.biopod-hit-btn.stop { left: 48px;  width: 38px; }
-.biopod-hit-btn.open { left: 86px;  width: 38px; }
-.biopod-hit-btn.prev { left: 124px; width: 36px; }
-.biopod-hit-btn.next { left: 160px; width: 54px; }
+.xbox-tbar-hit.hit-play { left: 0;   top: 0;  width: 48px; height: 34px; }
+.xbox-tbar-hit.hit-stop { left: 48px; top: 11px; width: 38px; height: 24px; }
+.xbox-tbar-hit.hit-open { left: 86px; top: 17px; width: 38px; height: 18px; }
+.xbox-tbar-hit.hit-prev { left: 124px; top: 17px; width: 36px; height: 17px; }
+.xbox-tbar-hit.hit-next { left: 160px; top: 14px; width: 53px; height: 17px; }
 
 /* ============================================================================
-   4. MODULE 02: XBOX BIOS PLASMA VISUALIZER & TACTICAL VIDEO DRAWER
-   Features 60FPS Web Audio Canvas + Slide-Out x_vid_drawer.png (223x222)
+   3. OPTIONAL FRAMELESS WMP7 SATELLITE POPUPS (Hidden on Startup)
    ============================================================================ */
 
-.xbox-viz-viewport {
-    position: relative;
-    width: 100%;
-    min-height: 270px;
-    background: #000000;
-    border: 1px solid rgba(126, 197, 9, 0.45);
-    box-shadow: inset 0 0 36px rgba(54, 145, 8, 0.35);
+.xbox-popup {
+    position: fixed;
+    z-index: 50;
+    background-color: #0b1109;
+    border: 2px solid #5a6358;
+    box-shadow:
+        inset 0 0 0 1px #7ec509,
+        0 18px 40px rgba(0, 0, 0, 0.94);
+    border-radius: 6px;
     overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    max-width: calc(100vw - 16px);
 }
 
-#xbox-plasma-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    z-index: 1;
-    transition: filter 0.12s linear;
+.xbox-popup[hidden] {
+    display: none !important;
 }
 
-.xbox-viz-hud-top {
-    position: relative;
-    z-index: 3;
+.xb-pop-header {
+    height: 24px;
+    background: linear-gradient(180deg, #2d362b 0%, #161c14 100%);
+    border-bottom: 1px solid #7ec509;
+    padding: 0 6px 0 10px;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 10px 12px;
-    background: linear-gradient(180deg, rgba(4, 10, 2, 0.88) 0%, transparent 100%);
-}
-
-.viz-mode-pills {
-    display: flex;
-    gap: 6px;
-}
-
-.xbox-mode-pill {
-    appearance: none;
-    background: rgba(15, 28, 10, 0.85);
-    border: 1px solid var(--xb-green-deep);
-    color: var(--xb-green-neon);
-    font-family: 'Share Tech Mono', monospace;
+    font-family: Tahoma, sans-serif;
     font-size: 10px;
-    padding: 4px 9px;
-    border-radius: 3px;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.xbox-mode-pill:hover,
-.xbox-mode-pill.active {
-    background: var(--xb-green-deep);
-    color: #ffffff;
-    border-color: var(--xb-green-neon);
-    box-shadow: var(--xb-glow-sm);
-}
-
-.xbox-viz-hud-bottom {
-    position: relative;
-    z-index: 3;
-    padding: 12px 14px;
-    background: linear-gradient(0deg, rgba(3, 8, 2, 0.92) 0%, transparent 100%);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 10px;
-}
-
-.viz-track-headline {
-    font-size: clamp(16px, 2.3vw, 22px);
     font-weight: 700;
-    color: #ffffff;
-    margin: 0;
-    letter-spacing: 1px;
-    text-shadow: 0 0 12px var(--xb-green-core);
+    color: #9ef161;
+    letter-spacing: 0.8px;
+    cursor: move;
 }
 
-.viz-track-subline {
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 11px;
-    color: var(--xb-green-neon);
+.xb-pop-close {
+    width: 23px;
+    height: 19px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/xbox/x_vid_close_no.png');
+    background-repeat: no-repeat;
+    background-size: contain;
+    cursor: pointer;
+}
+.xb-pop-close:hover  { background-image: url('../assets/xbox/x_vid_close_hov.gif'); }
+.xb-pop-close:active { background-image: url('../assets/xbox/x_vid_close_do.gif'); }
+
+/* Popup 1: Video + Authentic x_vid_drawer.png (223x112) */
+.xbox-video-popup {
+    width: 292px;
+    padding-bottom: 8px;
 }
 
-/* Authentic Slide-Out Tactical Video/DSP Settings Drawer (x_vid_drawer.png 223x111 active area) */
-.xbox-drawer-dock {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-top: 10px;
+.xb-video-screen {
+    margin: 6px auto;
+    width: 280px;
+    height: 168px;
+    background: #000000;
+    border: 1px solid #369108;
 }
 
 .xbox-vid-drawer {
     position: relative;
+    margin: 0 auto;
     width: 223px;
-    height: 112px;
+    height: 94px;
     background-image: url('../assets/xbox/x_vid_drawer.png');
     background-repeat: no-repeat;
-    background-position: left top;
-    background-size: 223px 222px;
-    user-select: none;
-    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.85));
+    background-size: 223px 112px;
 }
 
-/* Mini Transport Strip inside Drawer (x_d_no.png 104x18 at left: 60, top: 25) */
-.drawer-mini-transport {
+.xd-reset-hit {
     position: absolute;
-    left: 60px;
-    top: 25px;
-    width: 104px;
-    height: 18px;
-    background-image: url('../assets/xbox/x_d_no.png');
-    background-repeat: no-repeat;
-    background-size: 104px 18px;
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-}
-.drawer-mini-transport:hover {
-    background-image: url('../assets/xbox/x_d_hov.png');
-}
-.drawer-mini-transport:active {
-    background-image: url('../assets/xbox/x_d_do.png');
-}
-
-.drawer-mini-hit {
+    left: 10px;
+    width: 55px;
+    height: 8px;
     border: none;
     background: transparent;
-    padding: 0;
     cursor: pointer;
 }
 
-/* 4 Horizontal Tactical Matrix Sliders (left: 91, top: 47, 57, 67, 77, width: 111, height: 6) */
-.drawer-slider-track {
+.xd-slider-track {
     position: absolute;
-    left: 91px;
-    width: 111px;
+    left: 72px;
+    width: 132px;
     height: 8px;
-    cursor: ew-resize;
+    cursor: pointer;
     touch-action: none;
 }
 
-.drawer-slider-thumb {
+.xd-slider-thumb {
     position: absolute;
     top: 1px;
-    left: calc(50% - 4px);
+    left: 50%;
     width: 9px;
     height: 5px;
+    margin-left: -4.5px;
     background-image: url('../assets/xbox/vid_thumb.png');
     background-repeat: no-repeat;
-    background-size: 9px 5px;
     pointer-events: none;
 }
 
-.drawer-reset-hit {
-    position: absolute;
-    left: 20px;
-    width: 68px;
-    height: 8px;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    padding: 0;
+/* Popup 2: Xbox Playlist (#000000 bg, #7ec509 text, #369108 active from xbox.wms L321) */
+.xbox-pl-popup {
+    width: 310px;
 }
 
-/* ============================================================================
-   5. MODULE 03: 10-BAND RADIOACTIVE PLASMA EQUALIZER & SOUND CHECK SYNTH
-   Uses authentic eq_back.png (169x69 scaled 2x -> 338x138) + thumb.png / thumb2.png
-   ============================================================================ */
-
-.xbox-eq-deck {
+.xb-pl-toolbar {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 14px;
-}
-
-/* 2x Magnified Authentic Xbox Plasma EQ (169x69 -> 338x138) */
-.xbox-eq-plasma-box {
-    position: relative;
-    width: 338px;
-    height: 138px;
-    background-image: url('../assets/xbox/eq_back.png');
-    background-repeat: no-repeat;
-    background-size: 338px 138px;
-    border-radius: 10px;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.9), 0 0 20px rgba(126, 197, 9, 0.25);
-    user-select: none;
-}
-
-/* Preset Prev/Next Buttons at 2x coordinates (left: 18, top: 50 and left: 296, top: 50) */
-.xbox-eq-arrow {
-    position: absolute;
-    top: 50px;
-    width: 18px;
-    height: 36px;
-    border: none;
-    background-color: transparent;
-    background-repeat: no-repeat;
-    background-size: contain;
-    cursor: pointer;
-    z-index: 5;
-}
-.xbox-eq-arrow.prev {
-    left: 16px;
-    background-image: url('../assets/xbox/eq_prev_no.gif');
-}
-.xbox-eq-arrow.prev:hover { background-image: url('../assets/xbox/eq_prev_hov.gif'); }
-.xbox-eq-arrow.prev:active { background-image: url('../assets/xbox/eq_prev_do.gif'); }
-
-.xbox-eq-arrow.next {
-    left: 296px;
-    background-image: url('../assets/xbox/eq_next_no.gif');
-}
-.xbox-eq-arrow.next:hover { background-image: url('../assets/xbox/eq_next_hov.gif'); }
-.xbox-eq-arrow.next:active { background-image: url('../assets/xbox/eq_next_do.gif'); }
-
-/* 10 Vertical Plasma Slider Columns at 2x coordinates from xbox.wms lines 98-107 */
-.xbox-eq-band-slot {
-    position: absolute;
-    top: 20px;
-    width: 20px;
-    height: 84px;
-    cursor: ns-resize;
-    touch-action: none;
-}
-
-.xbox-eq-thumb {
-    position: absolute;
-    left: 0;
-    width: 20px;
-    height: 8px;
-    top: calc(50% - 4px);
-    background-image: url('../assets/xbox/thumb.png');
-    background-repeat: no-repeat;
-    background-size: 20px 8px;
-    image-rendering: pixelated;
-    pointer-events: none;
-    filter: drop-shadow(0 0 6px var(--xb-green-neon));
-    transition: transform 0.18s var(--xb-spring);
-}
-
-.xbox-eq-band-slot:hover .xbox-eq-thumb,
-.xbox-eq-band-slot.dragging .xbox-eq-thumb {
-    background-image: url('../assets/xbox/thumb2.png');
-    transform: scale(1.22);
-    filter: drop-shadow(0 0 10px #ffffff);
-}
-
-/* Preset Title Readout at bottom center of eq_back.png (left: 118, top: 106) */
-.xbox-eq-preset-label {
-    position: absolute;
-    left: 94px;
-    top: 106px;
-    width: 150px;
-    text-align: center;
-    font-family: Verdana, sans-serif;
-    font-size: 11px;
-    font-weight: bold;
-    color: #9ef161;
-    text-shadow: 0 0 8px rgba(126, 197, 9, 0.85);
-    letter-spacing: 1px;
-    pointer-events: none;
-}
-
-/* Xbox Sound Check Synth Stinger Pads */
-.xbox-synth-pads {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    justify-content: space-between;
     gap: 8px;
+    padding: 5px 8px;
+    background: #111b0d;
+    border-bottom: 1px solid #2b4f15;
+    font-size: 10.5px;
 }
 
-.xbox-synth-pad {
-    padding: 8px 10px;
-    background: linear-gradient(180deg, #1b2814 0%, #0b1208 100%);
-    border: 1px solid rgba(126, 197, 9, 0.45);
-    border-radius: 5px;
-    color: var(--xb-green-neon);
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    transition: transform 0.25s var(--xb-spring), border-color 0.2s, box-shadow 0.2s;
-}
-
-.xbox-synth-pad:hover {
-    transform: translateY(-2px) scale(1.02);
-    border-color: var(--xb-green-neon);
-    box-shadow: var(--xb-glow-sm);
-    color: #fff;
-}
-
-.xbox-synth-pad:active {
-    transform: scale(0.95);
-}
-
-/* ============================================================================
-   6. MODULE 04: 2002 XBOX CONTENT SHOWCASE DECK (content_mode.png + c_*.jpg)
-   Matches contentBox in xbox.wms lines 331-380
-   ============================================================================ */
-
-.xbox-content-deck {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-}
-
-.xbox-content-screen {
-    position: relative;
-    width: 284px;
-    height: 220px;
-    background: #000000;
-    border: 1px solid var(--xb-green-core);
-    box-shadow: inset 0 0 20px rgba(126, 197, 9, 0.35);
+.xb-pl-current {
+    flex: 1;
+    white-space: nowrap;
     overflow: hidden;
+    text-overflow: ellipsis;
+    color: #9ef161;
 }
 
-.xbox-content-banner {
-    width: 284px;
-    height: 118px;
-    background-image: url('../assets/xbox/c_xbox.jpg');
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: center;
-    border-bottom: 1px solid rgba(126, 197, 9, 0.4);
-    transition: opacity 0.25s ease;
-}
-
-.xbox-content-text-area {
-    position: relative;
-    width: 284px;
-    height: 102px;
-    background: #050904;
-    padding: 10px 44px 10px 12px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-
-.xbox-content-gif-text {
-    width: 220px;
-    height: 54px;
-    background-image: url('../assets/xbox/c_xbox_text.gif');
-    background-repeat: no-repeat;
-    background-size: contain;
-    background-position: left center;
-}
-
-.xbox-content-nav-strip {
-    position: relative;
-    height: 26px;
-    background-image: url('../assets/xbox/c_nav.png');
-    background-repeat: no-repeat;
-    background-size: cover;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 8px;
-}
-
-.xbox-content-arrows {
-    position: absolute;
-    right: 8px;
-    top: 10px;
-    bottom: 10px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    z-index: 5;
-}
-
-.xbox-c-arrow {
-    width: 22px;
-    height: 22px;
-    border: none;
-    background-color: transparent;
-    background-repeat: no-repeat;
-    background-size: contain;
+.xb-pl-load-btn {
+    background: #234d0b;
+    color: #ffffff;
+    border: 1px solid #7ec509;
+    padding: 2px 7px;
+    font-family: Tahoma, sans-serif;
+    font-size: 10px;
     cursor: pointer;
 }
-.xbox-c-arrow.up {
-    background-image: url('../assets/xbox/c_up_no.gif');
-}
-.xbox-c-arrow.up:hover { background-image: url('../assets/xbox/c_up_hov.gif'); }
-.xbox-c-arrow.up:active { background-image: url('../assets/xbox/c_up_do.gif'); }
 
-.xbox-c-arrow.down {
-    background-image: url('../assets/xbox/c_down_no.gif');
-}
-.xbox-c-arrow.down:hover { background-image: url('../assets/xbox/c_down_hov.gif'); }
-.xbox-c-arrow.down:active { background-image: url('../assets/xbox/c_down_do.gif'); }
-
-/* ============================================================================
-   7. MODULE 05: AUTHENTIC XBOX PLAYLIST MATRIX (plBox colors from xbox.wms L321)
-   backgroundColor="#000000" foregroundColor="#7ec509"
-   itemPlayingColor="#ffffff" itemPlayingBackgroundColor="#369108"
-   ============================================================================ */
-
-.xbox-playlist-table {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    max-height: 260px;
+.xb-pl-list {
+    max-height: 190px;
     overflow-y: auto;
     background: #000000;
-    padding: 4px;
-}
-
-.xbox-playlist-header {
-    display: grid;
-    grid-template-columns: 36px 1fr 120px 54px;
-    gap: 8px;
-    padding: 5px 10px;
-    background: #121c0c;
-    border-bottom: 1px solid var(--xb-green-core);
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 10px;
-    font-weight: 700;
-    color: var(--xb-green-neon);
-    letter-spacing: 1px;
 }
 
 .xbox-pl-row {
-    display: grid;
-    grid-template-columns: 36px 1fr 120px 54px;
+    display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 7px 10px;
-    background: #050903;
-    color: #7ec509;
-    border: 1px solid rgba(126, 197, 9, 0.18);
-    font-family: Verdana, sans-serif;
+    justify-content: space-between;
+    padding: 5px 8px;
+    font-family: Tahoma, Verdana, sans-serif;
     font-size: 11px;
+    color: #7ec509;
+    background: #000000;
+    border-bottom: 1px solid #0e1c07;
     cursor: pointer;
-    transition: transform 0.2s var(--xb-spring), background 0.15s, color 0.15s;
 }
 
 .xbox-pl-row:hover {
-    background: #162e08;
-    color: #9ef161;
-    border-color: var(--xb-green-neon);
-    transform: translateX(3px);
+    background: #132907;
 }
 
 .xbox-pl-row.active {
     background: #369108;
     color: #ffffff;
-    font-weight: bold;
-    border-color: #9ef161;
-    box-shadow: 0 0 14px rgba(54, 145, 8, 0.65);
+    font-weight: 700;
 }
 
-/* ============================================================================
-   8. DESKTOP 12-COLUMN BENTO GRID LAYOUT
-   ============================================================================ */
-
-@media (min-width: 980px) {
-    .xbox-bento-grid {
-        grid-template-columns: repeat(12, 1fr);
-        gap: 22px;
-    }
-
-    /* Module 01: Bio-Pod Console (5 cols) */
-    .bento-xbox-pod {
-        grid-column: 1 / 6;
-    }
-
-    /* Module 02: Plasma Visualizer & Slide-Out Drawer (7 cols) */
-    .bento-xbox-viz {
-        grid-column: 6 / 13;
-        grid-row: span 2;
-    }
-
-    /* Module 03: 10-Band Plasma Equalizer & Synth Stingers (5 cols) */
-    .bento-xbox-eq {
-        grid-column: 1 / 6;
-    }
-
-    /* Module 04: 2002 Content Showcase Deck (5 cols) */
-    .bento-xbox-content {
-        grid-column: 1 / 6;
-    }
-
-    /* Module 05: Xbox Live Soundtrack Playlist (7 cols) */
-    .bento-xbox-playlist {
-        grid-column: 6 / 13;
-    }
+/* Popup 3: 2002 Xbox Content Showcase (284px wide) */
+.xbox-content-popup {
+    width: 292px;
 }
 
-@media (max-width: 600px) {
-    .xbox-heatsink-card {
-        padding: 38px 26px 42px 26px;
-    }
-    .xbox-pl-header-album,
-    .xbox-pl-cell-album {
-        display: none;
-    }
-    .xbox-playlist-header,
-    .xbox-pl-row {
-        grid-template-columns: 30px 1fr 48px;
-    }
+.xb-content-stage {
+    padding: 4px;
+    background: #000;
 }
+
+.xb-content-banner {
+    width: 280px;
+    height: 116px;
+    background-image: url('../assets/xbox/c_xbox.jpg');
+    background-size: cover;
+    background-position: center;
+}
+
+.xb-content-bottom {
+    position: relative;
+    height: 76px;
+    padding: 8px 36px 8px 8px;
+    background: #060b04;
+    display: flex;
+    align-items: center;
+}
+
+.xb-content-gif {
+    width: 220px;
+    height: 54px;
+    background-image: url('../assets/xbox/c_xbox_text.gif');
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+
+.xb-content-arrows {
+    position: absolute;
+    right: 6px;
+    top: 8px;
+    bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.xb-c-arrow {
+    width: 18px;
+    height: 18px;
+    border: none;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    cursor: pointer;
+}
+.xb-c-arrow.up   { background-image: url('../assets/xbox/c_up_no.gif'); }
+.xb-c-arrow.up:hover   { background-image: url('../assets/xbox/c_up_hov.gif'); }
+.xb-c-arrow.down { background-image: url('../assets/xbox/c_down_no.gif'); }
+.xb-c-arrow.down:hover { background-image: url('../assets/xbox/c_down_hov.gif'); }

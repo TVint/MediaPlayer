@@ -1,187 +1,175 @@
 /**
  * ============================================================================
- * ALIENWARE INVADER // THE SKINS FACTORY (js/alienware/alienware.js)
- * Creative Development & Audio Engineering:
- * - Web Audio API 10-Band BiquadFilter DSP + StereoPannerNode + Spatial Effects
- * - Shutter Morphing (Closed Pod preview.png <-> Open Cockpit main_back.png)
- * - 16-Step Curved Volume Arch (volume.png)
- * - 10-Band Tactile Sliders & Balance in eq_back.png (eq_thumb.png)
- * - 7 Authentic Alienware Sci-Fi Cyber Transmissions (alienskin_mix03_part*.wav)
- * - 60FPS Tactical Sonar Radar & Oscilloscope Canvas Visualizer
- * - Dynamic AlienFX RGB Colorway System (Cyan, Green, Purple, Red)
+ * ALIENWARE INVADER FOR WINDOWS MEDIA PLAYER (2005) — js/alienware/alienware.js
+ * Mobile-First Single Centered Reconstruction of awi.wms & awi.js
+ *
+ * - Single centered Alienware Invader Pod (main_back.png 406x380 <-> preview.png)
+ * - Dual synchronized 16-frame curved Volume drums (volume.png & volume2.png)
+ * - Authentic frameless WMP satellite windows (metaView, eqView, visView, plView)
+ *   hidden on startup and toggled strictly from the pod's cockpit buttons
+ * - Synced with Universal Pre-Execution Track Loader ('pirate:trackloaded')
  * ============================================================================
  */
 
-const EQ_FREQS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
-const EQ_X_SLOTS = [34, 50, 66, 82, 98, 114, 130, 146, 162, 178];
-
-const EQ_PRESETS = [
-    { name: 'ALIEN OVERDRIVE', gains: [ 8,  6,  3, -1, -2,  2,  5,  7,  9, 10] },
-    { name: 'STEALTH GAMING',  gains: [ 5,  4,  2,  0,  1,  3,  6,  8,  8,  9] },
-    { name: 'DEEP IMPACT SUB', gains: [11,  9,  5,  2, -1, -2,  1,  3,  4,  5] },
-    { name: 'VOCAL CLARITY',   gains: [-4, -2,  1,  4,  7,  6,  4,  1, -1, -3] },
-    { name: 'FLAT 0 dB',       gains: [ 0,  0,  0,  0,  0,  0,  0,  0,  0,  0] }
+// Exact 10 EQ Band frequencies & native X-coordinates inside 359x213 eq_back.png (awi.wms L220-229)
+const AW_EQ_BANDS = [
+    { freq: 31,    left: 30,  label: '31Hz'  },
+    { freq: 63,    left: 46,  label: '63Hz'  },
+    { freq: 125,   left: 62,  label: '125Hz' },
+    { freq: 250,   left: 78,  label: '250Hz' },
+    { freq: 500,   left: 94,  label: '500Hz' },
+    { freq: 1000,  left: 110, label: '1kHz'  },
+    { freq: 2000,  left: 126, label: '2kHz'  },
+    { freq: 4000,  left: 142, label: '4kHz'  },
+    { freq: 8000,  left: 158, label: '8kHz'  },
+    { freq: 16000, left: 174, label: '16kHz' }
 ];
 
-const RADIO_CHANNELS = [
-    {
-        title: 'CYBERIA 2004 (CORONA DUB)',
-        artist: 'DJ MARCO BETTIN // QDG PIRATE ARCHIVE',
-        duration: '03:42',
-        offset: 0
-    },
-    {
-        title: 'INVADER COMMAND (THE SKINS FACTORY)',
-        artist: 'ALIENWARE SOUND LAB // AREA-51 VIP',
-        duration: '04:15',
-        offset: 24
-    },
-    {
-        title: 'NEON MATRIX UPLINK',
-        artist: 'CYBERPUNK COLLECTIVE // SUB-BASS MIX',
-        duration: '03:58',
-        offset: 52
-    },
-    {
-        title: 'ANODIZED TITANIUM PULSE',
-        artist: 'STEALTH UNIT // TECHNO TRANSIENTS',
-        duration: '04:30',
-        offset: 85
-    },
-    {
-        title: 'DEEP SPACE SONAR 303',
-        artist: 'ALIENFX LABS // ACID ENCOUNTER',
-        duration: '05:02',
-        offset: 115
-    },
-    {
-        title: 'TACTICAL RADAR SHUTDOWN',
-        artist: 'RADIOFAX OUTPOST // AMBIENT ECHO',
-        duration: '03:20',
-        offset: 142
-    }
+const AW_EQ_PRESETS = [
+    { name: 'Alien Overdrive', gains: [ 8,  6,  3,  0, -1,  1,  4,  6,  8,  9] },
+    { name: 'Area-51 Sub',     gains: [11,  9,  5,  1, -2, -1,  2,  5,  7,  7] },
+    { name: 'Cyber Rock',      gains: [ 7,  5,  1, -2,  0,  3,  6,  7,  8,  8] },
+    { name: 'Flat 0 dB',       gains: [ 0,  0,  0,  0,  0,  0,  0,  0,  0,  0] }
 ];
 
-class AlienwareInvaderEngine {
+class AlienwareInvaderWmpSkin {
     constructor() {
         this.audioEl = document.getElementById('alienware-audio');
+        this.tooltipEl = document.getElementById('aw-tooltip');
+        this.visCanvas = document.getElementById('aw-vis-canvas');
+        this.visCtx = this.visCanvas.getContext('2d');
+
+        // Web Audio API
         this.audioCtx = null;
         this.sourceNode = null;
-        this.eqFilters = [];
+        this.eqNodes = [];
+        this.trubassNode = null;
         this.pannerNode = null;
-        this.wowFilter = null;
-        this.trubassFilter = null;
         this.masterGain = null;
         this.analyser = null;
-
-        // Sound FX audio buffers
-        this.sfxBuffers = {};
-        this.sfxNames = {
-            click: 'assets/alienware/click.wav',
-            window: 'assets/alienware/window.wav',
-            shutter: 'assets/alienware/shutter_close.wav',
-            tx1: 'assets/alienware/alienskin_mix03_part01v2.wav',
-            tx2: 'assets/alienware/alienskin_mix03_part02v2.wav',
-            tx3: 'assets/alienware/alienskin_mix03_part03v2.wav',
-            tx4: 'assets/alienware/alienskin_mix03_part04v2.wav',
-            tx5: 'assets/alienware/alienskin_mix03_part05v2.wav',
-            tx6: 'assets/alienware/alienskin_mix03_part06v2.wav',
-            tx7: 'assets/alienware/alienskin_mix03_part07v2.wav'
-        };
+        this.fileProtocolDirectAudio = false;
 
         // State
         this.isPlaying = false;
+        this.volume = 0.85;
         this.isMuted = false;
-        this.volume = 0.85; // 0..1
-        this.balance = 0.0; // -1..+1
-        this.wowActive = true;
-        this.trubassActive = true;
-        this.isPodOpen = true;
-        this.currentTrackIdx = 0;
-        this.currentGains = [...EQ_PRESETS[0].gains];
-        this.vizMode = 'radar'; // 'radar' | 'spectrum' | 'scope'
-        this.radarAngle = 0;
+        this.balance = 0;
+        this.srsActive = true;
+        this.shutterClosed = false;
+        this.hueIdx = 0;
+        this.hueAngles = [0, 275, 85, 165]; // Cyan, Matrix Green, Plasma Purple, Red
 
-        // Visualizer Canvas
-        this.canvas = document.getElementById('alien-radar-canvas');
-        this.ctx = this.canvas.getContext('2d');
+        this.currentPresetIdx = 0;
+        this.currentGains = [...AW_EQ_PRESETS[0].gains];
+        this.eqThumbs = [];
+
+        this.tracks = [];
+        this.currentTrackIdx = 0;
+        this.visModeIdx = 0;
+        this.topZ = 55;
+
         this.freqData = new Uint8Array(256);
         this.timeData = new Uint8Array(256);
+        this.peakCaps = new Float32Array(28);
+        this.peakVel = new Float32Array(28);
 
         this.init();
     }
 
     init() {
-        this.initAlienFXTheme();
-        this.initHeroPodAndVolume();
-        this.initHardwareEqualizer();
-        this.initVoiceFxButtons();
-        this.initPlaylistDOM();
-        this.initScrubberAndControls();
-        this.initVisualizer();
-        this.preloadSfx();
+        this.initTooltips();
+        this.initCockpitControls();
+        this.initDualVolumeDrums();
+        this.initMetaSeekBar();
+        this.init10BandHardwareEq();
+        this.initPopups();
+        this.initAudioAndTrackGate();
 
-        // 60FPS Render Loop
-        requestAnimationFrame((t) => this.renderLoop(t));
+        this.updateVolumeDrums(this.volume);
+
+        requestAnimationFrame((ts) => this.renderLoop(ts));
     }
 
     /* ========================================================================
-       1. WEB AUDIO API DSP GRAPH (10-BAND EQ + SPATIAL WOW + SRS TRUBASS)
+       1. WIN2000 / WMP TOOLTIPS
+       ======================================================================== */
+    initTooltips() {
+        document.querySelectorAll('[data-aw-tip]').forEach((el) => {
+            el.addEventListener('pointerenter', (e) => {
+                if (e.pointerType === 'touch') return;
+                const t = el.getAttribute('data-aw-tip');
+                if (t) {
+                    this.tooltipEl.textContent = t;
+                    this.tooltipEl.hidden = false;
+                    this.moveTooltip(e.clientX, e.clientY);
+                }
+            });
+            el.addEventListener('pointermove', (e) => {
+                if (e.pointerType === 'touch') return;
+                this.moveTooltip(e.clientX, e.clientY);
+            });
+            el.addEventListener('pointerleave', () => {
+                this.tooltipEl.hidden = true;
+            });
+        });
+    }
+
+    moveTooltip(x, y, text) {
+        if (text) this.tooltipEl.textContent = text;
+        if (this.tooltipEl.hidden) return;
+        this.tooltipEl.style.left = `${Math.min(window.innerWidth - 150, x + 12)}px`;
+        this.tooltipEl.style.top = `${Math.min(window.innerHeight - 28, y + 18)}px`;
+    }
+
+    /* ========================================================================
+       2. WEB AUDIO API 10-BAND EQ + SRS TRUBASS + STEREO PANNER
        ======================================================================== */
     ensureAudioContext() {
+        if (window.location.protocol === 'file:' && this.audioEl.src && !this.audioEl.src.startsWith('blob:')) {
+            this.fileProtocolDirectAudio = true;
+            return;
+        }
+        this.fileProtocolDirectAudio = false;
+
         if (!this.audioCtx) {
-            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            this.audioCtx = new AudioContextClass();
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.audioCtx = new AudioCtx();
 
             this.sourceNode = this.audioCtx.createMediaElementSource(this.audioEl);
 
-            // 10 BiquadFilterNodes
-            this.eqFilters = EQ_FREQS.map((freq, idx) => {
+            this.eqNodes = AW_EQ_BANDS.map((b, idx) => {
                 const f = this.audioCtx.createBiquadFilter();
-                f.type = idx === 0 ? 'lowshelf' : (idx === EQ_FREQS.length - 1 ? 'highshelf' : 'peaking');
-                f.frequency.value = freq;
+                f.type = idx === 0 ? 'lowshelf' : (idx === AW_EQ_BANDS.length - 1 ? 'highshelf' : 'peaking');
+                f.frequency.value = b.freq;
                 f.Q.value = 1.4;
                 f.gain.value = this.currentGains[idx];
                 return f;
             });
 
-            // Stereo Panner Node
+            this.trubassNode = this.audioCtx.createBiquadFilter();
+            this.trubassNode.type = 'lowshelf';
+            this.trubassNode.frequency.value = 82;
+            this.trubassNode.gain.value = this.srsActive ? 6.0 : 0;
+
             this.pannerNode = this.audioCtx.createStereoPanner();
             this.pannerNode.pan.value = this.balance;
 
-            // SRS TruBass Low-End Saturation Filter
-            this.trubassFilter = this.audioCtx.createBiquadFilter();
-            this.trubassFilter.type = 'lowshelf';
-            this.trubassFilter.frequency.value = 85;
-            this.trubassFilter.gain.value = this.trubassActive ? 6.5 : 0;
-
-            // WOW Spatial Enhancer Filter (high-shelf sparkle)
-            this.wowFilter = this.audioCtx.createBiquadFilter();
-            this.wowFilter.type = 'highshelf';
-            this.wowFilter.frequency.value = 6500;
-            this.wowFilter.gain.value = this.wowActive ? 4.0 : 0;
-
-            // Master Gain
             this.masterGain = this.audioCtx.createGain();
             this.masterGain.gain.value = this.isMuted ? 0 : this.volume;
 
-            // Analyser
             this.analyser = this.audioCtx.createAnalyser();
             this.analyser.fftSize = 512;
-            this.analyser.smoothingTimeConstant = 0.84;
+            this.analyser.smoothingTimeConstant = 0.78;
             this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
             this.timeData = new Uint8Array(this.analyser.frequencyBinCount);
 
-            // Audio Graph Routing:
-            // Source -> EQ[0..9] -> TruBass -> WOW -> StereoPanner -> MasterGain -> Analyser -> Dest
             let prev = this.sourceNode;
-            this.eqFilters.forEach((filterNode) => {
-                prev.connect(filterNode);
-                prev = filterNode;
+            this.eqNodes.forEach((n) => {
+                prev.connect(n);
+                prev = n;
             });
-            prev.connect(this.trubassFilter);
-            this.trubassFilter.connect(this.wowFilter);
-            this.wowFilter.connect(this.pannerNode);
+            prev.connect(this.trubassNode);
+            this.trubassNode.connect(this.pannerNode);
             this.pannerNode.connect(this.masterGain);
             this.masterGain.connect(this.analyser);
             this.analyser.connect(this.audioCtx.destination);
@@ -192,689 +180,524 @@ class AlienwareInvaderEngine {
         }
     }
 
-    async preloadSfx() {
-        // Preload sound effects asynchronously
-        for (const [key, path] of Object.entries(this.sfxNames)) {
-            try {
-                const res = await fetch(path);
-                const arrayBuf = await res.arrayBuffer();
-                if (this.audioCtx) {
-                    this.sfxBuffers[key] = await this.audioCtx.decodeAudioData(arrayBuf);
-                } else {
-                    // Fallback using HTMLAudioElement
-                    const a = new Audio(path);
-                    this.sfxBuffers[key] = a;
-                }
-            } catch (_) {}
-        }
-    }
-
-    playSfx(key, volume = 0.7) {
+    playClickSfx() {
         try {
-            this.ensureAudioContext();
-            const buf = this.sfxBuffers[key];
-            if (buf instanceof AudioBuffer && this.audioCtx) {
-                const src = this.audioCtx.createBufferSource();
-                const gain = this.audioCtx.createGain();
-                gain.gain.value = volume;
-                src.buffer = buf;
-                src.connect(gain);
-                gain.connect(this.audioCtx.destination);
-                src.start();
-            } else if (buf instanceof Audio) {
-                buf.volume = volume;
-                buf.currentTime = 0;
-                buf.play().catch(() => {});
-            } else if (this.sfxNames[key]) {
-                const a = new Audio(this.sfxNames[key]);
-                a.volume = volume;
-                a.play().catch(() => {});
-            }
+            const a = new Audio('assets/alienware/click.wav');
+            a.volume = 0.35;
+            a.play().catch(() => {});
         } catch (_) {}
     }
 
     /* ========================================================================
-       2. ALIENFX RGB LIGHTING THEME SWITCHER
+       3. COCKPIT BUTTON CLUSTERS & SHUTTER MORPH
        ======================================================================== */
-    initAlienFXTheme() {
-        const swatches = document.querySelectorAll('.alienfx-swatch');
-        swatches.forEach((swatch) => {
-            swatch.addEventListener('click', () => {
-                const color = swatch.dataset.color;
-                document.body.setAttribute('data-alienfx', color);
-                swatches.forEach((s) => s.classList.toggle('active', s === swatch));
-                this.playSfx('click', 0.5);
-
-                const status = document.getElementById('alien-rig-status');
-                if (status) {
-                    status.textContent = `TACTICAL AUDIO RIG // ALIENFX [${color.toUpperCase()}] // OVERCLOCK LOCKED`;
-                }
+    initCockpitControls() {
+        ['aw-top-cluster', 'aw-bot-cluster'].forEach((cid) => {
+            const cl = document.getElementById(cid);
+            cl.querySelectorAll('.aw-hit').forEach((b) => {
+                b.addEventListener('pointerdown', () => cl.classList.add('pressed'));
+                b.addEventListener('pointerup', () => cl.classList.remove('pressed'));
+                b.addEventListener('pointerleave', () => cl.classList.remove('pressed'));
             });
         });
 
-        // Logo Head Easter Egg: click plays cyber servo sound
-        document.getElementById('alien-logo-head').addEventListener('click', () => {
-            this.playSfx('window', 0.85);
+        // Top Cluster
+        document.getElementById('btn-aw-meta').addEventListener('click', () => {
+            this.playClickSfx();
+            this.togglePopup('aw-meta-view', 'top');
+        });
+        document.getElementById('aw-visor-time').addEventListener('click', () => {
+            this.playClickSfx();
+            this.togglePopup('aw-meta-view', 'top');
+        });
+        document.getElementById('btn-aw-pl').addEventListener('click', () => {
+            this.playClickSfx();
+            this.togglePopup('aw-pl-view', 'bottom');
+        });
+        document.getElementById('btn-aw-eq').addEventListener('click', () => {
+            this.playClickSfx();
+            this.togglePopup('aw-eq-view', 'bottom');
+        });
+        document.getElementById('btn-aw-vis').addEventListener('click', () => {
+            this.playClickSfx();
+            this.togglePopup('aw-vis-view', 'bottom');
+        });
+        document.getElementById('btn-aw-rib-vis').addEventListener('click', () => {
+            this.playClickSfx();
+            this.togglePopup('aw-vis-view', 'bottom');
+        });
+        document.getElementById('btn-aw-open').addEventListener('click', () => {
+            this.playClickSfx();
+            if (window.pirateShell) window.pirateShell.openTrackGate(false);
+        });
+
+        // Bottom Transport Cluster
+        document.getElementById('btn-aw-play').addEventListener('click', () => this.play());
+        document.getElementById('btn-aw-pause').addEventListener('click', () => this.pause());
+        document.getElementById('btn-aw-stop').addEventListener('click', () => this.stop());
+        document.getElementById('btn-aw-prev').addEventListener('click', () => {
+            this.playClickSfx();
+            if (this.tracks.length > 1) this.playTrackAt((this.currentTrackIdx - 1 + this.tracks.length) % this.tracks.length);
+            else this.audioEl.currentTime = 0;
+        });
+        document.getElementById('btn-aw-next').addEventListener('click', () => {
+            this.playClickSfx();
+            if (this.tracks.length > 1) this.playTrackAt((this.currentTrackIdx + 1) % this.tracks.length);
+            else if (window.pirateShell) window.pirateShell.openTrackGate(false);
+        });
+        document.getElementById('btn-aw-mute').addEventListener('click', () => {
+            this.playClickSfx();
+            this.isMuted = !this.isMuted;
+            this.applyMasterGain();
+        });
+
+        // Morphing Helmet Shutter (preview.png <-> main_back.png)
+        const toggleShutter = () => {
+            this.playClickSfx();
+            this.shutterClosed = !this.shutterClosed;
+            document.getElementById('aw-main-view').hidden = this.shutterClosed;
+            document.getElementById('aw-preview-closed').hidden = !this.shutterClosed;
+        };
+        document.getElementById('btn-aw-shutter').addEventListener('click', toggleShutter);
+        document.getElementById('btn-aw-rib-min').addEventListener('click', toggleShutter);
+        document.getElementById('aw-preview-closed').addEventListener('click', toggleShutter);
+
+        document.getElementById('btn-aw-rib-close').addEventListener('click', () => {
+            this.stop();
+            document.querySelectorAll('.aw-popup').forEach((p) => { p.hidden = true; });
+        });
+
+        // Alien Head Emblem -> AlienFX LED Hue Cycle
+        document.getElementById('btn-aw-alienfx').addEventListener('click', () => {
+            this.playClickSfx();
+            this.hueIdx = (this.hueIdx + 1) % this.hueAngles.length;
+            const deg = this.hueAngles[this.hueIdx];
+            document.getElementById('aw-skin-wrap').style.filter =
+                `hue-rotate(${deg}deg) drop-shadow(0 22px 40px rgba(0, 0, 0, 0.95))`;
         });
     }
 
     /* ========================================================================
-       3. HERO INTERACTIVE INVADER POD (preview.png <-> main_back.png)
+       4. DUAL SYNCHRONIZED 16-STEP CURVED VOLUME DRUMS
        ======================================================================== */
-    initHeroPodAndVolume() {
-        const podChassis = document.getElementById('invader-pod-chassis');
-        const closedView = document.getElementById('pod-shutter-closed');
-        const toggleBtn = document.getElementById('btn-toggle-pod');
-        const statusChip = document.getElementById('pod-mode-status');
+    initDualVolumeDrums() {
+        const d1 = document.getElementById('aw-vol-drum1');
+        const d2 = document.getElementById('aw-vol-drum2');
 
-        const setPodState = (isOpen) => {
-            this.isPodOpen = isOpen;
-            podChassis.classList.toggle('is-open', isOpen);
-            podChassis.classList.toggle('is-closed', !isOpen);
-
-            if (isOpen) {
-                statusChip.innerHTML = '<span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span> COCKPIT OPEN';
-                statusChip.style.color = 'var(--fx-primary)';
-                this.playSfx('window', 0.8);
-            } else {
-                statusChip.innerHTML = '<span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span> SHUTTER CLOSED';
-                statusChip.style.color = '#94a3b8';
-                this.playSfx('shutter', 0.85);
-            }
-        };
-
-        toggleBtn.addEventListener('click', () => setPodState(!this.isPodOpen));
-        closedView.addEventListener('click', () => setPodState(true));
-
-        // 16-Step Curved Volume Arch (volume.png 560x85, each frame 35px)
-        const volArch = document.getElementById('pod-volume-arch');
-        const volLabel = document.getElementById('volume-pct-label');
-
-        const updateVolVisual = (norm) => {
-            const frame = Math.max(0, Math.min(15, Math.floor(norm * 16)));
-            volArch.style.backgroundPosition = `-${frame * 35}px 0`;
-            const pct = Math.round(norm * 100);
-            if (volLabel) volLabel.textContent = `VOL: ${pct}%`;
-        };
-
-        const setVolumeFromClientY = (clientY) => {
-            const rect = volArch.getBoundingClientRect();
-            // Inverted vertical drag (top = high volume, bottom = 0)
-            const norm = 1 - Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
-            this.volume = norm;
-            this.isMuted = false;
-
-            if (this.masterGain && this.audioCtx) {
-                this.masterGain.gain.setTargetAtTime(this.volume, this.audioCtx.currentTime, 0.02);
-            } else {
-                this.audioEl.volume = this.volume;
-            }
-
-            updateVolVisual(norm);
-        };
-
-        volArch.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            volArch.setPointerCapture(e.pointerId);
-            volArch.classList.add('dragging');
-            this.playSfx('click', 0.4);
-            setVolumeFromClientY(e.clientY);
-        });
-
-        volArch.addEventListener('pointermove', (e) => {
-            if (!volArch.classList.contains('dragging')) return;
-            setVolumeFromClientY(e.clientY);
-        });
-
-        const stopVolDrag = () => volArch.classList.remove('dragging');
-        volArch.addEventListener('pointerup', stopVolDrag);
-        volArch.addEventListener('pointercancel', stopVolDrag);
-
-        // Initial volume visual
-        updateVolVisual(this.volume);
-
-        // Cockpit Transport Buttons
-        const btnPlay = document.getElementById('btn-pod-play');
-        const btnStop = document.getElementById('btn-pod-stop');
-        const btnPrev = document.getElementById('btn-pod-prev');
-        const btnNext = document.getElementById('btn-pod-next');
-        const btnMute = document.getElementById('btn-pod-mute');
-        const pauseOverlay = document.getElementById('pod-pause-overlay');
-
-        btnPlay.addEventListener('click', () => this.togglePlay());
-        pauseOverlay.addEventListener('click', () => this.togglePlay());
-        btnStop.addEventListener('click', () => this.stopPlayback());
-        btnPrev.addEventListener('click', () => this.selectTrack(this.currentTrackIdx - 1, true));
-        btnNext.addEventListener('click', () => this.selectTrack(this.currentTrackIdx + 1, true));
-
-        btnMute.addEventListener('click', () => {
-            this.isMuted = !this.isMuted;
-            this.playSfx('click', 0.5);
-            if (this.masterGain && this.audioCtx) {
-                this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : this.volume, this.audioCtx.currentTime, 0.02);
-            }
-            if (volLabel) volLabel.textContent = this.isMuted ? 'VOL: MUTE' : `VOL: ${Math.round(this.volume * 100)}%`;
+        [d1, d2].forEach((drum) => {
+            let dragging = false;
+            const apply = (e) => {
+                const rect = drum.getBoundingClientRect();
+                // Top = 100%, Bottom = 0%
+                const norm = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
+                this.volume = norm;
+                this.isMuted = false;
+                this.applyMasterGain();
+                this.updateVolumeDrums(norm);
+            };
+            drum.addEventListener('pointerdown', (e) => {
+                dragging = true;
+                drum.setPointerCapture(e.pointerId);
+                apply(e);
+            });
+            drum.addEventListener('pointermove', (e) => { if (dragging) apply(e); });
+            drum.addEventListener('pointerup', () => { dragging = false; });
+            drum.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                this.volume = Math.max(0, Math.min(1, this.volume + (e.deltaY < 0 ? 0.06 : -0.06)));
+                this.isMuted = false;
+                this.applyMasterGain();
+                this.updateVolumeDrums(this.volume);
+            }, { passive: false });
         });
     }
 
-    async togglePlay() {
-        this.ensureAudioContext();
-        this.playSfx('click', 0.6);
-
-        const pauseOverlay = document.getElementById('pod-pause-overlay');
-
-        if (this.audioEl.paused) {
-            try {
-                await this.audioEl.play();
-                this.isPlaying = true;
-                pauseOverlay.classList.add('active');
-            } catch (_) {}
+    applyMasterGain() {
+        const g = this.isMuted ? 0 : this.volume;
+        if (this.masterGain && this.audioCtx) {
+            this.masterGain.gain.setTargetAtTime(g, this.audioCtx.currentTime, 0.015);
         } else {
-            this.audioEl.pause();
-            this.isPlaying = false;
-            pauseOverlay.classList.remove('active');
+            this.audioEl.volume = g;
         }
     }
 
-    stopPlayback() {
-        this.playSfx('click', 0.5);
-        this.audioEl.pause();
-        this.audioEl.currentTime = 0;
-        this.isPlaying = false;
-        document.getElementById('pod-pause-overlay').classList.remove('active');
+    updateVolumeDrums(norm) {
+        const frame = Math.min(15, Math.max(0, Math.round(norm * 15)));
+        const d1 = document.getElementById('aw-vol-drum1');
+        const d2 = document.getElementById('aw-vol-drum2');
+        d1.style.backgroundPosition = `${-frame * 35}px 0`;
+        d2.style.backgroundPosition = `${-frame * 45}px 0`;
+        const tip = `Volume (${Math.round(norm * 100)}%)`;
+        d1.setAttribute('data-aw-tip', tip);
+        d2.setAttribute('data-aw-tip', tip);
     }
 
     /* ========================================================================
-       4. SCRUBBER SEEK BAR & TIME DISPLAY
+       5. METADATA SEEK BAR (metaView 349x40)
        ======================================================================== */
-    initScrubberAndControls() {
-        const scrubber = document.getElementById('invader-scrubber');
-        const scrubberFill = document.getElementById('invader-scrubber-fill');
-        const timeCur = document.getElementById('scrubber-time-cur');
-        const timeTot = document.getElementById('scrubber-time-tot');
-        const lcdTime = document.getElementById('pod-lcd-time');
-
-        const formatTime = (sec) => {
-            if (!isFinite(sec) || sec < 0) return '00:00';
-            const m = Math.floor(sec / 60);
-            const s = Math.floor(sec % 60);
-            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-        };
-
-        this.audioEl.addEventListener('loadedmetadata', () => {
-            timeTot.textContent = formatTime(this.audioEl.duration);
-        });
-
-        this.audioEl.addEventListener('timeupdate', () => {
-            if (scrubber.classList.contains('dragging')) return;
-            const dur = this.audioEl.duration || 222;
-            const pct = Math.min(100, Math.max(0, (this.audioEl.currentTime / dur) * 100));
-            scrubberFill.style.width = `${pct}%`;
-            const formatted = formatTime(this.audioEl.currentTime);
-            timeCur.textContent = formatted;
-            if (lcdTime) lcdTime.textContent = formatted;
-        });
-
-        const seekFromClientX = (clientX) => {
-            const rect = scrubber.getBoundingClientRect();
-            const norm = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-            scrubberFill.style.width = `${norm * 100}%`;
-            if (this.audioEl.duration) {
+    initMetaSeekBar() {
+        const bar = document.getElementById('aw-seek-bar');
+        let drag = false;
+        const seekAt = (e) => {
+            const r = bar.getBoundingClientRect();
+            const norm = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+            if (this.audioEl.duration && isFinite(this.audioEl.duration)) {
                 this.audioEl.currentTime = norm * this.audioEl.duration;
             }
+            document.getElementById('aw-seek-thumb').style.left = `${norm * 100}%`;
         };
-
-        scrubber.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            scrubber.setPointerCapture(e.pointerId);
-            scrubber.classList.add('dragging');
-            seekFromClientX(e.clientX);
-        });
-        scrubber.addEventListener('pointermove', (e) => {
-            if (!scrubber.classList.contains('dragging')) return;
-            seekFromClientX(e.clientX);
-        });
-        const stopScrub = () => scrubber.classList.remove('dragging');
-        scrubber.addEventListener('pointerup', stopScrub);
-        scrubber.addEventListener('pointercancel', stopScrub);
+        bar.addEventListener('pointerdown', (e) => { drag = true; bar.setPointerCapture(e.pointerId); seekAt(e); });
+        bar.addEventListener('pointermove', (e) => { if (drag) seekAt(e); });
+        bar.addEventListener('pointerup', () => { drag = false; });
     }
 
     /* ========================================================================
-       5. 10-BAND TACTILE EQUALIZER & BALANCE INSIDE eq_back.png
+       6. 10-BAND ALIENWARE EQUALIZER (eqView 359x213 eq_back.png)
        ======================================================================== */
-    initHardwareEqualizer() {
-        const rack = document.getElementById('eq-slots-rack');
-        rack.innerHTML = '';
+    init10BandHardwareEq() {
+        const host = document.getElementById('aw-eq-sliders-host');
+        host.innerHTML = '';
+        const minY = 9;
+        const maxY = 108;
+        const gainToY = (g) => minY + ((14 - g) / 28) * (maxY - minY);
 
-        EQ_X_SLOTS.forEach((slotX, idx) => {
+        AW_EQ_BANDS.forEach((band, idx) => {
             const slot = document.createElement('div');
-            slot.className = 'eq-slider-slot';
-            slot.style.left = `${slotX}px`;
-            slot.title = `${EQ_FREQS[idx]} Hz // Trascina o usa la rotella (-12dB / +12dB)`;
+            slot.className = 'aw-eq-slot';
+            slot.style.left = `${band.left}px`;
+            slot.title = band.label;
 
             const thumb = document.createElement('div');
-            thumb.className = 'eq-slider-thumb';
-            thumb.id = `aw-eq-thumb-${idx}`;
+            thumb.className = 'aw-eq-thumb';
+            thumb.style.top = `${gainToY(this.currentGains[idx])}px`;
+
             slot.appendChild(thumb);
-            rack.appendChild(slot);
+            host.appendChild(slot);
+            this.eqThumbs.push({ slot, thumb, gainToY });
 
-            const updateFromPointer = (clientY) => {
-                const rect = slot.getBoundingClientRect();
-                const pad = 9; // half thumb height
-                const y = Math.max(pad, Math.min(rect.height - pad, clientY - rect.top));
-                const norm = 1 - (y - pad) / (rect.height - pad * 2); // 0 (bottom) to 1 (top)
-                const db = (norm * 24) - 12; // -12 to +12 dB
-                this.setEqBand(idx, db);
+            let drag = false;
+            const update = (e) => {
+                const r = slot.getBoundingClientRect();
+                const relY = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+                const g = Math.round(14 - relY * 28);
+                this.currentGains[idx] = g;
+                thumb.style.top = `${gainToY(g)}px`;
+                if (this.eqNodes[idx] && this.audioCtx) {
+                    this.eqNodes[idx].gain.setTargetAtTime(g, this.audioCtx.currentTime, 0.02);
+                }
+                document.getElementById('aw-eq-preset-label').textContent = 'Custom';
             };
-
             slot.addEventListener('pointerdown', (e) => {
-                e.preventDefault();
-                slot.setPointerCapture(e.pointerId);
+                drag = true;
                 slot.classList.add('dragging');
-                this.playSfx('click', 0.35);
-                updateFromPointer(e.clientY);
+                slot.setPointerCapture(e.pointerId);
+                update(e);
             });
-
-            slot.addEventListener('pointermove', (e) => {
-                if (!slot.classList.contains('dragging')) return;
-                updateFromPointer(e.clientY);
-            });
-
-            const endDrag = () => slot.classList.remove('dragging');
-            slot.addEventListener('pointerup', endDrag);
-            slot.addEventListener('pointercancel', endDrag);
-
-            slot.addEventListener('wheel', (e) => {
-                e.preventDefault();
-                const delta = e.deltaY < 0 ? 1.0 : -1.0;
-                this.setEqBand(idx, this.currentGains[idx] + delta);
-            }, { passive: false });
-
-            slot.addEventListener('dblclick', () => {
-                this.setEqBand(idx, 0);
+            slot.addEventListener('pointermove', (e) => { if (drag) update(e); });
+            slot.addEventListener('pointerup', () => {
+                drag = false;
+                slot.classList.remove('dragging');
             });
         });
 
-        // Balance Slider in eq_back.png (x: 209 to 327)
-        const balSlot = document.getElementById('eq-balance-slot');
-        const balThumb = document.getElementById('balance-thumb');
-        const balReadout = document.getElementById('eq-balance-readout');
+        const applyPreset = (pIdx) => {
+            this.playClickSfx();
+            this.currentPresetIdx = (pIdx + AW_EQ_PRESETS.length) % AW_EQ_PRESETS.length;
+            const p = AW_EQ_PRESETS[this.currentPresetIdx];
+            p.gains.forEach((g, idx) => {
+                this.currentGains[idx] = g;
+                this.eqThumbs[idx].thumb.style.top = `${this.eqThumbs[idx].gainToY(g)}px`;
+                if (this.eqNodes[idx] && this.audioCtx) {
+                    this.eqNodes[idx].gain.setTargetAtTime(g, this.audioCtx.currentTime, 0.02);
+                }
+            });
+            document.getElementById('aw-eq-preset-label').textContent = p.name;
+        };
 
-        const setBalFromClientX = (clientX) => {
-            const rect = balSlot.getBoundingClientRect();
-            const pad = 4;
-            const x = Math.max(pad, Math.min(rect.width - pad, clientX - rect.left));
-            const norm = (x - pad) / (rect.width - pad * 2);
-            this.balance = (norm * 2) - 1;
+        document.getElementById('btn-aw-eq-reset').addEventListener('click', () => applyPreset(AW_EQ_PRESETS.length - 1));
+        document.getElementById('btn-aw-eq-prev').addEventListener('click', () => applyPreset(this.currentPresetIdx - 1));
+        document.getElementById('btn-aw-eq-next').addEventListener('click', () => applyPreset(this.currentPresetIdx + 1));
 
+        // Stereo Balance Slider
+        const balTrack = document.getElementById('aw-balance-track');
+        let dragBal = false;
+        const setBal = (norm) => {
+            this.balance = norm * 2 - 1;
+            document.getElementById('aw-balance-thumb').style.left = `${norm * 100}%`;
             if (this.pannerNode && this.audioCtx) {
                 this.pannerNode.pan.setTargetAtTime(this.balance, this.audioCtx.currentTime, 0.02);
             }
-
-            balThumb.style.left = `calc(${norm * 100}% - 4px)`;
-            if (Math.abs(this.balance) < 0.08) {
-                balReadout.textContent = 'BAL: CENTER';
-            } else if (this.balance < 0) {
-                balReadout.textContent = `BAL: L ${Math.round(Math.abs(this.balance) * 100)}%`;
-            } else {
-                balReadout.textContent = `BAL: R ${Math.round(this.balance * 100)}%`;
-            }
         };
-
-        balSlot.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            balSlot.setPointerCapture(e.pointerId);
-            balSlot.classList.add('dragging');
-            this.playSfx('click', 0.35);
-            setBalFromClientX(e.clientX);
+        balTrack.addEventListener('pointerdown', (e) => {
+            dragBal = true;
+            balTrack.setPointerCapture(e.pointerId);
+            const r = balTrack.getBoundingClientRect();
+            setBal(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)));
         });
-
-        balSlot.addEventListener('pointermove', (e) => {
-            if (!balSlot.classList.contains('dragging')) return;
-            setBalFromClientX(e.clientX);
+        balTrack.addEventListener('pointermove', (e) => {
+            if (!dragBal) return;
+            const r = balTrack.getBoundingClientRect();
+            setBal(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)));
         });
+        balTrack.addEventListener('pointerup', () => { dragBal = false; });
+        balTrack.addEventListener('dblclick', () => setBal(0.5));
 
-        const stopBalDrag = () => balSlot.classList.remove('dragging');
-        balSlot.addEventListener('pointerup', stopBalDrag);
-        balSlot.addEventListener('pointercancel', stopBalDrag);
-
-        balSlot.addEventListener('dblclick', () => {
-            this.balance = 0;
-            if (this.pannerNode && this.audioCtx) {
-                this.pannerNode.pan.setTargetAtTime(0, this.audioCtx.currentTime, 0.02);
+        // SRS TruBass Toggle
+        const srsBtn = document.getElementById('btn-aw-srs');
+        srsBtn.addEventListener('click', () => {
+            this.playClickSfx();
+            this.srsActive = !this.srsActive;
+            srsBtn.classList.toggle('active', this.srsActive);
+            if (this.trubassNode && this.audioCtx) {
+                this.trubassNode.gain.setTargetAtTime(this.srsActive ? 6.0 : 0, this.audioCtx.currentTime, 0.02);
             }
-            balThumb.style.left = 'calc(50% - 4px)';
-            balReadout.textContent = 'BAL: CENTER';
-        });
-
-        // WOW & TruBass Toggles
-        const btnWow = document.getElementById('btn-toggle-wow');
-        const btnTru = document.getElementById('btn-toggle-trubass');
-
-        btnWow.addEventListener('click', () => {
-            this.wowActive = !this.wowActive;
-            btnWow.classList.toggle('active', this.wowActive);
-            this.playSfx('click', 0.45);
-            if (this.wowFilter && this.audioCtx) {
-                this.wowFilter.gain.setTargetAtTime(this.wowActive ? 4.0 : 0, this.audioCtx.currentTime, 0.03);
-            }
-        });
-
-        btnTru.addEventListener('click', () => {
-            this.trubassActive = !this.trubassActive;
-            btnTru.classList.toggle('active', this.trubassActive);
-            this.playSfx('click', 0.45);
-            if (this.trubassFilter && this.audioCtx) {
-                this.trubassFilter.gain.setTargetAtTime(this.trubassActive ? 6.5 : 0, this.audioCtx.currentTime, 0.03);
-            }
-        });
-
-        // Presets Ribbon
-        const pills = document.querySelectorAll('.eq-preset-pill');
-        pills.forEach((pill) => {
-            pill.addEventListener('click', () => {
-                const pIdx = parseInt(pill.dataset.preset, 10);
-                pills.forEach((p) => p.classList.toggle('active', p === pill));
-                this.playSfx('click', 0.45);
-                this.applyEqPreset(pIdx);
-            });
-        });
-
-        // Set initial visuals
-        this.currentGains.forEach((g, idx) => this.updateEqThumbVisual(idx, g));
-    }
-
-    setEqBand(idx, db) {
-        const clamped = Math.max(-12, Math.min(12, db));
-        this.currentGains[idx] = clamped;
-
-        if (this.eqFilters[idx] && this.audioCtx) {
-            this.eqFilters[idx].gain.setTargetAtTime(clamped, this.audioCtx.currentTime, 0.02);
-        }
-
-        this.updateEqThumbVisual(idx, clamped);
-    }
-
-    updateEqThumbVisual(idx, db) {
-        const thumb = document.getElementById(`aw-eq-thumb-${idx}`);
-        if (!thumb) return;
-        const norm = (db + 12) / 24; // 0..1
-        const maxTravel = 114 - 19; // slot height - thumb height
-        const topPx = (1 - norm) * maxTravel;
-        thumb.style.top = `${topPx}px`;
-    }
-
-    applyEqPreset(pIdx) {
-        const preset = EQ_PRESETS[pIdx];
-        if (!preset) return;
-        preset.gains.forEach((gain, i) => {
-            this.setEqBand(i, gain);
         });
     }
 
     /* ========================================================================
-       6. CYBER TRANSMISSIONS / VOICE FX (alienskin_mix03_part*.wav)
+       7. DRAGGABLE SATELLITE POPUPS
        ======================================================================== */
-    initVoiceFxButtons() {
-        const btns = document.querySelectorAll('.voice-fx-btn');
-        btns.forEach((btn) => {
+    initPopups() {
+        document.querySelectorAll('[data-aw-close]').forEach((btn) => {
             btn.addEventListener('click', () => {
-                const sndIdx = btn.dataset.sound;
-                const sfxKey = `tx${sndIdx}`;
-
-                btns.forEach((b) => b.classList.remove('playing'));
-                btn.classList.add('playing');
-
-                // Duck music slightly while voice transmission plays
-                if (this.masterGain && this.audioCtx) {
-                    this.masterGain.gain.setTargetAtTime(this.volume * 0.35, this.audioCtx.currentTime, 0.1);
-                }
-
-                this.playSfx(sfxKey, 0.95);
-
-                // Restore music after estimated duration
-                setTimeout(() => {
-                    btn.classList.remove('playing');
-                    if (this.masterGain && this.audioCtx) {
-                        this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : this.volume, this.audioCtx.currentTime, 0.2);
-                    }
-                }, 4000);
+                this.playClickSfx();
+                const win = document.getElementById(btn.dataset.awClose);
+                if (win) win.hidden = true;
             });
+        });
+
+        document.querySelectorAll('[data-aw-drag]').forEach((bar) => {
+            let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
+            bar.addEventListener('pointerdown', (e) => {
+                if (e.target.closest('button')) return;
+                const win = document.getElementById(bar.dataset.awDrag);
+                drag = true;
+                const r = win.getBoundingClientRect();
+                sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+                this.topZ++;
+                win.style.zIndex = String(this.topZ);
+                bar.setPointerCapture(e.pointerId);
+            });
+            bar.addEventListener('pointermove', (e) => {
+                if (!drag) return;
+                const win = document.getElementById(bar.dataset.awDrag);
+                win.style.left = `${Math.max(4, Math.min(window.innerWidth - 140, ox + (e.clientX - sx)))}px`;
+                win.style.top = `${Math.max(50, Math.min(window.innerHeight - 60, oy + (e.clientY - sy)))}px`;
+            });
+            bar.addEventListener('pointerup', () => { drag = false; });
+        });
+
+        document.getElementById('btn-aw-pl-add').addEventListener('click', () => {
+            if (window.pirateShell) window.pirateShell.openTrackGate(false);
+        });
+
+        this.visCanvas.addEventListener('click', () => {
+            this.visModeIdx = (this.visModeIdx + 1) % 3;
         });
     }
 
-    /* ========================================================================
-       7. PLAYLIST QUEUE & SELECTION
-       ======================================================================== */
-    initPlaylistDOM() {
-        const container = document.getElementById('playlist-container');
-        container.innerHTML = '';
+    togglePopup(id, pos) {
+        const win = document.getElementById(id);
+        if (!win) return;
+        if (!win.hidden) {
+            win.hidden = true;
+            return;
+        }
+        win.hidden = false;
+        this.topZ++;
+        win.style.zIndex = String(this.topZ);
+        if (!win.dataset.placed) {
+            win.style.left = `${Math.max(6, Math.round((window.innerWidth - win.offsetWidth) / 2))}px`;
+            win.style.top = pos === 'top' ? '54px' : `${Math.max(58, Math.round(window.innerHeight * 0.52))}px`;
+            win.dataset.placed = '1';
+        }
+    }
 
-        RADIO_CHANNELS.forEach((ch, idx) => {
+    /* ========================================================================
+       8. AUDIO PLAYBACK & UNIVERSAL TRACK LOADER SYNC
+       ======================================================================== */
+    play() {
+        if (!this.audioEl.src) {
+            if (window.pirateShell) window.pirateShell.openTrackGate(false);
+            return;
+        }
+        this.playClickSfx();
+        this.ensureAudioContext();
+        this.audioEl.play().then(() => {
+            this.isPlaying = true;
+            document.getElementById('btn-aw-pause').hidden = false;
+        }).catch(() => {});
+    }
+
+    pause() {
+        this.playClickSfx();
+        this.audioEl.pause();
+        this.isPlaying = false;
+        document.getElementById('btn-aw-pause').hidden = true;
+    }
+
+    stop() {
+        this.playClickSfx();
+        this.audioEl.pause();
+        this.audioEl.currentTime = 0;
+        this.isPlaying = false;
+        document.getElementById('btn-aw-pause').hidden = true;
+        document.getElementById('aw-visor-time').textContent = '00:00';
+        document.getElementById('aw-seek-thumb').style.left = '0%';
+    }
+
+    playTrackAt(idx) {
+        if (!this.tracks[idx]) return;
+        this.currentTrackIdx = idx;
+        const tr = this.tracks[idx];
+        this.audioEl.src = tr.url;
+        document.getElementById('hud-track-title').textContent = tr.title;
+        this.renderPlaylist();
+        this.play();
+    }
+
+    renderPlaylist() {
+        const host = document.getElementById('aw-playlist-rows');
+        host.innerHTML = '';
+        this.tracks.forEach((tr, i) => {
             const row = document.createElement('div');
-            row.className = `tactical-track-item${idx === this.currentTrackIdx ? ' active' : ''}`;
-            row.dataset.idx = idx;
-
-            row.innerHTML = `
-                <div class="track-index-num">${String(idx + 1).padStart(2, '0')}</div>
-                <div>
-                    <div class="track-title-text">${ch.title}</div>
-                    <div class="track-artist-text">${ch.artist}</div>
-                </div>
-                <div class="track-length-chip">${ch.duration}</div>
-            `;
-
-            row.addEventListener('click', () => {
-                this.selectTrack(idx, true);
-            });
-
-            container.appendChild(row);
+            row.className = `aw-pl-row${i === this.currentTrackIdx ? ' active' : ''}`;
+            row.innerHTML = `<span>${String(i + 1).padStart(2, '0')}. ${tr.title}</span><span>${tr.sizeLabel || ''}</span>`;
+            row.addEventListener('click', () => this.playTrackAt(i));
+            host.appendChild(row);
         });
     }
 
-    selectTrack(idx, autoPlay = false) {
-        this.currentTrackIdx = (idx + RADIO_CHANNELS.length) % RADIO_CHANNELS.length;
-        const track = RADIO_CHANNELS[this.currentTrackIdx];
-        this.playSfx('window', 0.6);
+    initAudioAndTrackGate() {
+        const fmt = (s) => (!isFinite(s) || s < 0)
+            ? '00:00'
+            : `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-        document.querySelectorAll('.tactical-track-item').forEach((el, i) => {
-            el.classList.toggle('active', i === this.currentTrackIdx);
+        this.audioEl.addEventListener('timeupdate', () => {
+            const cur = this.audioEl.currentTime || 0;
+            const dur = this.audioEl.duration || 0;
+            document.getElementById('aw-visor-time').textContent = fmt(cur);
+            if (dur > 0) {
+                document.getElementById('aw-seek-thumb').style.left = `${(cur / dur) * 100}%`;
+            }
         });
 
-        document.getElementById('hud-track-title').textContent = track.title;
-        document.getElementById('hud-track-artist').textContent = track.artist;
+        this.audioEl.addEventListener('ended', () => this.stop());
 
-        if (this.audioEl.duration && track.offset < this.audioEl.duration) {
-            this.audioEl.currentTime = track.offset;
-        }
-
-        if (autoPlay) {
-            this.ensureAudioContext();
-            this.audioEl.play().then(() => {
-                this.isPlaying = true;
-                document.getElementById('pod-pause-overlay').classList.add('active');
-            }).catch(() => {});
-        }
+        window.addEventListener('pirate:trackloaded', (e) => {
+            const d = e.detail || {};
+            if (!d.url) return;
+            this.stop();
+            this.tracks.unshift({ title: d.title || 'Track', url: d.url, sizeLabel: d.sizeLabel || '' });
+            this.currentTrackIdx = 0;
+            this.renderPlaylist();
+        });
     }
 
     /* ========================================================================
-       8. 60FPS TACTICAL SONAR RADAR & OSCILLOSCOPE CANVAS
+       9. 60FPS ALIENWARE VISUALIZER WINDOW
        ======================================================================== */
-    initVisualizer() {
-        const modeChips = document.querySelectorAll('.viz-mode-chip');
-        modeChips.forEach((chip) => {
-            chip.addEventListener('click', () => {
-                this.vizMode = chip.dataset.mode;
-                modeChips.forEach((c) => c.classList.toggle('active', c === chip));
-                this.playSfx('click', 0.4);
-            });
-        });
-
-        this.resizeCanvas();
-        window.addEventListener('resize', () => this.resizeCanvas());
-    }
-
-    resizeCanvas() {
-        const stage = document.getElementById('tactical-hud-stage');
-        if (!stage || !this.canvas) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        this.canvas.width = stage.clientWidth * dpr;
-        this.canvas.height = stage.clientHeight * dpr;
-        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        this.cw = stage.clientWidth;
-        this.ch = stage.clientHeight;
-    }
-
     renderLoop(timestamp) {
-        const w = this.cw || 500;
-        const h = this.ch || 280;
-        const ctx = this.ctx;
+        const visWin = document.getElementById('aw-vis-view');
+        if (visWin && !visWin.hidden) {
+            const t = timestamp * 0.001;
+            const w = 296;
+            const h = 178;
+            const ctx = this.visCtx;
+            let bass = 0;
 
-        let bass = 0;
-        if (this.analyser && this.isPlaying) {
-            this.analyser.getByteFrequencyData(this.freqData);
-            this.analyser.getByteTimeDomainData(this.timeData);
-            for (let i = 0; i < 16; i++) bass += this.freqData[i];
-            bass /= 16;
-        } else {
-            // Idle ambient radar wave
-            const t = timestamp * 0.003;
-            for (let i = 0; i < 128; i++) {
-                this.freqData[i] = Math.floor(35 + 25 * Math.sin(t + i * 0.15));
-                this.timeData[i] = Math.floor(128 + 20 * Math.sin(t * 2 + i * 0.1));
+            if (this.isPlaying && this.analyser && !this.fileProtocolDirectAudio) {
+                this.analyser.getByteFrequencyData(this.freqData);
+                this.analyser.getByteTimeDomainData(this.timeData);
+                for (let i = 0; i < 12; i++) bass += this.freqData[i];
+                bass /= 12;
+            } else if (this.isPlaying) {
+                const beat = Math.pow(Math.max(0, Math.sin(t * Math.PI * 4.1)), 3);
+                for (let i = 0; i < 128; i++) {
+                    this.freqData[i] = Math.min(255, Math.floor((90 + beat * 145) * Math.exp(-i * 0.024) + 45 * Math.sin(t * 7 + i * 0.35)));
+                    this.timeData[i] = Math.floor(128 + (beat * 50 + 16) * Math.sin(t * 15 + i * 0.24));
+                }
+                bass = 95 + beat * 130;
+            } else {
+                this.freqData.fill(0);
+                this.timeData.fill(128);
             }
-            bass = 40 + 20 * Math.sin(t);
-        }
 
-        // Peak readout
-        const peakEl = document.getElementById('hud-peak-db');
-        if (peakEl) {
-            const db = bass > 5 ? (20 * Math.log10(bass / 255)).toFixed(1) : '-INF';
-            peakEl.textContent = `PEAK: ${db} dB`;
-        }
+            ctx.fillStyle = '#020509';
+            ctx.fillRect(0, 0, w, h);
 
-        // Translucent trail clear
-        ctx.fillStyle = 'rgba(3, 6, 12, 0.28)';
-        ctx.fillRect(0, 0, w, h);
+            if (this.visModeIdx === 0) {
+                // WMP Cyan Fire Bars + Peak Caps
+                const bars = 26;
+                const step = Math.floor((w - 14) / bars);
+                const bw = step - 2;
+                const sx = Math.floor((w - bars * step) / 2);
+                const by = h - 10;
+                const maxH = h - 22;
 
-        if (this.vizMode === 'radar') {
-            this.drawSonarRadar(ctx, w, h, timestamp * 0.001, bass);
-        } else if (this.vizMode === 'spectrum') {
-            this.draw3DSpectrum(ctx, w, h, bass);
-        } else {
-            this.drawOscilloscope(ctx, w, h);
-        }
+                for (let i = 0; i < bars; i++) {
+                    const val = (this.freqData[i * 3] || 0) / 255;
+                    const bh = Math.floor(val * maxH);
+                    const x = sx + i * step;
 
-        requestAnimationFrame((t) => this.renderLoop(t));
-    }
+                    if (bh >= this.peakCaps[i]) {
+                        this.peakCaps[i] = bh;
+                        this.peakVel[i] = 0;
+                    } else {
+                        this.peakVel[i] += 0.16;
+                        this.peakCaps[i] = Math.max(0, this.peakCaps[i] - this.peakVel[i]);
+                    }
 
-    drawSonarRadar(ctx, w, h, t, bass) {
-        const cx = w * 0.5;
-        const cy = h * 0.48;
-        const maxR = Math.min(w, h) * 0.38;
-
-        this.radarAngle += 0.035 + (bass / 255) * 0.04;
-
-        ctx.save();
-        // Concentric Tactical Circles
-        for (let r = 1; r <= 4; r++) {
-            ctx.beginPath();
-            ctx.arc(cx, cy, (maxR / 4) * r, 0, Math.PI * 2);
-            ctx.strokeStyle = r === 4 ? 'rgba(0, 240, 255, 0.4)' : 'rgba(0, 240, 255, 0.15)';
-            ctx.lineWidth = 1;
-            ctx.stroke();
-        }
-
-        // Crosshairs
-        ctx.beginPath();
-        ctx.moveTo(cx - maxR, cy); ctx.lineTo(cx + maxR, cy);
-        ctx.moveTo(cx, cy - maxR); ctx.lineTo(cx, cy + maxR);
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.2)';
-        ctx.stroke();
-
-        // Sweeping Sonar Beam
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, maxR, this.radarAngle - 0.45, this.radarAngle);
-        ctx.closePath();
-
-        const sweepGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR);
-        sweepGrad.addColorStop(0, 'rgba(0, 240, 255, 0.35)');
-        sweepGrad.addColorStop(1, 'rgba(0, 240, 255, 0.0)');
-        ctx.fillStyle = sweepGrad;
-        ctx.fill();
-
-        // Reactive Audio Blips
-        for (let i = 0; i < 8; i++) {
-            const val = this.freqData[i * 8] / 255;
-            if (val > 0.4) {
-                const angle = i * (Math.PI / 4) + t * 0.2;
-                const dist = maxR * (0.3 + val * 0.6);
-                const bx = cx + Math.cos(angle) * dist;
-                const by = cy + Math.sin(angle) * dist;
+                    for (let py = 0; py < bh; py += 3) {
+                        const r = py / maxH;
+                        ctx.fillStyle = r > 0.72 ? '#e0f2fe' : (r > 0.35 ? '#00d9ff' : '#0369a1');
+                        ctx.fillRect(x, by - py - 2, bw, 2);
+                    }
+                    if (this.peakCaps[i] > 1) {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(x, Math.round(by - this.peakCaps[i] - 3), bw, 2);
+                    }
+                }
+            } else if (this.visModeIdx === 1) {
+                // Alien Sonar Radar
+                const cx = w * 0.5, cy = h * 0.5, maxR = 72;
+                ctx.strokeStyle = 'rgba(0, 217, 255, 0.25)';
+                [24, 48, 72].forEach((r) => {
+                    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+                });
+                const sweep = t * 2.4;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + Math.cos(sweep) * maxR, cy + Math.sin(sweep) * maxR);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.stroke();
 
                 ctx.beginPath();
-                ctx.arc(bx, by, 3 + val * 4, 0, Math.PI * 2);
-                ctx.fillStyle = '#00f0ff';
-                ctx.shadowColor = '#00f0ff';
-                ctx.shadowBlur = 10;
-                ctx.fill();
+                ctx.arc(cx, cy, 10 + (bass / 255) * 32, 0, Math.PI * 2);
+                ctx.strokeStyle = '#e0f2fe';
+                ctx.stroke();
+            } else {
+                // Cyan Scope
+                ctx.beginPath();
+                const slice = w / 127;
+                for (let i = 0; i < 128; i++) {
+                    const v = ((this.timeData[i] || 128) - 128) / 128;
+                    const x = i * slice;
+                    const y = h * 0.5 + v * (h * 0.38);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = '#00d9ff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
             }
         }
-        ctx.restore();
-    }
 
-    draw3DSpectrum(ctx, w, h, bass) {
-        const numBars = 32;
-        const barW = (w / numBars) * 0.72;
-        const stepX = w / numBars;
-        const baseY = h * 0.78;
-
-        ctx.save();
-        for (let i = 0; i < numBars; i++) {
-            const val = this.freqData[i * 2] / 255;
-            const barH = Math.max(4, val * (h * 0.52));
-            const x = i * stepX + 4;
-            const y = baseY - barH;
-
-            const grad = ctx.createLinearGradient(x, y, x, baseY);
-            grad.addColorStop(0, '#00f0ff');
-            grad.addColorStop(0.6, '#0077ff');
-            grad.addColorStop(1, '#061324');
-
-            ctx.fillStyle = grad;
-            ctx.fillRect(x, y, barW, barH);
-
-            // Glowing AlienFX Top Cap
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(x, y - 3, barW, 2);
-        }
-        ctx.restore();
-    }
-
-    drawOscilloscope(ctx, w, h) {
-        ctx.save();
-        ctx.beginPath();
-        const sliceW = w / 128;
-        const midY = h * 0.48;
-
-        for (let i = 0; i < 128; i++) {
-            const v = (this.timeData[i] - 128) / 128;
-            const x = i * sliceW;
-            const y = midY + v * (h * 0.38);
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-        }
-
-        ctx.strokeStyle = '#00f0ff';
-        ctx.lineWidth = 2.4;
-        ctx.shadowColor = '#00f0ff';
-        ctx.shadowBlur = 14;
-        ctx.stroke();
-        ctx.restore();
+        requestAnimationFrame((ts) => this.renderLoop(ts));
     }
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-    window.alienwareEngine = new AlienwareInvaderEngine();
+    window.alienwareSkin = new AlienwareInvaderWmpSkin();
 });

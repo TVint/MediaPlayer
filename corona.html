@@ -2,386 +2,159 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Y2K CORONA // 9-SERIES LIQUID CHROME BENTO RADIO</title>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Windows Media Player 9 Series Default — Corona (2003)</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/nav.css">
 <link rel="stylesheet" href="css/player-shell.css">
 <link rel="stylesheet" href="css/corona.css">
 </head>
-<body class="corona-body">
+<body class="corona-body" data-player-id="corona">
 
-<!-- RETRO NAV SWITCHER -->
-<nav class="retro-nav-bar">
-    <div class="retro-nav-brand"><span class="live-dot"></span> PIRATE WEB RADIO</div>
-    <div class="retro-nav-links">
-        <a href="index.html" class="retro-nav-pill">📻 SHARP GF-9494</a>
-        <a href="televideo.html" class="retro-nav-pill">📺 TELEVIDEO</a>
-        <a href="corona.html" class="retro-nav-pill active">💎 Y2K CORONA</a>
-        <a href="alienware.html" class="retro-nav-pill">👽 ALIENWARE INVADER</a>
-        <a href="xbox.html" class="retro-nav-pill">🟢 XBOX 2002</a>
-        <a href="aom.html" class="retro-nav-pill">🐺 AGE OF MYTHOLOGY</a>
-        <a href="cdj100s.html" class="retro-nav-pill">💿 CDJ-100S</a>
-        <a href="technics.html" class="retro-nav-pill">🎛️ TECHNICS 1200</a>
-    </div>
-</nav>
+<!-- MOBILE-FIRST TOP BAR (Upgraded by js/core/player-shell.js) -->
+<nav class="retro-nav-bar"></nav>
 
-<!-- CORE WEB AUDIO STREAM SOURCE -->
-<audio id="corona-audio" src="test-track.mp3" preload="auto" crossorigin="anonymous"></audio>
+<!-- CORE AUDIO ELEMENT -->
+<audio id="corona-audio" preload="auto"></audio>
+
+<!-- CLASSIC WINDOWS XP / WMP9 FLOATING TOOLTIP -->
+<div id="corona-tooltip" class="corona-wmp-tooltip" hidden></div>
 
 <!-- ==========================================================================
-     MOBILE-FIRST Y2K BENTO GRID SHELL
-     Assembled from authentic 2004 WMP9 "Corona" 9-Slice Bitmap Fragments
+     SINGLE CENTERED WINDOWS MEDIA PLAYER 9 SERIES "CORONA" SKIN (2003)
+     Mobile-first 1:1 reconstruction of Corona.wms (346x344 compact chrome player)
+     with authentic toggleable WMP9 Graphic Equalizer & Playlist drawers.
      ========================================================================== -->
-<main class="y2k-bento-shell" id="bento-shell">
+<main class="corona-desktop-stage">
 
-    <!-- SYSTEM TELEMETRY BAR -->
-    <header class="y2k-system-bar">
-        <div class="sys-brand-cluster">
-            <span class="sys-badge-pill"><span class="sys-badge-dot"></span> DSP 9-SERIES ONLINE</span>
-            <span class="sys-title-glitch" id="sys-header-status">CORONA // LIQUID-CHROME BENTO ENGINE</span>
-        </div>
-        <div class="sys-telemetry-cluster">
-            <span class="sys-telemetry-chip" id="sys-sample-rate">48.0 kHz // 32-BIT FLOAT</span>
-            <span class="sys-telemetry-chip" id="sys-clock-readout">00:00:00</span>
-        </div>
-    </header>
+    <div class="corona-skin-assembly" id="corona-skin-assembly">
 
-    <!-- ======================================================================
-         MODULE 01: HOLOGRAPHIC PLASMA & CYBER-OSCILLOSCOPE STAGE
-         Framed with 9-Slice Corona Chrome Rails + minimize_video_background.png
-         ====================================================================== -->
-    <section class="corona-9slice-card bento-visualizer-card" id="card-visualizer">
-        <!-- 9-SLICE TOP CHROME RAIL -->
-        <div class="c9-top-bar">
-            <div class="c9-top-left">
-                <span class="c9-card-tag"><span class="c9-card-index">01</span> PLASMA // OSCILLOSCOPE</span>
-            </div>
-            <div class="c9-top-middle">
-                <button type="button" class="bitmap-capsule-left magnetic-target" id="btn-glitch-burst" title="Innesca Glitch Cromatica & Bass Drop">
-                    ⚡ GLITCH FX
-                </button>
-            </div>
-            <div class="c9-top-right"></div>
-        </div>
+        <!-- ==================================================================
+             CENTRAL WMP9 CORONA PLAYER WINDOW (346x344 Full / 346x103 Mini)
+             ================================================================== -->
+        <div class="corona-player-unit" id="corona-player-unit">
 
-        <!-- 9-SLICE MIDDLE ROW -->
-        <div class="c9-mid-left"></div>
-        <div class="c9-mid-body" style="padding: 10px;">
-            <div class="visualizer-stage-wrap" id="visualizer-stage">
-                <!-- Authentic Corona Slide-In Top Metallic Bar -->
-                <div class="visualizer-top-slide-bar">
-                    <span id="viz-stream-code">STREAM // QDG-Y2K-909</span>
-                    <span id="viz-peak-db">PEAK: -INF dB</span>
+            <!-- 1. Top Chrome Rail (346x25: minimize_top_background + slide_in + right_edge) -->
+            <div class="corona-top-rail">
+                <div class="corona-top-slidein"></div>
+                <div class="corona-top-rightedge"></div>
+
+                <!-- Left Top Controls (left:116, top:3, 91x19 player_top_controls_left.png) -->
+                <div class="corona-top-ctrl-left" id="corona-top-ctrl-left">
+                    <button type="button" class="c9-hit top-open" id="btn-c9-open" data-c9-tip="Open File"></button>
+                    <button type="button" class="c9-hit top-pl" id="btn-c9-pl" data-c9-tip="Show / Hide Playlist"></button>
+                    <button type="button" class="c9-hit top-vis" id="btn-c9-vis" data-c9-tip="Next Visualization"></button>
+                    <button type="button" class="c9-hit top-eq" id="btn-c9-eq" data-c9-tip="Show / Hide Graphic Equalizer"></button>
                 </div>
 
-                <!-- High-FPS Web Audio Reactive Canvas -->
-                <canvas id="y2k-plasma-canvas"></canvas>
+                <!-- Right Top System Controls (left:300, top:3, 39x19 player_top_controls_right.png) -->
+                <div class="corona-top-ctrl-right" id="corona-top-ctrl-right">
+                    <button type="button" class="c9-hit top-min" id="btn-c9-min" data-c9-tip="Compact Toolbar Mode"></button>
+                    <button type="button" class="c9-hit top-close" id="btn-c9-close" data-c9-tip="Stop &amp; Close Drawers"></button>
+                </div>
+            </div>
 
-                <!-- Original Corona Video Bezel Slice (mix-blend-mode: screen) -->
-                <div class="visualizer-corona-bezel"></div>
+            <!-- 2. Center Video / Visualization Screen (346x241 minimize_video_background.png) -->
+            <div class="corona-video-frame" id="corona-video-frame" data-c9-tip="Tap screen to switch WMP9 visualization">
+                <div class="corona-video-viewport">
+                    <canvas id="corona-vis-canvas" width="322" height="232"></canvas>
+                    <div class="corona-idle-logo" id="corona-idle-logo"></div>
+                </div>
+            </div>
 
-                <!-- Interactive Cursor-Tracking Holographic Grid (mix-blend-mode: color-dodge) -->
-                <div class="visualizer-holo-grid" id="viz-holo-grid"></div>
+            <!-- 3. Bottom Liquid-Chrome Transport Deck (346x78 minimize_transports.png) -->
+            <div class="corona-transport-deck">
 
-                <!-- Floating Glitch HUD & Mode Selector -->
-                <div class="visualizer-hud-overlay">
-                    <div class="hud-station-row">
-                        <div>
-                            <div class="hud-now-playing-kicker">
-                                <img src="assets/corona/equalizer_feature.png" alt="" width="15" height="15">
-                                <span id="hud-channel-tag">CH_01 // LIQUID BREAKBEAT TRANSMISSION</span>
-                            </div>
-                            <h1 class="hud-track-title" id="hud-track-title">CYBERIA 2004 (CORONA DUB)</h1>
-                            <div class="hud-artist-sub" id="hud-artist-sub">DJ MARCO BETTIN // QDG PIRATE ARCHIVE</div>
-                        </div>
+                <!-- Metadata & Elapsed Time Strip (top:2px) -->
+                <div class="corona-status-strip">
+                    <span class="corona-track-marquee" id="corona-track-title">Windows Media Player 9 Series</span>
+                    <span class="corona-time-readout" id="corona-time-readout">00:00</span>
+                </div>
 
-                        <div class="viz-mode-bar" role="group" aria-label="Modalità Visualizzatore">
-                            <button type="button" class="viz-mode-btn active magnetic-target" data-viz-mode="plasma">LIQUID ORB</button>
-                            <button type="button" class="viz-mode-btn magnetic-target" data-viz-mode="matrix">SPECTRUM 3D</button>
-                            <button type="button" class="viz-mode-btn magnetic-target" data-viz-mode="scope">CYBER SCOPE</button>
-                        </div>
+                <!-- Green Glass Seek Bar (left:13, top:19, 320x13 track_bar.png) -->
+                <div class="corona-trackbar" id="corona-trackbar">
+                    <button type="button" class="c9-hit seek-rw" id="btn-c9-rw" data-c9-tip="Rewind (-5s)"></button>
+                    <div class="corona-seek-groove" id="corona-seek-groove" data-c9-tip="Seek">
+                        <div class="corona-seek-fill" id="corona-seek-fill"></div>
+                        <div class="corona-seek-thumb" id="corona-seek-thumb"></div>
                     </div>
-                </div>
-            </div>
-        </div>
-        <div class="c9-mid-right"></div>
-
-        <!-- 9-SLICE BOTTOM CHROME RAIL + GRIPPY -->
-        <div class="c9-bottom-bar">
-            <div class="c9-bottom-left">
-                <span class="c9-footer-meta" id="viz-fps-counter">RENDER: 60 FPS // MIX-BLEND: SCREEN</span>
-            </div>
-            <div class="c9-bottom-middle">
-                <span class="c9-footer-meta">9-SLICE RASTER ENGINE</span>
-            </div>
-            <div class="c9-bottom-right">
-                <div class="c9-corner-grippy"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ======================================================================
-         MODULE 02: 8-BAND TACTILE BITMAP EQUALIZER & STEREO BALANCE MATRIX
-         Framed with 9-Slice Corona Rails + Recessed equalizer_pane_* Slices
-         ====================================================================== -->
-    <section class="corona-9slice-card bento-eq-card" id="card-equalizer">
-        <div class="c9-top-bar">
-            <div class="c9-top-left">
-                <span class="c9-card-tag"><span class="c9-card-index">02</span> 8-BAND DSP // BIQUAD EQ</span>
-            </div>
-            <div class="c9-top-middle">
-                <span class="c9-footer-meta" id="eq-status-badge" style="color: var(--y2k-acid-green);">DSP ACTIVE</span>
-            </div>
-            <div class="c9-top-right"></div>
-        </div>
-
-        <div class="c9-mid-left"></div>
-        <div class="c9-mid-body">
-            <!-- EQ Power, Reset & Authentic Corona LCD Preset Bar -->
-            <div class="eq-header-controls">
-                <div class="eq-power-group">
-                    <button type="button" class="bitmap-orb-19 orb-eq-power active magnetic-target" id="btn-eq-power" title="Attiva/Bypass DSP Equalizer"></button>
-                    <span class="eq-btn-label">BYPASS</span>
-                    <button type="button" class="bitmap-orb-19 orb-eq-reset magnetic-target" id="btn-eq-reset" title="Reset Flat 0 dB"></button>
-                    <span class="eq-btn-label">FLAT</span>
+                    <button type="button" class="c9-hit seek-ff" id="btn-c9-ff" data-c9-tip="Fast Forward (+5s)"></button>
                 </div>
 
-                <!-- Original equalizer_preset_track_fill.png + Left/Right Bitmap Arrows -->
+                <!-- Round Chrome Transports (left:20, top:38, 136x30 transports.png) -->
+                <div class="corona-transports-cluster" id="corona-transports-cluster">
+                    <div class="corona-pause-overlay" id="corona-pause-overlay" hidden></div>
+                    <button type="button" class="c9-hit tr-play" id="btn-c9-play" data-c9-tip="Play / Pause"></button>
+                    <button type="button" class="c9-hit tr-stop" id="btn-c9-stop" data-c9-tip="Stop"></button>
+                    <button type="button" class="c9-hit tr-prev" id="btn-c9-prev" data-c9-tip="Previous"></button>
+                    <button type="button" class="c9-hit tr-next" id="btn-c9-next" data-c9-tip="Next"></button>
+                    <button type="button" class="c9-hit tr-mute" id="btn-c9-mute" data-c9-tip="Mute"></button>
+                </div>
+
+                <!-- Diagonal Wedge Volume Slider (left:162, top:43, 68x18 volume_bar_filled.png) -->
+                <div class="corona-vol-wedge" id="corona-vol-wedge" data-c9-tip="Volume (85%)">
+                    <div class="corona-vol-fill" id="corona-vol-fill"></div>
+                    <div class="corona-vol-thumb" id="corona-vol-thumb"></div>
+                </div>
+
+                <!-- Windows Flag Color Chooser Button (left:264, top:36) -->
+                <button type="button" class="c9-hit flag-color-btn" id="btn-c9-color" data-c9-tip="WMP9 Color Chooser (Change Skin Hue)"></button>
+
+                <!-- Restore / Compact Button (left:290, top:38, 20x19 minimize_button.png) -->
+                <button type="button" class="corona-restore-btn" id="btn-c9-restore" data-c9-tip="Toggle Compact Mode"></button>
+            </div>
+
+        </div>
+
+        <!-- ==================================================================
+             AUTHENTIC WMP9 GRAPHIC EQUALIZER DRAWER (svEqualizer 334x183)
+             Hidden on startup; slides out below Corona player via top EQ button
+             ================================================================== -->
+        <div class="corona-eq-drawer" id="corona-eq-drawer" hidden>
+            <!-- Top Brushed Silver 10-Band EQ Bay (334x123) -->
+            <div class="corona-eq-top">
+                <button type="button" class="c9-eq-btn onoff active" id="btn-c9-eq-onoff" data-c9-tip="Turn Equalizer On / Off"></button>
+                <button type="button" class="c9-eq-btn reset" id="btn-c9-eq-reset" data-c9-tip="Reset Flat 0 dB"></button>
+
+                <!-- 10 Vertical Faders (equalizer_track.png 18x67 + equalizer_thumb.png 18x17) -->
+                <div id="corona-eq-sliders-host"></div>
+            </div>
+
+            <!-- Bottom Chrome Preset & Stereo Balance Bay (334x60 equalizer_left/middle/right.png) -->
+            <div class="corona-eq-bottom">
                 <div class="corona-preset-selector">
-                    <button type="button" class="preset-arrow-btn left magnetic-target" id="btn-preset-prev" title="Preset Precedente"></button>
-                    <div class="preset-lcd-screen" id="eq-preset-lcd">Y2K CLUB BASS</div>
-                    <button type="button" class="preset-arrow-btn right magnetic-target" id="btn-preset-next" title="Preset Successivo"></button>
-                </div>
-            </div>
-
-            <!-- Recessed Hardware Sub-Pane using equalizer_pane_left / middle / right.png -->
-            <div class="corona-recessed-pane">
-                <div class="crp-left"></div>
-                <div class="crp-middle">
-                    <!-- 8 Interactive Bitmap Faders (equalizer_track.png + equalizer_thumb.png) -->
-                    <div class="eq-fader-matrix" id="eq-fader-matrix">
-                        <!-- Populated & wired to real Web Audio BiquadFilterNodes by corona.js -->
-                    </div>
-
-                    <!-- Stereo Panner Balance Bar (equalizer_balance_track.png) -->
-                    <div class="stereo-balance-row">
-                        <div class="eq-btn-label">
-                            <span>STEREO PANNER (L/R):</span>
-                            <strong id="balance-readout" style="color: var(--y2k-cyber-cyan);">CENTER</strong>
-                        </div>
-                        <div class="balance-fader-wrap">
-                            <span class="eq-freq-label">L</span>
-                            <div class="balance-bitmap-track" id="balance-track" title="Trascina per bilanciamento Stereo L/R (Doppio click per centrare)">
-                                <div class="balance-bitmap-thumb" id="balance-thumb"></div>
-                            </div>
-                            <span class="eq-freq-label">R</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="crp-right"></div>
-            </div>
-        </div>
-        <div class="c9-mid-right"></div>
-
-        <div class="c9-bottom-bar">
-            <div class="c9-bottom-left">
-                <span class="c9-footer-meta">TACTILE 3D BITMAP FADERS</span>
-            </div>
-            <div class="c9-bottom-middle">
-                <span class="c9-footer-meta">DRAG OR SCROLL</span>
-            </div>
-            <div class="c9-bottom-right">
-                <div class="c9-corner-grippy"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ======================================================================
-         MODULE 03: GLITCH TELEMETRY & CYBER SYNTHESIS MATRIX
-         ====================================================================== -->
-    <section class="corona-9slice-card bento-telemetry-card" id="card-telemetry">
-        <div class="c9-top-bar">
-            <div class="c9-top-left">
-                <span class="c9-card-tag"><span class="c9-card-index">03</span> TELEMETRY // SYNTH PADS</span>
-            </div>
-            <div class="c9-top-middle"></div>
-            <div class="c9-top-right"></div>
-        </div>
-
-        <div class="c9-mid-left"></div>
-        <div class="c9-mid-body">
-            <div class="telemetry-bento-inner">
-                <div class="telemetry-stat-box">
-                    <div class="stat-label">SUB-BASS ENERGY (60Hz)</div>
-                    <div class="stat-value" id="stat-bass-energy">000%</div>
-                </div>
-                <div class="telemetry-stat-box">
-                    <div class="stat-label">TEMPO // LOCK</div>
-                    <div class="stat-value" id="stat-bpm-val">134.0 BPM</div>
-                </div>
-                <div class="telemetry-stat-box">
-                    <div class="stat-label">PITCH WARP SPEED</div>
-                    <div class="stat-value" id="stat-pitch-val">1.00x NORMAL</div>
-                </div>
-                <div class="telemetry-stat-box">
-                    <div class="stat-label">SIGNAL VECTOR</div>
-                    <div class="stat-value" id="stat-vector-state" style="color: var(--y2k-acid-green);">STANDBY</div>
+                    <button type="button" class="c9-preset-arrow left" id="btn-c9-preset-prev" data-c9-tip="Previous Preset"></button>
+                    <div class="c9-preset-display" id="corona-eq-preset-name">Corona TruBass</div>
+                    <button type="button" class="c9-preset-arrow right" id="btn-c9-preset-next" data-c9-tip="Next Preset"></button>
                 </div>
 
-                <!-- Interactive Y2K Cyber Audio Stingers & Pitch Warp Controls -->
-                <div class="cyber-fx-pads">
-                    <button type="button" class="cyber-pad-btn magnetic-target" id="pad-laser-drop">
-                        <span>⚡ CYBER DROP</span>
-                        <small style="color: var(--y2k-cyber-cyan);">SYNTH STINGER</small>
-                    </button>
-                    <button type="button" class="cyber-pad-btn magnetic-target" id="pad-acid-sweep">
-                        <span>🌀 ACID SWEEP</span>
-                        <small style="color: var(--y2k-acid-green);">RESONANT FILTER</small>
-                    </button>
-                    <button type="button" class="cyber-pad-btn magnetic-target" id="pad-tape-warp">
-                        <span>💿 PITCH WARP</span>
-                        <small style="color: var(--y2k-warning-amber);">NIGHTCORE / SLOW</small>
-                    </button>
+                <!-- Balance Track (67x18 equalizer_balance_track.png) -->
+                <div class="corona-balance-track" id="corona-balance-track" data-c9-tip="Balance (Double-click center)">
+                    <div class="corona-balance-thumb" id="corona-balance-thumb"></div>
                 </div>
             </div>
         </div>
-        <div class="c9-mid-right"></div>
 
-        <div class="c9-bottom-bar">
-            <div class="c9-bottom-left">
-                <span class="c9-footer-meta">WEB AUDIO SYNTHESIS</span>
-            </div>
-            <div class="c9-bottom-middle"></div>
-            <div class="c9-bottom-right">
-                <div class="c9-corner-grippy"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ======================================================================
-         MODULE 04: METABALL LIQUID-CHROME TRANSPORT & SCRUBBER COMMAND DOCK
-         Anchored at bottom on Mobile, integrated in Bento Grid on Desktop.
-         Uses authentic transports.png (Play/Pause, Stop, Prev, Next, Mute),
-         track_bar.png + track_bar_filled.png, and volume_bar_filled.png
-         ====================================================================== -->
-    <section class="corona-9slice-card bento-transport-dock" id="card-transport-dock">
-        <div class="c9-top-bar">
-            <div class="c9-top-left">
-                <span class="c9-card-tag"><span class="c9-card-index">04</span> METABALL // COMMAND DOCK</span>
-            </div>
-            <div class="c9-top-middle">
-                <div style="display:flex; align-items:center; gap:6px;">
-                    <button type="button" class="bitmap-seek-btn left magnetic-target" id="btn-seek-back" title="-5 Secondi"></button>
-                    <button type="button" class="bitmap-seek-btn right magnetic-target" id="btn-seek-fwd" title="+5 Secondi"></button>
+        <!-- ==================================================================
+             AUTHENTIC WMP9 PLAYLIST DRAWER (263px playlist_top/middle/bottom.png)
+             Hidden on startup; toggles via top Playlist button
+             ================================================================== -->
+        <div class="corona-pl-drawer" id="corona-pl-drawer" hidden>
+            <div class="corona-pl-head">
+                <span>WMP 9 PLAYLIST</span>
+                <div style="display:flex; gap:4px; align-items:center;">
+                    <button type="button" class="corona-pl-open-btn" id="btn-c9-pl-add" data-c9-tip="Open File"></button>
+                    <button type="button" class="corona-pl-close-btn" id="btn-c9-pl-close" data-c9-tip="Hide Playlist"></button>
                 </div>
             </div>
-            <div class="c9-top-right"></div>
+            <div class="corona-pl-list" id="corona-playlist-rows"></div>
         </div>
 
-        <div class="c9-mid-left"></div>
-        <div class="c9-mid-body">
-            <div class="transport-command-grid">
-                <!-- Authentic Bitmap Seek Scrubber (track_bar.png + track_bar_filled.png + track_bar_slider.png) -->
-                <div class="corona-scrubber-row">
-                    <span class="scrubber-time" id="time-current">00:00</span>
-                    <div class="corona-track-bar" id="scrubber-track" title="Trascina per fare scrubbing nella traccia">
-                        <div class="corona-track-bar-fill" id="scrubber-fill"></div>
-                        <div class="corona-track-slider" id="scrubber-thumb"></div>
-                    </div>
-                    <span class="scrubber-time" id="time-total">03:42</span>
-                </div>
-
-                <!-- Main Metaball Transport Strip + Volume Ramp + Mobile Drawer Trigger -->
-                <div class="transport-main-controls">
-                    <!-- Original WMP9 Metaball Cluster (transports.png: Play/Pause, Stop, Prev, Next, Mute) -->
-                    <div class="metaball-transport-pod magnetic-target" id="metaball-pod">
-                        <button type="button" class="metaball-hit-btn" id="btn-meta-play" title="Play / Pause"></button>
-                        <button type="button" class="metaball-hit-btn" id="btn-meta-stop" title="Stop"></button>
-                        <button type="button" class="metaball-hit-btn" id="btn-meta-prev" title="Traccia Precedente"></button>
-                        <button type="button" class="metaball-hit-btn" id="btn-meta-next" title="Traccia Successiva"></button>
-                        <button type="button" class="metaball-hit-btn" id="btn-meta-mute" title="Mute / Unmute"></button>
-                    </div>
-
-                    <!-- Authentic Bitmap Volume Ramp (volume_bar_filled.png + volume_slider.png) -->
-                    <div class="corona-volume-pod">
-                        <span class="eq-freq-label" id="vol-label-pct">VOL 85%</span>
-                        <div class="corona-volume-ramp" id="volume-ramp" title="Trascina per regolare il Volume Master">
-                            <div class="corona-volume-fill" id="volume-fill"></div>
-                            <div class="corona-volume-thumb" id="volume-thumb"></div>
-                        </div>
-                    </div>
-
-                    <!-- Mobile-First Clip-Path Tracklist Drawer Trigger -->
-                    <button type="button" class="drawer-toggle-pill magnetic-target" id="btn-drawer-toggle">
-                        <span>☰ TRACKLIST</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-        <div class="c9-mid-right"></div>
-
-        <div class="c9-bottom-bar">
-            <div class="c9-bottom-left">
-                <span class="c9-footer-meta" id="dock-footer-state">STATE: READY</span>
-            </div>
-            <div class="c9-bottom-middle">
-                <span class="c9-footer-meta">MAGNETIC ORB CONTROLS</span>
-            </div>
-            <div class="c9-bottom-right">
-                <div class="c9-corner-grippy"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ======================================================================
-         MODULE 05: PIRATE ARCHIVE & TRACKLIST MATRIX
-         On Mobile: Revealed via animated clip-path circle/polygon transition!
-         On Desktop: Framed inside the right Bento column.
-         ====================================================================== -->
-    <section class="corona-9slice-card bento-tracklist-drawer" id="card-tracklist-drawer">
-        <div class="c9-top-bar">
-            <div class="c9-top-left">
-                <span class="c9-card-tag"><span class="c9-card-index">05</span> ARCHIVE // TRACKLIST</span>
-            </div>
-            <div class="c9-top-middle">
-                <div style="display:flex; align-items:center; gap:6px;">
-                    <button type="button" class="bitmap-orb-19 orb-shuffle magnetic-target" id="btn-shuffle-tracks" title="Shuffle / Randomizza"></button>
-                    <button type="button" class="bitmap-orb-19 orb-file-open magnetic-target" id="btn-next-station" title="Salta a Nuova Stazione"></button>
-                </div>
-            </div>
-            <div class="c9-top-right"></div>
-        </div>
-
-        <div class="c9-mid-left"></div>
-        <div class="c9-mid-body">
-            <div class="tracklist-header-bar">
-                <span class="eq-btn-label" style="color:#081026; font-weight:700;">QDG // Y2K ROTATION QUEUE</span>
-                <button type="button" class="viz-mode-btn drawer-close-mobile" id="btn-drawer-close" style="padding:2px 8px;">✕ CHIUDI</button>
-            </div>
-
-            <div class="tracklist-items-container" id="tracklist-container">
-                <!-- Populated dynamically by js/corona/corona.js -->
-            </div>
-        </div>
-        <div class="c9-mid-right"></div>
-
-        <div class="c9-bottom-bar">
-            <div class="c9-bottom-left">
-                <span class="c9-footer-meta">CLIP-PATH DRAWER MATRIX</span>
-            </div>
-            <div class="c9-bottom-middle">
-                <span class="c9-footer-meta" id="queue-count-label">6 TRANSMISSIONS</span>
-            </div>
-            <div class="c9-bottom-right">
-                <div class="c9-corner-grippy"></div>
-            </div>
-        </div>
-    </section>
+    </div>
 
 </main>
 
 <script defer src="js/core/player-shell.js"></script>
-<script type="module" src="js/corona/corona.js"></script>
+<script defer src="js/corona/corona.js"></script>
 </body>
 </html>

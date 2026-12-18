@@ -1,208 +1,174 @@
 /**
  * ============================================================================
- * OFFICIAL XBOX MP7.1 (2002) // BIO-PLASMA AUDIO & VISUAL ENGINE (js/xbox/xbox.js)
- * Built from the authentic slices & coordinates of xbox.wms / xbox.js (2002):
- * - 30-Frame Curved Volume Sprite (vol.png: 5040x28 -> 30 frames of 168px)
- * - 32-Frame Curved Seek Sprite (seek.png: 4192x13 -> 32 frames of 131px)
- * - 10-Band Radioactive Plasma Equalizer (eq_back.png + thumb.png / thumb2.png)
- * - Tactical Video/DSP Drawer (x_vid_drawer.png: Brightness, Contrast, Hue, Sat)
- * - 2002 Xbox Content Archive Deck (c_xbox.jpg, c_games.jpg, c_web.jpg, etc.)
- * - 60FPS Web Audio BIOS Flubber Plasma, X-Ray Scope & Jewel Ring Visualizer
+ * OFFICIAL XBOX SKIN FOR WINDOWS MEDIA PLAYER 7.1 (2002) — js/xbox/xbox.js
+ * Mobile-First Single Centered Reconstruction of xbox.wms & xbox.js
+ *
+ * - Single centered Bio-Pod (350x216 main.png)
+ * - 30-Frame Curved Volume Sprite (vol.png) & 32-Frame Seek Sprite (seek.png)
+ * - Embedded In-Lens 10-Band Equalizer (eq_back.png 169x69 inside Bio-Pod lens)
+ * - Green Dome Iris Shutter (intro_anim.png / intro_anim_rev.gif)
+ * - Optional frameless WMP7 popups (plBox, videoBox + x_vid_drawer, contentBox)
+ * - Synced with Universal Pre-Execution Track Loader ('pirate:trackloaded')
  * ============================================================================
  */
 
-// Exact 10 EQ Band frequencies & 2x X-positions from xbox.wms lines 98-107
+// Exact 10 EQ Band frequencies & native X-coordinates inside 169x69 eq_back.png (xbox.wms L98-107)
 const XBOX_EQ_BANDS = [
-    { freq: 31,    left2x: 52,  label: '31Hz'  },
-    { freq: 63,    left2x: 78,  label: '63Hz'  },
-    { freq: 125,   left2x: 102, label: '125Hz' },
-    { freq: 250,   left2x: 126, label: '250Hz' },
-    { freq: 500,   left2x: 152, label: '500Hz' },
-    { freq: 1000,  left2x: 176, label: '1kHz'  },
-    { freq: 2000,  left2x: 202, label: '2kHz'  },
-    { freq: 4000,  left2x: 226, label: '4kHz'  },
-    { freq: 8000,  left2x: 250, label: '8kHz'  },
-    { freq: 16000, left2x: 276, label: '16kHz' }
+    { freq: 31,    left: 26,  label: '31hz'  },
+    { freq: 63,    left: 39,  label: '63hz'  },
+    { freq: 125,   left: 51,  label: '125hz' },
+    { freq: 250,   left: 63,  label: '250hz' },
+    { freq: 500,   left: 76,  label: '500hz' },
+    { freq: 1000,  left: 88,  label: '1khz'  },
+    { freq: 2000,  left: 101, label: '2khz'  },
+    { freq: 4000,  left: 113, label: '4khz'  },
+    { freq: 8000,  left: 125, label: '8khz'  },
+    { freq: 16000, left: 138, label: '16khz' }
 ];
 
 const XBOX_EQ_PRESETS = [
-    { name: 'XBOX SUB-PLASMA',  gains: [ 9,  7,  4,  0, -2,  1,  4,  6,  8,  9] },
-    { name: 'HALO MJOLNIR',     gains: [ 7,  6,  3,  1,  2,  4,  6,  7,  8,  7] },
-    { name: 'JET SET FUTURE',   gains: [10,  8,  2, -3,  0,  3,  6,  9, 10, 10] },
-    { name: 'PROJECT GOTHAM',   gains: [ 6,  4,  1,  3,  5,  4,  2,  5,  7,  8] },
-    { name: 'FLAT DIRECTX 0dB', gains: [ 0,  0,  0,  0,  0,  0,  0,  0,  0,  0] }
+    { name: 'Xbox Plasma', gains: [ 8,  6,  3,  0, -1,  1,  4,  6,  8,  8] },
+    { name: 'Rock',        gains: [ 7,  5,  2, -2, -1,  2,  5,  7,  8,  8] },
+    { name: 'Techno',      gains: [10,  8,  3, -2,  0,  3,  6,  8,  9, 10] },
+    { name: 'Flat',        gains: [ 0,  0,  0,  0,  0,  0,  0,  0,  0,  0] }
 ];
 
-const XBOX_CONTENT_SLIDES = [
-    {
-        banner: 'assets/xbox/c_xbox.jpg',
-        textGif: 'assets/xbox/c_xbox_text.gif',
-        tag: 'XBOX SYSTEM // GPU NV2A 233MHz'
-    },
-    {
-        banner: 'assets/xbox/c_games.jpg',
-        textGif: 'assets/xbox/c_games_text.gif',
-        tag: 'XBOX GAMES // HALO & JSRF ARCHIVE'
-    },
-    {
-        banner: 'assets/xbox/c_web.jpg',
-        textGif: 'assets/xbox/c_web_text.gif',
-        tag: 'XBOX LIVE // BROADBAND ONLINE'
-    },
-    {
-        banner: 'assets/xbox/c_winmedia.jpg',
-        textGif: 'assets/xbox/c_winmedia_text.gif',
-        tag: 'WINDOWS MEDIA // CUSTOM SOUNDTRACKS'
-    },
-    {
-        banner: 'assets/xbox/c_winmedia_cs.jpg',
-        textGif: 'assets/xbox/c_winmedia_text_cs.gif',
-        tag: 'THE SKINS FACTORY // MP7.1 EDITION'
-    }
+const XBOX_SHOWCASE_SLIDES = [
+    { banner: 'assets/xbox/c_xbox.jpg',        gif: 'assets/xbox/c_xbox_text.gif' },
+    { banner: 'assets/xbox/c_games.jpg',       gif: 'assets/xbox/c_games_text.gif' },
+    { banner: 'assets/xbox/c_web.jpg',         gif: 'assets/xbox/c_web_text.gif' },
+    { banner: 'assets/xbox/c_winmedia.jpg',    gif: 'assets/xbox/c_winmedia_text.gif' },
+    { banner: 'assets/xbox/c_winmedia_cs.jpg', gif: 'assets/xbox/c_winmedia_text_cs.gif' }
 ];
 
-const XBOX_SOUNDTRACKS = [
-    {
-        title: 'HALO // MJOLNIR MIX (QDG DUB)',
-        artist: 'DJ MARCO BETTIN',
-        album: 'XBOX LAUNCH 2001',
-        duration: '03:42',
-        offset: 0
-    },
-    {
-        title: 'CONCEPT OF LOVE (BIO-POD VIP)',
-        artist: 'HIDEKI NAGANUMA // QDG',
-        album: 'JSRF SEGA 2002',
-        duration: '03:58',
-        offset: 25
-    },
-    {
-        title: 'GREEN FLUBBER BIOS TRANSMISSION',
-        artist: 'DIRECTX AUDIO TEAM',
-        album: 'KERNEL BOOT ROM',
-        duration: '04:12',
-        offset: 54
-    },
-    {
-        title: 'PGR2 KUDOS BREAKBEAT SESSION',
-        artist: 'BIZARRE CREATIONS // QDG',
-        album: 'METROPOLIS STREET',
-        duration: '03:35',
-        offset: 82
-    },
-    {
-        title: 'SPLINTER CELL NIGHTVISION DUB',
-        artist: 'AMON TOBIN // STEALTH EDIT',
-        album: 'THIRD ECHELON',
-        duration: '04:20',
-        offset: 112
-    },
-    {
-        title: 'PANZER DRAGOON ORTA PULSE',
-        artist: 'SMILEBIT SYNTH LAB',
-        album: 'XBOX ARCHIVE 06',
-        duration: '03:50',
-        offset: 140
-    }
-];
-
-class XboxBioPlasmaEngine {
+class XboxMp7SkinEngine {
     constructor() {
         this.audioEl = document.getElementById('xbox-audio');
+        this.tooltipEl = document.getElementById('xbox-tooltip');
+        this.lensCanvas = document.getElementById('xbox-lens-canvas');
+        this.lensCtx = this.lensCanvas.getContext('2d');
+        this.bigCanvas = document.getElementById('xbox-big-canvas');
+        this.bigCtx = this.bigCanvas.getContext('2d');
+
+        // Web Audio API
         this.audioCtx = null;
         this.sourceNode = null;
         this.eqNodes = [];
-        this.subDriveNode = null;
         this.masterGain = null;
         this.analyser = null;
+        this.fileProtocolDirectAudio = false;
 
         // State
         this.isPlaying = false;
-        this.volume = 0.85; // 0..1
+        this.volume = 0.85;
         this.shutterClosed = false;
-        this.lensEqOpen = false;
-        this.shuffleOn = false;
-        this.repeatOn = true;
-        this.currentTrackIdx = 0;
+        this.inLensEqOpen = false;
+        this.visModes = ['firebars', 'flubber', 'scope'];
+        this.visIdx = 0;
+
         this.currentPresetIdx = 0;
-        this.currentContentIdx = 0;
         this.currentGains = [...XBOX_EQ_PRESETS[0].gains];
-        this.vizMode = 'flubber'; // 'flubber' | 'xray' | 'ring'
-        this.warpRates = [1.0, 1.12, 0.88];
-        this.warpIdx = 0;
+        this.eqThumbs = [];
+        this.drawerParams = { brightness: 0, contrast: 0, hue: 0, saturation: 0 };
 
-        // Video Drawer Matrix Parameters (-1..+1, 0 = nominal)
-        this.drawerParams = {
-            brightness: 0,
-            contrast: 0,
-            hue: 0,
-            saturation: 0
-        };
+        this.tracks = [];
+        this.currentTrackIdx = 0;
+        this.slideIdx = 0;
+        this.topZ = 55;
 
-        this.canvas = document.getElementById('xbox-plasma-canvas');
-        this.ctx = this.canvas.getContext('2d');
         this.freqData = new Uint8Array(256);
         this.timeData = new Uint8Array(256);
+        this.peakCaps = new Float32Array(28);
+        this.peakVel = new Float32Array(28);
 
         this.init();
     }
 
     init() {
+        this.initTooltips();
         this.initBioPodControls();
-        this.initVolumeAndSeekSprites();
-        this.init10BandPlasmaEq();
-        this.initVideoDrawerSliders();
-        this.initContentShowcase();
-        this.initPlaylistTable();
-        this.initSynthPads();
-        this.initVisualizerModes();
-        this.resizeCanvas();
-        window.addEventListener('resize', () => this.resizeCanvas());
+        this.initCurvedArches();
+        this.initInLens10BandEq();
+        this.initPopupsAndDrawer();
+        this.initAudioAndTrackGate();
 
-        requestAnimationFrame((t) => this.renderLoop(t));
+        this.updateVolumeSprite(this.volume);
+        this.updateSeekSprite(0);
+
+        requestAnimationFrame((ts) => this.renderLoop(ts));
     }
 
     /* ========================================================================
-       1. WEB AUDIO API 10-BAND BIQUAD DSP & SUB-DRIVE GRAPH
+       1. WIN2000 / WMP7 TOOLTIPS
+       ======================================================================== */
+    initTooltips() {
+        document.querySelectorAll('[data-xb-tip]').forEach((el) => {
+            el.addEventListener('pointerenter', (e) => {
+                if (e.pointerType === 'touch') return;
+                const t = el.getAttribute('data-xb-tip');
+                if (t) {
+                    this.tooltipEl.textContent = t;
+                    this.tooltipEl.hidden = false;
+                    this.moveTooltip(e.clientX, e.clientY);
+                }
+            });
+            el.addEventListener('pointermove', (e) => {
+                if (e.pointerType === 'touch') return;
+                this.moveTooltip(e.clientX, e.clientY);
+            });
+            el.addEventListener('pointerleave', () => {
+                this.tooltipEl.hidden = true;
+            });
+        });
+    }
+
+    moveTooltip(x, y, text) {
+        if (text) this.tooltipEl.textContent = text;
+        if (this.tooltipEl.hidden) return;
+        this.tooltipEl.style.left = `${Math.min(window.innerWidth - 150, x + 12)}px`;
+        this.tooltipEl.style.top = `${Math.min(window.innerHeight - 28, y + 18)}px`;
+    }
+
+    /* ========================================================================
+       2. WEB AUDIO API 10-BAND BIQUAD GRAPH
        ======================================================================== */
     ensureAudioContext() {
+        if (window.location.protocol === 'file:' && this.audioEl.src && !this.audioEl.src.startsWith('blob:')) {
+            this.fileProtocolDirectAudio = true;
+            return;
+        }
+        this.fileProtocolDirectAudio = false;
+
         if (!this.audioCtx) {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             this.audioCtx = new AudioCtx();
 
             this.sourceNode = this.audioCtx.createMediaElementSource(this.audioEl);
 
-            this.eqNodes = XBOX_EQ_BANDS.map((band, idx) => {
+            this.eqNodes = XBOX_EQ_BANDS.map((b, idx) => {
                 const f = this.audioCtx.createBiquadFilter();
                 f.type = idx === 0 ? 'lowshelf' : (idx === XBOX_EQ_BANDS.length - 1 ? 'highshelf' : 'peaking');
-                f.frequency.value = band.freq;
+                f.frequency.value = b.freq;
                 f.Q.value = 1.4;
                 f.gain.value = this.currentGains[idx];
                 return f;
             });
-
-            // Sub-Drive Low-Shelf controlled by the Video Drawer Saturation slider
-            this.subDriveNode = this.audioCtx.createBiquadFilter();
-            this.subDriveNode.type = 'lowshelf';
-            this.subDriveNode.frequency.value = 75;
-            this.subDriveNode.gain.value = 3.0;
 
             this.masterGain = this.audioCtx.createGain();
             this.masterGain.gain.value = this.volume;
 
             this.analyser = this.audioCtx.createAnalyser();
             this.analyser.fftSize = 512;
-            this.analyser.smoothingTimeConstant = 0.82;
+            this.analyser.smoothingTimeConstant = 0.78;
             this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
             this.timeData = new Uint8Array(this.analyser.frequencyBinCount);
 
             let prev = this.sourceNode;
-            this.eqNodes.forEach((node) => {
-                prev.connect(node);
-                prev = node;
+            this.eqNodes.forEach((n) => {
+                prev.connect(n);
+                prev = n;
             });
-            prev.connect(this.subDriveNode);
-            this.subDriveNode.connect(this.masterGain);
+            prev.connect(this.masterGain);
             this.masterGain.connect(this.analyser);
             this.analyser.connect(this.audioCtx.destination);
         }
@@ -212,754 +178,510 @@ class XboxBioPlasmaEngine {
         }
     }
 
-    playXboxBeep(freq = 880, dur = 0.045) {
-        try {
-            this.ensureAudioContext();
-            const now = this.audioCtx.currentTime;
-            const osc = this.audioCtx.createOscillator();
-            const gain = this.audioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now);
-            osc.frequency.exponentialRampToValueAtTime(freq * 1.35, now + dur);
-            gain.gain.setValueAtTime(0.08, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-            osc.connect(gain);
-            gain.connect(this.audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + dur);
-        } catch (_) {}
-    }
-
     /* ========================================================================
-       2. BIO-POD CONSOLE CONTROLS & GREEN DOME IRIS SHUTTER
+       3. BIO-POD BUTTONS, GREEN DOME SHUTTER & TRANSPORT BAR
        ======================================================================== */
     initBioPodControls() {
-        const transportBar = document.getElementById('pod-transport-bar');
-        const hitBtns = transportBar.querySelectorAll('.biopod-hit-btn');
-
-        hitBtns.forEach((btn) => {
-            btn.addEventListener('pointerdown', () => transportBar.classList.add('active-down'));
-            btn.addEventListener('pointerup', () => transportBar.classList.remove('active-down'));
-            btn.addEventListener('pointerleave', () => transportBar.classList.remove('active-down'));
+        const tbar = document.getElementById('xbox-transport-bar');
+        tbar.querySelectorAll('.xbox-tbar-hit').forEach((btn) => {
+            btn.addEventListener('pointerdown', () => tbar.classList.add('pressed'));
+            btn.addEventListener('pointerup', () => tbar.classList.remove('pressed'));
+            btn.addEventListener('pointerleave', () => tbar.classList.remove('pressed'));
         });
 
-        document.getElementById('btn-pod-play').addEventListener('click', () => this.togglePlay());
-        document.getElementById('btn-pod-stop').addEventListener('click', () => this.stopPlayback());
-        document.getElementById('btn-pod-prev').addEventListener('click', () => this.selectTrack(this.currentTrackIdx - 1, true));
-        document.getElementById('btn-pod-next').addEventListener('click', () => this.selectTrack(this.currentTrackIdx + 1, true));
-        document.getElementById('btn-pod-open').addEventListener('click', () => this.selectTrack(this.currentTrackIdx + 1, true));
+        document.getElementById('btn-xbox-play').addEventListener('click', () => this.togglePlay());
+        document.getElementById('btn-xbox-stop').addEventListener('click', () => this.stop());
+        document.getElementById('btn-xbox-open').addEventListener('click', () => {
+            if (window.pirateShell) window.pirateShell.openTrackGate(false);
+        });
+        document.getElementById('btn-xbox-prev').addEventListener('click', () => {
+            if (this.tracks.length > 1) this.playTrackAt((this.currentTrackIdx - 1 + this.tracks.length) % this.tracks.length);
+            else this.audioEl.currentTime = 0;
+        });
+        document.getElementById('btn-xbox-next').addEventListener('click', () => {
+            if (this.tracks.length > 1) this.playTrackAt((this.currentTrackIdx + 1) % this.tracks.length);
+            else if (window.pirateShell) window.pirateShell.openTrackGate(false);
+        });
 
-        // Green Dome Iris Shutter (reverse_no.png + intro_anim.gif / intro_anim_rev.gif)
-        const shutterBtn = document.getElementById('btn-pod-shutter');
-        const domeIris = document.getElementById('pod-dome-iris');
-
+        // Green Dome Iris Shutter
+        const shutterEl = document.getElementById('xbox-dome-shutter');
+        const revBtn = document.getElementById('btn-xbox-shutter');
         const toggleShutter = () => {
             this.shutterClosed = !this.shutterClosed;
-            shutterBtn.classList.toggle('closed', this.shutterClosed);
-            this.playXboxBeep(this.shutterClosed ? 520 : 1180, 0.08);
-
-            if (this.shutterClosed) {
-                domeIris.style.backgroundImage = "url('assets/xbox/intro_anim_rev.gif')";
-                domeIris.classList.add('shutter-closed');
-            } else {
-                domeIris.style.backgroundImage = "url('assets/xbox/intro_anim.gif')";
-                setTimeout(() => {
-                    if (!this.shutterClosed) domeIris.classList.remove('shutter-closed');
-                }, 420);
-            }
+            revBtn.classList.toggle('closed', this.shutterClosed);
+            revBtn.setAttribute('data-xb-tip', this.shutterClosed ? 'Open Shutter' : 'Close Shutter');
+            shutterEl.style.backgroundImage = this.shutterClosed
+                ? "url('assets/xbox/intro_anim_rev.gif')"
+                : "url('assets/xbox/intro_anim.gif')";
+            shutterEl.classList.toggle('closed', this.shutterClosed);
         };
+        revBtn.addEventListener('click', toggleShutter);
+        document.getElementById('btn-xbox-min').addEventListener('click', toggleShutter);
 
-        shutterBtn.addEventListener('click', toggleShutter);
-        document.getElementById('btn-pod-min').addEventListener('click', toggleShutter);
-
-        // Cradle Micro-Buttons (EQ, Vis, Playlist)
-        const btnCradleEq = document.getElementById('btn-cradle-eq');
-        const lensEq = document.getElementById('pod-lens-eq');
-        btnCradleEq.addEventListener('click', () => {
-            this.lensEqOpen = !this.lensEqOpen;
-            btnCradleEq.classList.toggle('active', this.lensEqOpen);
-            lensEq.classList.toggle('visible', this.lensEqOpen);
-            this.playXboxBeep(960, 0.04);
+        // Top Full & Close buttons
+        document.getElementById('btn-xbox-full').addEventListener('click', () => this.togglePopup('xbox-video-popup'));
+        document.getElementById('btn-xbox-close').addEventListener('click', () => {
+            this.stop();
+            document.querySelectorAll('.xbox-popup').forEach((p) => { p.hidden = true; });
         });
 
-        document.getElementById('btn-cradle-vis').addEventListener('click', () => {
-            const modes = ['flubber', 'xray', 'ring'];
-            const nextIdx = (modes.indexOf(this.vizMode) + 1) % modes.length;
-            this.setVisualizerMode(modes[nextIdx]);
+        // Xbox Jewel -> 2002 Content Showcase Popup
+        document.getElementById('btn-xbox-jewel').addEventListener('click', () => this.togglePopup('xbox-content-popup'));
+
+        // Cradle Micro-Buttons (Embedded In-Lens EQ, Vis Cycle, Playlist Popup)
+        const eqBtn = document.getElementById('btn-xbox-eq');
+        const inLensEq = document.getElementById('xbox-inlens-eq');
+        eqBtn.addEventListener('click', () => {
+            this.inLensEqOpen = !this.inLensEqOpen;
+            inLensEq.hidden = !this.inLensEqOpen;
+            eqBtn.classList.toggle('active', this.inLensEqOpen);
         });
 
-        document.getElementById('btn-cradle-pl').addEventListener('click', () => {
-            const rnd = Math.floor(Math.random() * XBOX_SOUNDTRACKS.length);
-            this.selectTrack(rnd, true);
+        document.getElementById('btn-xbox-vis').addEventListener('click', () => {
+            if (this.inLensEqOpen) {
+                this.inLensEqOpen = false;
+                inLensEq.hidden = true;
+                eqBtn.classList.remove('active');
+            } else {
+                this.visIdx = (this.visIdx + 1) % this.visModes.length;
+            }
         });
 
-        document.getElementById('btn-pod-full').addEventListener('click', () => {
-            const modes = ['flubber', 'xray', 'ring'];
-            const nextIdx = (modes.indexOf(this.vizMode) + 1) % modes.length;
-            this.setVisualizerMode(modes[nextIdx]);
+        document.getElementById('btn-xbox-vis-prev').addEventListener('click', () => {
+            this.inLensEqOpen = false;
+            inLensEq.hidden = true;
+            eqBtn.classList.remove('active');
+            this.visIdx = (this.visIdx - 1 + this.visModes.length) % this.visModes.length;
         });
 
-        document.getElementById('btn-pod-close').addEventListener('click', () => this.stopPlayback());
-
-        // Pulsing Xbox Jewel triggers the 2001 BIOS Swell
-        document.getElementById('btn-pod-jewel').addEventListener('click', () => this.playBiosBootChime());
-        document.getElementById('header-xbox-jewel').addEventListener('click', () => this.playBiosBootChime());
-        document.getElementById('btn-xbox-boot-chime').addEventListener('click', () => this.playBiosBootChime());
-    }
-
-    async togglePlay() {
-        this.ensureAudioContext();
-        this.playXboxBeep(this.isPlaying ? 640 : 1320, 0.05);
-
-        const pauseOverlay = document.getElementById('pod-pause-overlay');
-        if (this.audioEl.paused) {
-            try {
-                await this.audioEl.play();
-                this.isPlaying = true;
-                pauseOverlay.classList.add('is-playing');
-            } catch (_) {}
-        } else {
-            this.audioEl.pause();
-            this.isPlaying = false;
-            pauseOverlay.classList.remove('is-playing');
-        }
-    }
-
-    stopPlayback() {
-        this.playXboxBeep(440, 0.06);
-        this.audioEl.pause();
-        this.audioEl.currentTime = 0;
-        this.isPlaying = false;
-        document.getElementById('pod-pause-overlay').classList.remove('is-playing');
+        document.getElementById('btn-xbox-pl').addEventListener('click', () => this.togglePopup('xbox-pl-popup'));
     }
 
     /* ========================================================================
-       3. 30-FRAME CURVED VOLUME SPRITE (vol.png) & 32-FRAME SEEK SPRITE (seek.png)
+       4. 30-FRAME CURVED VOLUME ARCH & 32-FRAME CURVED SEEK ARCH
        ======================================================================== */
-    initVolumeAndSeekSprites() {
-        const volArch = document.getElementById('pod-vol-arch');
-        const volFooter = document.getElementById('pod-footer-vol');
-
-        const updateVolSprite = (norm) => {
-            const clamped = Math.max(0, Math.min(1, norm));
-            this.volume = clamped;
+    initCurvedArches() {
+        const volEl = document.getElementById('xbox-vol-arch');
+        let dragVol = false;
+        const applyVol = (e) => {
+            const rect = volEl.getBoundingClientRect();
+            const norm = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            this.volume = norm;
             if (this.masterGain && this.audioCtx) {
-                this.masterGain.gain.setTargetAtTime(clamped, this.audioCtx.currentTime, 0.02);
+                this.masterGain.gain.setTargetAtTime(norm, this.audioCtx.currentTime, 0.015);
             } else {
-                this.audioEl.volume = clamped;
+                this.audioEl.volume = norm;
             }
-            // vol.png is 5040x28 = 30 frames of 168px
-            const frame = Math.min(29, Math.floor(clamped * 30));
-            volArch.style.backgroundPosition = `-${frame * 168}px 0`;
-            if (volFooter) volFooter.textContent = `VOL: ${Math.round(clamped * 100)}%`;
+            this.updateVolumeSprite(norm);
         };
 
-        const handleVolPointer = (clientX) => {
-            const rect = volArch.getBoundingClientRect();
-            const norm = (clientX - rect.left) / rect.width;
-            updateVolSprite(norm);
-        };
-
-        volArch.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            volArch.setPointerCapture(e.pointerId);
-            volArch.classList.add('dragging');
-            handleVolPointer(e.clientX);
+        volEl.addEventListener('pointerdown', (e) => {
+            dragVol = true;
+            volEl.setPointerCapture(e.pointerId);
+            applyVol(e);
         });
-        volArch.addEventListener('pointermove', (e) => {
-            if (!volArch.classList.contains('dragging')) return;
-            handleVolPointer(e.clientX);
-        });
-        const endVol = () => volArch.classList.remove('dragging');
-        volArch.addEventListener('pointerup', endVol);
-        volArch.addEventListener('pointercancel', endVol);
+        volEl.addEventListener('pointermove', (e) => { if (dragVol) applyVol(e); });
+        volEl.addEventListener('pointerup', () => { dragVol = false; });
 
-        updateVolSprite(this.volume);
-
-        // 32-Frame Seek Sprite (seek.png is 4192x13 = 32 frames of 131px)
-        const seekArch = document.getElementById('pod-seek-arch');
-        const podTime = document.getElementById('pod-time-readout');
-        const vizTime = document.getElementById('xbox-time-chip');
-
-        const formatTime = (sec) => {
-            if (!isFinite(sec) || sec < 0) return '00:00';
-            const m = Math.floor(sec / 60);
-            const s = Math.floor(sec % 60);
-            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-        };
-
-        this.audioEl.addEventListener('timeupdate', () => {
-            if (seekArch.classList.contains('dragging')) return;
-            const dur = this.audioEl.duration || 222;
-            const norm = Math.max(0, Math.min(1, this.audioEl.currentTime / dur));
-            const frame = Math.min(31, Math.floor(norm * 32));
-            seekArch.style.backgroundPosition = `-${frame * 131}px 0`;
-
-            const curStr = formatTime(this.audioEl.currentTime);
-            const totStr = formatTime(dur);
-            if (podTime) podTime.textContent = curStr;
-            if (vizTime) vizTime.textContent = `${curStr} / ${totStr}`;
-        });
-
-        this.audioEl.addEventListener('ended', () => {
-            if (this.repeatOn) {
-                const nextIdx = this.shuffleOn
-                    ? Math.floor(Math.random() * XBOX_SOUNDTRACKS.length)
-                    : this.currentTrackIdx + 1;
-                this.selectTrack(nextIdx, true);
-            }
-        });
-
-        const seekFromClientX = (clientX) => {
-            const rect = seekArch.getBoundingClientRect();
-            const norm = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-            const frame = Math.min(31, Math.floor(norm * 32));
-            seekArch.style.backgroundPosition = `-${frame * 131}px 0`;
-            if (this.audioEl.duration) {
+        const seekEl = document.getElementById('xbox-seek-arch');
+        let dragSeek = false;
+        const applySeek = (e) => {
+            const rect = seekEl.getBoundingClientRect();
+            const norm = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            if (this.audioEl.duration && isFinite(this.audioEl.duration)) {
                 this.audioEl.currentTime = norm * this.audioEl.duration;
             }
+            this.updateSeekSprite(norm);
         };
 
-        seekArch.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            seekArch.setPointerCapture(e.pointerId);
-            seekArch.classList.add('dragging');
-            seekFromClientX(e.clientX);
+        seekEl.addEventListener('pointerdown', (e) => {
+            dragSeek = true;
+            seekEl.setPointerCapture(e.pointerId);
+            applySeek(e);
         });
-        seekArch.addEventListener('pointermove', (e) => {
-            if (!seekArch.classList.contains('dragging')) return;
-            seekFromClientX(e.clientX);
-        });
-        const endSeek = () => seekArch.classList.remove('dragging');
-        seekArch.addEventListener('pointerup', endSeek);
-        seekArch.addEventListener('pointercancel', endSeek);
+        seekEl.addEventListener('pointermove', (e) => { if (dragSeek) applySeek(e); });
+        seekEl.addEventListener('pointerup', () => { dragSeek = false; });
+    }
+
+    updateVolumeSprite(norm) {
+        const frame = Math.min(29, Math.max(0, Math.round(norm * 29)));
+        const volEl = document.getElementById('xbox-vol-arch');
+        volEl.style.backgroundPosition = `${-frame * 168}px 0`;
+        volEl.setAttribute('data-xb-tip', `Volume (${Math.round(norm * 100)}%)`);
+    }
+
+    updateSeekSprite(norm) {
+        const frame = Math.min(31, Math.max(0, Math.round(norm * 31)));
+        document.getElementById('xbox-seek-arch').style.backgroundPosition = `${-frame * 131}px 0`;
     }
 
     /* ========================================================================
-       4. 10-BAND RADIOACTIVE PLASMA EQUALIZER (eq_back.png + thumb.png)
+       5. EMBEDDED IN-LENS 10-BAND EQUALIZER (169x69 eq_back.png)
        ======================================================================== */
-    init10BandPlasmaEq() {
-        const container = document.getElementById('xbox-eq-bands-container');
-        container.innerHTML = '';
+    initInLens10BandEq() {
+        const host = document.getElementById('xbox-eq-sliders-host');
+        host.innerHTML = '';
+        const minY = 3;
+        const maxY = 39;
+        const gainToY = (g) => minY + ((14 - g) / 28) * (maxY - minY);
 
         XBOX_EQ_BANDS.forEach((band, idx) => {
             const slot = document.createElement('div');
             slot.className = 'xbox-eq-band-slot';
-            slot.style.left = `${band.left2x}px`;
-            slot.title = `${band.label} // Trascina o usa la rotella (-14dB..+14dB)`;
+            slot.style.left = `${band.left}px`;
+            slot.title = band.label;
 
             const thumb = document.createElement('div');
             thumb.className = 'xbox-eq-thumb';
-            thumb.id = `xbox-eq-thumb-${idx}`;
-            slot.appendChild(thumb);
-            container.appendChild(slot);
+            thumb.style.top = `${gainToY(this.currentGains[idx])}px`;
 
-            const updateFromY = (clientY) => {
+            slot.appendChild(thumb);
+            host.appendChild(slot);
+            this.eqThumbs.push({ slot, thumb, gainToY });
+
+            let dragging = false;
+            const update = (e) => {
                 const rect = slot.getBoundingClientRect();
-                const pad = 4;
-                const y = Math.max(pad, Math.min(rect.height - pad, clientY - rect.top));
-                const norm = 1 - (y - pad) / (rect.height - pad * 2);
-                const db = (norm * 28) - 14; // -14 to +14 dB matching xbox.wms lines 98-107
-                this.setEqGain(idx, db);
+                const relY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+                const g = Math.round(14 - relY * 28);
+                this.currentGains[idx] = g;
+                thumb.style.top = `${gainToY(g)}px`;
+                if (this.eqNodes[idx] && this.audioCtx) {
+                    this.eqNodes[idx].gain.setTargetAtTime(g, this.audioCtx.currentTime, 0.02);
+                }
+                document.getElementById('xbox-eq-preset-text').textContent = 'Custom';
             };
 
             slot.addEventListener('pointerdown', (e) => {
-                e.preventDefault();
-                slot.setPointerCapture(e.pointerId);
+                dragging = true;
                 slot.classList.add('dragging');
-                this.playXboxBeep(700 + idx * 90, 0.025);
-                updateFromY(e.clientY);
+                slot.setPointerCapture(e.pointerId);
+                update(e);
             });
-            slot.addEventListener('pointermove', (e) => {
-                if (!slot.classList.contains('dragging')) return;
-                updateFromY(e.clientY);
+            slot.addEventListener('pointermove', (e) => { if (dragging) update(e); });
+            slot.addEventListener('pointerup', () => {
+                dragging = false;
+                slot.classList.remove('dragging');
             });
-            const stopDrag = () => slot.classList.remove('dragging');
-            slot.addEventListener('pointerup', stopDrag);
-            slot.addEventListener('pointercancel', stopDrag);
-
-            slot.addEventListener('wheel', (e) => {
-                e.preventDefault();
-                this.setEqGain(idx, this.currentGains[idx] + (e.deltaY < 0 ? 1.2 : -1.2));
-            }, { passive: false });
-
-            slot.addEventListener('dblclick', () => this.setEqGain(idx, 0));
         });
 
-        this.currentGains.forEach((g, i) => this.updateEqThumbPos(i, g));
+        const applyPreset = (pIdx) => {
+            this.currentPresetIdx = (pIdx + XBOX_EQ_PRESETS.length) % XBOX_EQ_PRESETS.length;
+            const p = XBOX_EQ_PRESETS[this.currentPresetIdx];
+            p.gains.forEach((g, idx) => {
+                this.currentGains[idx] = g;
+                this.eqThumbs[idx].thumb.style.top = `${this.eqThumbs[idx].gainToY(g)}px`;
+                if (this.eqNodes[idx] && this.audioCtx) {
+                    this.eqNodes[idx].gain.setTargetAtTime(g, this.audioCtx.currentTime, 0.02);
+                }
+            });
+            document.getElementById('xbox-eq-preset-text').textContent = p.name;
+        };
 
-        document.getElementById('btn-eq-prev').addEventListener('click', () => {
-            this.applyEqPreset(this.currentPresetIdx - 1);
-        });
-        document.getElementById('btn-eq-next').addEventListener('click', () => {
-            this.applyEqPreset(this.currentPresetIdx + 1);
-        });
-        document.getElementById('btn-eq-flat').addEventListener('click', () => {
-            this.applyEqPreset(4); // FLAT DIRECTX 0dB
-        });
-    }
-
-    setEqGain(idx, db) {
-        const clamped = Math.max(-14, Math.min(14, db));
-        this.currentGains[idx] = clamped;
-        if (this.eqNodes[idx] && this.audioCtx) {
-            this.eqNodes[idx].gain.setTargetAtTime(clamped, this.audioCtx.currentTime, 0.02);
-        }
-        this.updateEqThumbPos(idx, clamped);
-    }
-
-    updateEqThumbPos(idx, db) {
-        const thumb = document.getElementById(`xbox-eq-thumb-${idx}`);
-        if (!thumb) return;
-        const norm = (db + 14) / 28; // 0..1
-        const maxTravel = 84 - 8;
-        thumb.style.top = `${(1 - norm) * maxTravel}px`;
-    }
-
-    applyEqPreset(idx) {
-        this.currentPresetIdx = (idx + XBOX_EQ_PRESETS.length) % XBOX_EQ_PRESETS.length;
-        const preset = XBOX_EQ_PRESETS[this.currentPresetIdx];
-        this.playXboxBeep(1120, 0.04);
-
-        const label = document.getElementById('xbox-eq-preset-name');
-        if (label) label.textContent = preset.name;
-
-        preset.gains.forEach((g, i) => this.setEqGain(i, g));
+        document.getElementById('btn-xbox-eq-prev').addEventListener('click', () => applyPreset(this.currentPresetIdx - 1));
+        document.getElementById('btn-xbox-eq-next').addEventListener('click', () => applyPreset(this.currentPresetIdx + 1));
     }
 
     /* ========================================================================
-       5. TACTICAL VIDEO/DSP SETTINGS DRAWER (x_vid_drawer.png)
+       6. SATELLITE POPUPS, VIDEO DRAWER & 2002 SHOWCASE
        ======================================================================== */
-    initVideoDrawerSliders() {
-        // Mini Transport Buttons inside Drawer
-        document.querySelectorAll('.drawer-mini-hit').forEach((btn) => {
+    initPopupsAndDrawer() {
+        document.querySelectorAll('[data-xb-close]').forEach((btn) => {
             btn.addEventListener('click', () => {
-                const act = btn.dataset.dact;
-                if (act === 'play' || act === 'pause') this.togglePlay();
-                else if (act === 'stop') this.stopPlayback();
-                else if (act === 'prev') this.selectTrack(this.currentTrackIdx - 1, true);
-                else if (act === 'next' || act === 'open') this.selectTrack(this.currentTrackIdx + 1, true);
+                const p = document.getElementById(btn.dataset.xbClose);
+                if (p) p.hidden = true;
             });
         });
 
-        // 4 Horizontal Sliders (brightness, contrast, hue, saturation)
-        document.querySelectorAll('.drawer-slider-track').forEach((track) => {
-            const param = track.dataset.param;
-            const thumb = document.getElementById(`dthumb-${param}`);
+        document.querySelectorAll('[data-xb-drag]').forEach((bar) => {
+            let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
+            bar.addEventListener('pointerdown', (e) => {
+                if (e.target.closest('button')) return;
+                const win = document.getElementById(bar.dataset.xbDrag);
+                drag = true;
+                const r = win.getBoundingClientRect();
+                sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+                this.topZ++;
+                win.style.zIndex = String(this.topZ);
+                bar.setPointerCapture(e.pointerId);
+            });
+            bar.addEventListener('pointermove', (e) => {
+                if (!drag) return;
+                const win = document.getElementById(bar.dataset.xbDrag);
+                win.style.left = `${Math.max(6, Math.min(window.innerWidth - 140, ox + (e.clientX - sx)))}px`;
+                win.style.top = `${Math.max(50, Math.min(window.innerHeight - 80, oy + (e.clientY - sy)))}px`;
+            });
+            bar.addEventListener('pointerup', () => { drag = false; });
+        });
 
-            const setFromX = (clientX) => {
-                const rect = track.getBoundingClientRect();
-                const norm = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-                this.drawerParams[param] = (norm * 2) - 1; // -1..+1
-                thumb.style.left = `calc(${norm * 100}% - 4px)`;
-                this.applyDrawerMatrix();
+        // Video Drawer Sliders
+        document.querySelectorAll('.xd-slider-track').forEach((tr) => {
+            const param = tr.dataset.param;
+            let drag = false;
+            const update = (e) => {
+                const r = tr.getBoundingClientRect();
+                const norm = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+                this.drawerParams[param] = norm * 2 - 1;
+                document.getElementById(`xthumb-${param}`).style.left = `${norm * 100}%`;
+                this.applyFilters();
             };
-
-            track.addEventListener('pointerdown', (e) => {
-                e.preventDefault();
-                track.setPointerCapture(e.pointerId);
-                track.classList.add('dragging');
-                setFromX(e.clientX);
-            });
-            track.addEventListener('pointermove', (e) => {
-                if (!track.classList.contains('dragging')) return;
-                setFromX(e.clientX);
-            });
-            const end = () => track.classList.remove('dragging');
-            track.addEventListener('pointerup', end);
-            track.addEventListener('pointercancel', end);
+            tr.addEventListener('pointerdown', (e) => { drag = true; tr.setPointerCapture(e.pointerId); update(e); });
+            tr.addEventListener('pointermove', (e) => { if (drag) update(e); });
+            tr.addEventListener('pointerup', () => { drag = false; });
         });
 
-        // Reset buttons on left labels
-        document.querySelectorAll('.drawer-reset-hit').forEach((btn) => {
+        document.querySelectorAll('.xd-reset-hit').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const p = btn.dataset.reset;
                 this.drawerParams[p] = 0;
-                const thumb = document.getElementById(`dthumb-${p}`);
-                if (thumb) thumb.style.left = 'calc(50% - 4px)';
-                this.applyDrawerMatrix();
-                this.playXboxBeep(980, 0.03);
+                document.getElementById(`xthumb-${p}`).style.left = '50%';
+                this.applyFilters();
             });
         });
 
-        document.getElementById('btn-reset-viz-filters').addEventListener('click', () => {
-            ['brightness', 'contrast', 'hue', 'saturation'].forEach((p) => {
-                this.drawerParams[p] = 0;
-                const thumb = document.getElementById(`dthumb-${p}`);
-                if (thumb) thumb.style.left = 'calc(50% - 4px)';
-            });
-            this.applyDrawerMatrix();
-            this.playXboxBeep(1240, 0.04);
+        // Content Showcase Slides
+        const showSlide = (i) => {
+            this.slideIdx = (i + XBOX_SHOWCASE_SLIDES.length) % XBOX_SHOWCASE_SLIDES.length;
+            const s = XBOX_SHOWCASE_SLIDES[this.slideIdx];
+            document.getElementById('xbox-content-banner').style.backgroundImage = `url('${s.banner}')`;
+            document.getElementById('xbox-content-gif').style.backgroundImage = `url('${s.gif}')`;
+        };
+        document.getElementById('btn-xbox-c-prev').addEventListener('click', () => showSlide(this.slideIdx - 1));
+        document.getElementById('btn-xbox-c-next').addEventListener('click', () => showSlide(this.slideIdx + 1));
+
+        document.getElementById('btn-xbox-pl-load').addEventListener('click', () => {
+            if (window.pirateShell) window.pirateShell.openTrackGate(false);
         });
     }
 
-    applyDrawerMatrix() {
+    applyFilters() {
         const b = 100 + Math.round(this.drawerParams.brightness * 45);
-        const c = 100 + Math.round(this.drawerParams.contrast * 55);
+        const c = 100 + Math.round(this.drawerParams.contrast * 45);
         const h = Math.round(this.drawerParams.hue * 180);
         const s = 100 + Math.round(this.drawerParams.saturation * 80);
+        const css = `brightness(${b}%) contrast(${c}%) hue-rotate(${h}deg) saturate(${s}%)`;
+        this.lensCanvas.style.filter = css;
+        this.bigCanvas.style.filter = css;
+    }
 
-        this.canvas.style.filter = `brightness(${b}%) contrast(${c}%) hue-rotate(${h}deg) saturate(${s}%)`;
-
-        if (this.subDriveNode && this.audioCtx) {
-            const subBoost = 3.0 + this.drawerParams.saturation * 7.0;
-            this.subDriveNode.gain.setTargetAtTime(subBoost, this.audioCtx.currentTime, 0.03);
+    togglePopup(id) {
+        const win = document.getElementById(id);
+        if (!win) return;
+        if (!win.hidden) {
+            win.hidden = true;
+            return;
         }
-
-        const readout = document.getElementById('viz-filter-readout');
-        if (readout) {
-            readout.textContent = `B:${b}% C:${c}% H:${h}° S:${s}%`;
+        win.hidden = false;
+        this.topZ++;
+        win.style.zIndex = String(this.topZ);
+        if (!win.dataset.placed) {
+            win.style.left = `${Math.max(8, Math.round((window.innerWidth - win.offsetWidth) / 2))}px`;
+            win.style.top = `${Math.max(56, Math.round(window.innerHeight * 0.54))}px`;
+            win.dataset.placed = '1';
         }
     }
 
     /* ========================================================================
-       6. 2002 XBOX CONTENT SHOWCASE DECK (c_xbox.jpg / c_games.jpg / c_web.jpg)
+       7. AUDIO PLAYBACK & UNIVERSAL TRACK LOADER SYNC
        ======================================================================== */
-    initContentShowcase() {
-        const updateSlide = (idx) => {
-            this.currentContentIdx = (idx + XBOX_CONTENT_SLIDES.length) % XBOX_CONTENT_SLIDES.length;
-            const slide = XBOX_CONTENT_SLIDES[this.currentContentIdx];
-            this.playXboxBeep(1040, 0.035);
-
-            document.getElementById('xbox-content-banner').style.backgroundImage = `url('${slide.banner}')`;
-            document.getElementById('xbox-content-gif').style.backgroundImage = `url('${slide.textGif}')`;
-            document.getElementById('xbox-content-tag').textContent = slide.tag;
-            document.getElementById('content-slide-counter').textContent = `SLIDE 0${this.currentContentIdx + 1} / 05`;
-        };
-
-        document.getElementById('btn-c-up').addEventListener('click', () => updateSlide(this.currentContentIdx - 1));
-        document.getElementById('btn-c-down').addEventListener('click', () => updateSlide(this.currentContentIdx + 1));
-        document.getElementById('btn-content-next-top').addEventListener('click', () => updateSlide(this.currentContentIdx + 1));
+    togglePlay() {
+        if (this.isPlaying) this.pause();
+        else this.play();
     }
 
-    /* ========================================================================
-       7. XBOX PLAYLIST TABLE & SHUFFLE/REPEAT CONTROLS
-       ======================================================================== */
-    initPlaylistTable() {
-        const container = document.getElementById('xbox-playlist-rows');
-        container.innerHTML = '';
-
-        XBOX_SOUNDTRACKS.forEach((tr, idx) => {
-            const row = document.createElement('div');
-            row.className = `xbox-pl-row${idx === this.currentTrackIdx ? ' active' : ''}`;
-            row.innerHTML = `
-                <span>${String(idx + 1).padStart(2, '0')}</span>
-                <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${tr.title} — ${tr.artist}</span>
-                <span class="xbox-pl-cell-album" style="opacity:0.85;">${tr.album}</span>
-                <span style="text-align:right;">${tr.duration}</span>
-            `;
-            row.addEventListener('click', () => this.selectTrack(idx, true));
-            container.appendChild(row);
-        });
-
-        const btnShuff = document.getElementById('btn-pl-shuffle');
-        const btnRep = document.getElementById('btn-pl-repeat');
-        const modeReadout = document.getElementById('pl-mode-readout');
-
-        const updateModeText = () => {
-            if (modeReadout) {
-                modeReadout.textContent = `SHUFFLE: ${this.shuffleOn ? 'ON' : 'OFF'} // REPEAT: ${this.repeatOn ? 'ON' : 'OFF'}`;
-            }
-        };
-
-        btnShuff.addEventListener('click', () => {
-            this.shuffleOn = !this.shuffleOn;
-            btnShuff.classList.toggle('active', this.shuffleOn);
-            this.playXboxBeep(1260, 0.04);
-            updateModeText();
-        });
-
-        btnRep.addEventListener('click', () => {
-            this.repeatOn = !this.repeatOn;
-            btnRep.classList.toggle('active', this.repeatOn);
-            this.playXboxBeep(1140, 0.04);
-            updateModeText();
-        });
+    play() {
+        if (!this.audioEl.src) {
+            if (window.pirateShell) window.pirateShell.openTrackGate(false);
+            return;
+        }
+        this.ensureAudioContext();
+        this.audioEl.play().then(() => {
+            this.isPlaying = true;
+            document.getElementById('xbox-pause-overlay').classList.add('visible');
+            document.getElementById('btn-xbox-jewel').classList.add('playing');
+        }).catch(() => {});
     }
 
-    selectTrack(idx, autoPlay = false) {
-        this.currentTrackIdx = (idx + XBOX_SOUNDTRACKS.length) % XBOX_SOUNDTRACKS.length;
-        const tr = XBOX_SOUNDTRACKS[this.currentTrackIdx];
-        this.playXboxBeep(1420, 0.045);
+    pause() {
+        this.audioEl.pause();
+        this.isPlaying = false;
+        document.getElementById('xbox-pause-overlay').classList.remove('visible');
+        document.getElementById('btn-xbox-jewel').classList.remove('playing');
+    }
 
-        document.querySelectorAll('.xbox-pl-row').forEach((row, i) => {
-            row.classList.toggle('active', i === this.currentTrackIdx);
-        });
+    stop() {
+        this.audioEl.pause();
+        this.audioEl.currentTime = 0;
+        this.isPlaying = false;
+        document.getElementById('xbox-pause-overlay').classList.remove('visible');
+        document.getElementById('btn-xbox-jewel').classList.remove('playing');
+        this.updateSeekSprite(0);
+        document.getElementById('xbox-time-readout').textContent = '00:00';
+    }
 
+    playTrackAt(idx) {
+        if (!this.tracks[idx]) return;
+        this.currentTrackIdx = idx;
+        const tr = this.tracks[idx];
+        this.audioEl.src = tr.url;
+        document.getElementById('pod-marquee-text').textContent = tr.title;
         document.getElementById('xbox-now-title').textContent = tr.title;
-        document.getElementById('xbox-now-artist').textContent = `${tr.artist} // ${tr.album}`;
-        document.getElementById('pod-marquee-text').textContent = `${tr.artist} - ${tr.title}`;
+        this.renderPlaylist();
+        this.play();
+    }
 
-        if (this.audioEl.duration && tr.offset < this.audioEl.duration) {
-            this.audioEl.currentTime = tr.offset;
-        }
+    renderPlaylist() {
+        const host = document.getElementById('xbox-playlist-rows');
+        host.innerHTML = '';
+        this.tracks.forEach((tr, i) => {
+            const row = document.createElement('div');
+            row.className = `xbox-pl-row${i === this.currentTrackIdx ? ' active' : ''}`;
+            row.innerHTML = `<span>${String(i + 1).padStart(2, '0')}. ${tr.title}</span><span>${tr.sizeLabel || ''}</span>`;
+            row.addEventListener('click', () => this.playTrackAt(i));
+            host.appendChild(row);
+        });
+    }
 
-        if (autoPlay) {
-            this.ensureAudioContext();
-            this.audioEl.play().then(() => {
-                this.isPlaying = true;
-                document.getElementById('pod-pause-overlay').classList.add('is-playing');
-            }).catch(() => {});
-        }
+    initAudioAndTrackGate() {
+        const fmt = (s) => (!isFinite(s) || s < 0)
+            ? '00:00'
+            : `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+        this.audioEl.addEventListener('timeupdate', () => {
+            const cur = this.audioEl.currentTime || 0;
+            const dur = this.audioEl.duration || 0;
+            document.getElementById('xbox-time-readout').textContent = fmt(cur);
+            if (dur > 0) this.updateSeekSprite(cur / dur);
+        });
+
+        this.audioEl.addEventListener('ended', () => this.stop());
+
+        window.addEventListener('pirate:trackloaded', (e) => {
+            const d = e.detail || {};
+            if (!d.url) return;
+            this.stop();
+            this.tracks.unshift({ title: d.title || 'Track', url: d.url, sizeLabel: d.sizeLabel || '' });
+            this.currentTrackIdx = 0;
+            this.renderPlaylist();
+        });
     }
 
     /* ========================================================================
-       8. XBOX 2001 BIOS BOOT SWELL & SYNTH STINGERS
+       8. 60FPS IN-LENS WMP7 VISUALIZER (XBOX FIRE BARS / FLUBBER / SCOPE)
        ======================================================================== */
-    initSynthPads() {
-        document.getElementById('pad-bios-swell').addEventListener('click', () => this.playBiosBootChime());
-        document.getElementById('pad-shield-charge').addEventListener('click', () => this.playShieldRechargeSynth());
-        document.getElementById('pad-plasma-drop').addEventListener('click', () => this.playPlasmaBassDrop());
-        document.getElementById('pad-overclock-pitch').addEventListener('click', () => {
-            this.warpIdx = (this.warpIdx + 1) % this.warpRates.length;
-            const rate = this.warpRates[this.warpIdx];
-            this.audioEl.playbackRate = rate;
-            document.getElementById('warp-rate-label').textContent = `${rate.toFixed(2)}x`;
-            this.playXboxBeep(rate * 1000, 0.05);
-        });
-    }
-
-    playBiosBootChime() {
-        this.ensureAudioContext();
-        const now = this.audioCtx.currentTime;
-        // Lush 3-oscillator harmonic fifth chord swell inspired by the 2001 Xbox Boot Intro
-        [146.83, 220.0, 440.0, 587.33].forEach((freq, i) => {
-            const osc = this.audioCtx.createOscillator();
-            const gain = this.audioCtx.createGain();
-            osc.type = i % 2 === 0 ? 'sawtooth' : 'triangle';
-            osc.frequency.setValueAtTime(freq * 0.5, now);
-            osc.frequency.exponentialRampToValueAtTime(freq, now + 0.35);
-
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.linearRampToValueAtTime(0.07, now + 0.25);
-            gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.15);
-
-            osc.connect(gain);
-            gain.connect(this.analyser);
-            osc.start(now);
-            osc.stop(now + 1.18);
-        });
-    }
-
-    playShieldRechargeSynth() {
-        this.ensureAudioContext();
-        const now = this.audioCtx.currentTime;
-        const osc = this.audioCtx.createOscillator();
-        const gain = this.audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(320, now);
-        osc.frequency.exponentialRampToValueAtTime(1760, now + 0.55);
-
-        gain.gain.setValueAtTime(0.15, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
-
-        osc.connect(gain);
-        gain.connect(this.analyser);
-        osc.start(now);
-        osc.stop(now + 0.6);
-    }
-
-    playPlasmaBassDrop() {
-        this.ensureAudioContext();
-        const now = this.audioCtx.currentTime;
-        const osc = this.audioCtx.createOscillator();
-        const gain = this.audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(160, now);
-        osc.frequency.exponentialRampToValueAtTime(38, now + 0.65);
-
-        gain.gain.setValueAtTime(0.28, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
-
-        osc.connect(gain);
-        gain.connect(this.analyser);
-        osc.start(now);
-        osc.stop(now + 0.7);
-    }
-
-    /* ========================================================================
-       9. 60FPS XBOX BIOS FLUBBER PLASMA, X-RAY SCOPE & JEWEL RING CANVAS
-       ======================================================================== */
-    initVisualizerModes() {
-        document.querySelectorAll('.xbox-mode-pill').forEach((pill) => {
-            pill.addEventListener('click', () => {
-                this.setVisualizerMode(pill.dataset.vmode);
-            });
-        });
-    }
-
-    setVisualizerMode(mode) {
-        this.vizMode = mode;
-        this.playXboxBeep(1200, 0.035);
-        document.querySelectorAll('.xbox-mode-pill').forEach((p) => {
-            p.classList.toggle('active', p.dataset.vmode === mode);
-        });
-    }
-
-    resizeCanvas() {
-        const stage = document.getElementById('xbox-viz-stage');
-        if (!stage || !this.canvas) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        this.canvas.width = stage.clientWidth * dpr;
-        this.canvas.height = stage.clientHeight * dpr;
-        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        this.cw = stage.clientWidth;
-        this.ch = stage.clientHeight;
-    }
-
     renderLoop(timestamp) {
-        const w = this.cw || 560;
-        const h = this.ch || 270;
-        const ctx = this.ctx;
         const t = timestamp * 0.001;
-
         let bass = 0;
-        if (this.analyser && this.isPlaying) {
+
+        if (this.isPlaying && this.analyser && !this.fileProtocolDirectAudio) {
             this.analyser.getByteFrequencyData(this.freqData);
             this.analyser.getByteTimeDomainData(this.timeData);
-            for (let i = 0; i < 14; i++) bass += this.freqData[i];
-            bass /= 14;
-        } else {
+            for (let i = 0; i < 12; i++) bass += this.freqData[i];
+            bass /= 12;
+        } else if (this.isPlaying) {
+            const beat = Math.pow(Math.max(0, Math.sin(t * Math.PI * 4.1)), 3);
             for (let i = 0; i < 128; i++) {
-                this.freqData[i] = Math.floor(38 + 26 * Math.sin(t * 2.5 + i * 0.14));
-                this.timeData[i] = Math.floor(128 + 22 * Math.sin(t * 4 + i * 0.15));
+                this.freqData[i] = Math.min(255, Math.floor((90 + beat * 145) * Math.exp(-i * 0.025) + 42 * Math.sin(t * 7 + i * 0.35)));
+                this.timeData[i] = Math.floor(128 + (beat * 50 + 16) * Math.sin(t * 14 + i * 0.25));
             }
-            bass = 42 + 18 * Math.sin(t * 2);
-        }
-
-        const peakEl = document.getElementById('xbox-peak-meter');
-        if (peakEl) {
-            const db = bass > 5 ? (20 * Math.log10(bass / 255)).toFixed(1) : '-INF';
-            peakEl.textContent = `PEAK: ${db} dB`;
-        }
-
-        ctx.fillStyle = 'rgba(2, 6, 1, 0.26)';
-        ctx.fillRect(0, 0, w, h);
-
-        if (this.vizMode === 'flubber') {
-            this.drawBiosFlubber(ctx, w, h, t, bass);
-        } else if (this.vizMode === 'xray') {
-            this.drawXrayScope(ctx, w, h, t);
+            bass = 92 + beat * 130;
         } else {
-            this.drawJewelRing(ctx, w, h, t, bass);
+            this.freqData.fill(0);
+            this.timeData.fill(128);
+        }
+
+        if (!this.inLensEqOpen && !this.shutterClosed) {
+            this.drawXboxVis(this.lensCtx, 169, 69, t, bass);
+        }
+
+        const vidPop = document.getElementById('xbox-video-popup');
+        if (vidPop && !vidPop.hidden) {
+            this.drawXboxVis(this.bigCtx, 280, 168, t, bass);
         }
 
         requestAnimationFrame((ts) => this.renderLoop(ts));
     }
 
-    drawBiosFlubber(ctx, w, h, t, bass) {
-        const cx = w * 0.5;
-        const cy = h * 0.48;
-        const baseR = Math.min(w, h) * 0.21 + (bass / 255) * 32;
-
-        ctx.save();
-        // Outer Radioactive Green Glow
-        const aura = ctx.createRadialGradient(cx, cy, baseR * 0.1, cx, cy, baseR * 1.85);
-        aura.addColorStop(0, 'rgba(210, 255, 140, 0.92)');
-        aura.addColorStop(0.38, 'rgba(126, 197, 9, 0.55)');
-        aura.addColorStop(0.75, 'rgba(54, 145, 8, 0.18)');
-        aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = aura;
-        ctx.beginPath();
-        ctx.arc(cx, cy, baseR * 1.85, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Organic Morphing Xbox BIOS Flubber Blob
-        ctx.beginPath();
-        const vertices = 72;
-        for (let i = 0; i <= vertices; i++) {
-            const ang = (i / vertices) * Math.PI * 2;
-            const bin = i % 36;
-            const audioAmp = (this.freqData[bin] / 255) * 28;
-            const organic = Math.sin(ang * 3 + t * 3.4) * 11 + Math.cos(ang * 5 - t * 2.6) * 8;
-            const r = baseR + audioAmp + organic;
-            const x = cx + Math.cos(ang) * r;
-            const y = cy + Math.sin(ang) * r;
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
+    drawXboxVis(ctx, w, h, t, bass) {
+        const mode = this.visModes[this.visIdx];
+        if (!this.isPlaying) {
+            ctx.clearRect(0, 0, w, h);
+            return;
         }
-        ctx.closePath();
-        ctx.fillStyle = 'rgba(126, 197, 9, 0.28)';
-        ctx.fill();
-        ctx.strokeStyle = '#9ef161';
-        ctx.lineWidth = 2.5;
-        ctx.shadowColor = '#7ec509';
-        ctx.shadowBlur = 18;
-        ctx.stroke();
-        ctx.restore();
-    }
 
-    drawXrayScope(ctx, w, h, t) {
-        ctx.save();
-        // Subtle green grid lines
-        ctx.strokeStyle = 'rgba(126, 197, 9, 0.14)';
-        ctx.lineWidth = 1;
-        for (let x = 0; x < w; x += 36) {
+        if (mode === 'firebars') {
+            ctx.fillStyle = 'rgba(3, 10, 2, 0.72)';
+            ctx.fillRect(0, 0, w, h);
+            const bars = 20;
+            const step = Math.floor((w - 10) / bars);
+            const bw = Math.max(2, step - 2);
+            const sx = Math.floor((w - bars * step) / 2);
+            const by = h - 6;
+            const maxH = h - 16;
+
+            for (let i = 0; i < bars; i++) {
+                const val = (this.freqData[i * 3] || 0) / 255;
+                const bh = Math.floor(val * maxH);
+                const x = sx + i * step;
+
+                if (bh >= this.peakCaps[i]) {
+                    this.peakCaps[i] = bh;
+                    this.peakVel[i] = 0;
+                } else {
+                    this.peakVel[i] += 0.14;
+                    this.peakCaps[i] = Math.max(0, this.peakCaps[i] - this.peakVel[i]);
+                }
+
+                for (let py = 0; py < bh; py += 3) {
+                    const r = py / maxH;
+                    ctx.fillStyle = r > 0.72 ? '#eaff99' : (r > 0.35 ? '#7ec509' : '#2a7505');
+                    ctx.fillRect(x, by - py - 2, bw, 2);
+                }
+                if (this.peakCaps[i] > 1) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(x, Math.round(by - this.peakCaps[i] - 3), bw, 2);
+                }
+            }
+        } else if (mode === 'flubber') {
+            ctx.fillStyle = 'rgba(3, 9, 2, 0.3)';
+            ctx.fillRect(0, 0, w, h);
+            const cx = w * 0.5;
+            const cy = h * 0.5;
+            const baseR = Math.min(w, h) * 0.24 + (bass / 255) * 14;
             ctx.beginPath();
-            ctx.moveTo(x, 0);
-            ctx.lineTo(x, h);
+            for (let i = 0; i <= 48; i++) {
+                const a = (i / 48) * Math.PI * 2;
+                const r = baseR + (this.freqData[i % 32] / 255) * 12 + Math.sin(a * 3 + t * 3.5) * 4;
+                const px = cx + Math.cos(a) * r;
+                const py = cy + Math.sin(a) * r;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(126, 197, 9, 0.32)';
+            ctx.fill();
+            ctx.strokeStyle = '#9ef161';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+        } else {
+            ctx.fillStyle = 'rgba(3, 9, 2, 0.35)';
+            ctx.fillRect(0, 0, w, h);
+            ctx.beginPath();
+            const slice = w / 95;
+            for (let i = 0; i < 96; i++) {
+                const v = ((this.timeData[i] || 128) - 128) / 128;
+                const x = i * slice;
+                const y = h * 0.5 + v * (h * 0.38);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = '#9ef161';
+            ctx.lineWidth = 1.8;
             ctx.stroke();
         }
-
-        // Main Cathode Waveform
-        ctx.beginPath();
-        const slice = w / 128;
-        const midY = h * 0.48;
-        for (let i = 0; i < 128; i++) {
-            const v = (this.timeData[i] - 128) / 128;
-            const x = i * slice;
-            const y = midY + v * (h * 0.38);
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = '#9ef161';
-        ctx.lineWidth = 2.6;
-        ctx.shadowColor = '#7ec509';
-        ctx.shadowBlur = 14;
-        ctx.stroke();
-        ctx.restore();
-    }
-
-    drawJewelRing(ctx, w, h, t, bass) {
-        const cx = w * 0.5;
-        const cy = h * 0.48;
-        const rInner = Math.min(w, h) * 0.19;
-        const numSpokes = 48;
-
-        ctx.save();
-        for (let i = 0; i < numSpokes; i++) {
-            const ang = (i / numSpokes) * Math.PI * 2 + t * 0.4;
-            const val = this.freqData[i] / 255;
-            const len = 8 + val * (Math.min(w, h) * 0.22);
-            const x1 = cx + Math.cos(ang) * rInner;
-            const y1 = cy + Math.sin(ang) * rInner;
-            const x2 = cx + Math.cos(ang) * (rInner + len);
-            const y2 = cy + Math.sin(ang) * (rInner + len);
-
-            ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
-            ctx.strokeStyle = val > 0.6 ? '#ffffff' : '#9ef161';
-            ctx.lineWidth = 3;
-            ctx.shadowColor = '#7ec509';
-            ctx.shadowBlur = 10;
-            ctx.stroke();
-        }
-
-        // Iconic X-Cut inside the ring
-        const xSize = rInner * 0.62 + (bass / 255) * 8;
-        ctx.strokeStyle = '#7ec509';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(cx - xSize, cy - xSize);
-        ctx.lineTo(cx + xSize, cy + xSize);
-        ctx.moveTo(cx + xSize, cy - xSize);
-        ctx.lineTo(cx - xSize, cy + xSize);
-        ctx.stroke();
-        ctx.restore();
     }
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-    window.xboxEngine = new XboxBioPlasmaEngine();
+    window.xboxSkin = new XboxMp7SkinEngine();
 });

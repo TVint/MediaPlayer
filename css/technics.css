@@ -1411,16 +1411,31 @@ body.technics-body {
 }
 
 /* ============================================================================
-   RESPONSIVE MOBILE-FIRST ADAPTATION
+   SINGLE CENTERED MOBILE-FIRST TURNTABLE STAGE
    ============================================================================ */
-@media (max-width: 1120px) {
-    .sl-main-stage {
-        grid-template-columns: 1fr;
-    }
-    .sl1200-plinth {
-        max-width: 720px;
-        margin: 0 auto;
-    }
+.sl-header-bar,
+.sl-scratch-hint-bar,
+.sl-side-console {
+    display: none !important;
+}
+
+.sl-main-stage {
+    min-height: calc(100dvh - 46px);
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 8px !important;
+}
+
+.sl-turntable-wrapper {
+    width: 100%;
+    max-width: 660px;
+    margin: 0 auto;
+}
+
+.sl1200-plinth {
+    max-width: 660px;
+    margin: 0 auto;
 }
 
 @media (max-width: 640px) {

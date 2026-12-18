@@ -63,15 +63,7 @@ const AOM_CODEX_SECTIONS = {
     web:     { count: 1,  fullBgPrefix: null,                  wideUnits: false, headerBanner: 'assets/aom/c_web_text.jpg',     artPrefix: null,                 isScreenshot: false }
 };
 
-const AOM_SOUNDTRACKS = [
-    { title: 'A Cat Named Mittens',               artist: 'Stephen Rippy',  duration: '03:42', offset: 0,   customUrl: null },
-    { title: 'Eat Your Potatoes',                 artist: 'Kevin McMullan', duration: '03:18', offset: 24,  customUrl: null },
-    { title: 'Chocolate Outline',                 artist: 'Stephen Rippy',  duration: '03:54', offset: 52,  customUrl: null },
-    { title: 'Never Mind The Slacks And Bashers', artist: 'Kevin McMullan', duration: '04:05', offset: 80,  customUrl: null },
-    { title: 'Flavor Cats (In The Shade)',        artist: 'Stephen Rippy',  duration: '03:29', offset: 108, customUrl: null },
-    { title: 'Prostagma (Atlantis Dub)',          artist: 'Ensemble Audio', duration: '04:12', offset: 134, customUrl: null },
-    { title: 'The Ballad Of Ace LeBlanc',         artist: 'Stephen Rippy',  duration: '03:48', offset: 160, customUrl: null }
-];
+const AOM_SOUNDTRACKS = [];
 
 class AgeOfMythologyWmp7Skin {
     constructor() {
@@ -930,6 +922,10 @@ class AgeOfMythologyWmp7Skin {
     }
 
     selectTrack(idx, autoPlay = false) {
+        if (!AOM_SOUNDTRACKS.length) {
+            if (window.pirateShell) window.pirateShell.openTrackGate(false);
+            return;
+        }
         this.currentTrackIdx = (idx + AOM_SOUNDTRACKS.length) % AOM_SOUNDTRACKS.length;
         const tr = AOM_SOUNDTRACKS[this.currentTrackIdx];
 
@@ -939,14 +935,9 @@ class AgeOfMythologyWmp7Skin {
 
         document.getElementById('anubis-marquee-text').textContent = `${tr.artist} - ${tr.title}`;
 
-        if (tr.customUrl) {
-            if (this.audioEl.src !== tr.customUrl) this.audioEl.src = tr.customUrl;
+        if (tr.customUrl && this.audioEl.src !== tr.customUrl) {
+            this.audioEl.src = tr.customUrl;
             this.audioEl.currentTime = 0;
-        } else {
-            if (!this.audioEl.src.endsWith('test-track.mp3')) this.audioEl.src = 'test-track.mp3';
-            if (this.audioEl.duration && tr.offset < this.audioEl.duration) {
-                this.audioEl.currentTime = tr.offset;
-            }
         }
 
         if (autoPlay) this.startPlayback();

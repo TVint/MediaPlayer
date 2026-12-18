@@ -2,365 +2,179 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OFFICIAL XBOX MP7.1 (2002) // BIO-PLASMA CONSOLE</title>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Official Xbox Skin for Windows Media Player 7.1 (2002)</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/nav.css">
 <link rel="stylesheet" href="css/player-shell.css">
 <link rel="stylesheet" href="css/xbox.css">
 </head>
-<body class="xbox-body">
+<body class="xbox-body" data-player-id="xbox">
 
-<!-- RETRO NAV SWITCHER -->
-<nav class="retro-nav-bar">
-    <div class="retro-nav-brand"><span class="live-dot"></span> PIRATE WEB RADIO</div>
-    <div class="retro-nav-links">
-        <a href="index.html" class="retro-nav-pill">📻 SHARP GF-9494</a>
-        <a href="televideo.html" class="retro-nav-pill">📺 TELEVIDEO</a>
-        <a href="corona.html" class="retro-nav-pill">💎 Y2K CORONA</a>
-        <a href="alienware.html" class="retro-nav-pill">👽 ALIENWARE INVADER</a>
-        <a href="xbox.html" class="retro-nav-pill active">🟢 XBOX 2002</a>
-        <a href="aom.html" class="retro-nav-pill">🐺 AGE OF MYTHOLOGY</a>
-        <a href="cdj100s.html" class="retro-nav-pill">💿 CDJ-100S</a>
-        <a href="technics.html" class="retro-nav-pill">🎛️ TECHNICS 1200</a>
-    </div>
-</nav>
+<!-- MOBILE-FIRST TOP BAR (Upgraded by js/core/player-shell.js) -->
+<nav class="retro-nav-bar"></nav>
 
-<!-- CORE WEB AUDIO ELEMENT -->
-<audio id="xbox-audio" src="test-track.mp3" preload="auto" crossorigin="anonymous"></audio>
+<!-- CORE AUDIO ELEMENT -->
+<audio id="xbox-audio" preload="auto"></audio>
+
+<!-- CLASSIC WINDOWS 2000 / WMP7 FLOATING TOOLTIP -->
+<div id="xbox-tooltip" class="xbox-wmp7-tooltip" hidden></div>
 
 <!-- ==========================================================================
-     TOP XBOX 2002 DASHBOARD SYSTEM BAR
+     SINGLE CENTERED YEAR-2002 XBOX MP7.1 SKIN STAGE
+     Mobile-first 1:1 reconstruction of mainBox (350x216) from xbox.wms.
+     Includes embedded in-lens 10-band EQ (eqBack 169x69) and optional
+     frameless WMP7 popups (plBox & videoBox) hidden on startup.
      ========================================================================== -->
-<header class="xbox-sys-header">
-    <div class="xbox-brand-left">
-        <div class="xbox-jewel-mini" id="header-xbox-jewel" title="Clicca per Xbox BIOS Boot Sound"></div>
-        <div class="xbox-title-block">
-            <h1>OFFICIAL XBOX SKIN // MP7.1 (2002)</h1>
-            <div class="sub" id="xbox-header-status">PROJECT DIRECTX-BOX // RADIOACTIVE PLASMA AUDIO ENGINE</div>
+<main class="xbox-desktop-stage">
+
+    <!-- CENTRAL HERO SKIN: mainBox (Exact 350x216 coordinates from xbox.wms) -->
+    <div class="xbox-skin-scale-wrap" id="xbox-skin-wrap">
+        <div class="xbox-mainbox" id="xbox-mainbox">
+
+            <!-- 1. Internal Lens Backdrop (left:127, top:75, screen_back_blur.jpg + nobang2.gif) -->
+            <div class="xbox-lens-back">
+                <div class="xbox-lens-nobang" id="xbox-lens-nobang"></div>
+                <canvas id="xbox-lens-canvas" width="169" height="72"></canvas>
+            </div>
+
+            <!-- 2. Embedded In-Lens 10-Band Equalizer (xbox.wms L93: left:127, top:77, eq_back.png 169x69) -->
+            <div class="xbox-inlens-eq" id="xbox-inlens-eq" hidden>
+                <button type="button" class="xbox-eq-arrow prev" id="btn-xbox-eq-prev" data-xb-tip="Previous EQ Preset"></button>
+                <div id="xbox-eq-sliders-host"></div>
+                <div class="xbox-eq-preset-text" id="xbox-eq-preset-text">Xbox Plasma</div>
+                <button type="button" class="xbox-eq-arrow next" id="btn-xbox-eq-next" data-xb-tip="Next EQ Preset"></button>
+            </div>
+
+            <!-- 3. Top Metadata & 32-Step Curved Seek Arch (left:124, top:49, time_meta_back.png) -->
+            <div class="xbox-meta-arch">
+                <div class="xbox-time-text" id="xbox-time-readout">00:00</div>
+                <div class="xbox-marquee-box">
+                    <div class="xbox-marquee-text" id="pod-marquee-text">Xbox Ready</div>
+                </div>
+                <!-- progressMain (left:26, top:23 -> 32 frames of 131x13 seek.png) -->
+                <div class="xbox-seek-arch" id="xbox-seek-arch" data-xb-tip="Seek"></div>
+            </div>
+
+            <!-- 4. Bottom Lens Cradle & 30-Step Curved Volume Arch (left:124, top:125, screen_buttons_back.png) -->
+            <div class="xbox-cradle-arch">
+                <!-- volume (left:5, top:-4 -> 30 frames of 168x28 vol.png) -->
+                <div class="xbox-vol-arch" id="xbox-vol-arch" data-xb-tip="Volume (85%)"></div>
+
+                <button type="button" class="xbox-cradle-btn vis-prev" id="btn-xbox-vis-prev" data-xb-tip="Previous Visualization"></button>
+                <button type="button" class="xbox-cradle-btn eq-btn" id="btn-xbox-eq" data-xb-tip="Equalizer"></button>
+                <button type="button" class="xbox-cradle-btn vis-btn" id="btn-xbox-vis" data-xb-tip="Visualizations"></button>
+                <button type="button" class="xbox-cradle-btn pl-btn" id="btn-xbox-pl" data-xb-tip="Playlist"></button>
+            </div>
+
+            <!-- 5. Curved Glass Screen Cover & Translucent Green Dome Shutter (left:124, top:49) -->
+            <div class="xbox-screen-cover">
+                <div class="xbox-dome-shutter" id="xbox-dome-shutter"></div>
+            </div>
+
+            <!-- 6. Main Bio-Pod Shell (left:0, top:0, 350x216 main.png) -->
+            <div class="xbox-main-shell"></div>
+
+            <!-- 7. Top Window Micro-Buttons (min:169,9 | full:195,9 | close:219,9) -->
+            <button type="button" class="xbox-top-btn min" id="btn-xbox-min" data-xb-tip="Toggle Green Dome Shutter"></button>
+            <button type="button" class="xbox-top-btn full" id="btn-xbox-full" data-xb-tip="Open Video &amp; Settings Window"></button>
+            <button type="button" class="xbox-top-btn close" id="btn-xbox-close" data-xb-tip="Stop &amp; Close Sub-Windows"></button>
+
+            <!-- 8. Pulsing Xbox Jewel (left:37, top:99, x_pulse.png / x_pulse.gif) -->
+            <button type="button" class="xbox-jewel-btn" id="btn-xbox-jewel" data-xb-tip="Xbox Showcase"></button>
+
+            <!-- 9. Dome Shutter Reverse Button (left:102, top:149, 20x20 reverse_no.png) -->
+            <button type="button" class="xbox-reverse-btn" id="btn-xbox-shutter" data-xb-tip="Close Shutter"></button>
+
+            <!-- 10. Lower Curved Transport Bar (left:46, top:165, 214x37 up.gif / hover.gif / down.gif + bt_map.png) -->
+            <div class="xbox-transport-bar" id="xbox-transport-bar">
+                <div class="xbox-pause-overlay" id="xbox-pause-overlay"></div>
+                <button type="button" class="xbox-tbar-hit hit-play" id="btn-xbox-play" data-xb-tip="Play"></button>
+                <button type="button" class="xbox-tbar-hit hit-stop" id="btn-xbox-stop" data-xb-tip="Stop"></button>
+                <button type="button" class="xbox-tbar-hit hit-open" id="btn-xbox-open" data-xb-tip="Open File"></button>
+                <button type="button" class="xbox-tbar-hit hit-prev" id="btn-xbox-prev" data-xb-tip="Previous"></button>
+                <button type="button" class="xbox-tbar-hit hit-next" id="btn-xbox-next" data-xb-tip="Next"></button>
+            </div>
+
         </div>
     </div>
 
-    <div class="xbox-telemetry-pills">
-        <span class="xbox-stat-pill" id="xbox-bit-rate">192 kbps // WMA PRO</span>
-        <span class="xbox-stat-pill" id="xbox-peak-meter">PEAK: -INF dB</span>
-        <button type="button" class="xbox-boot-btn" id="btn-xbox-boot-chime">✳ BIOS BOOT PULSE</button>
+    <!-- ======================================================================
+         OPTIONAL WMP7 SATELLITE POPUP 1: videoBox + Sliding x_vid_drawer.png
+         Hidden on startup; toggled via fullModeButton (❐) on top of Bio-Pod
+         ====================================================================== -->
+    <div class="xbox-popup xbox-video-popup" id="xbox-video-popup" hidden>
+        <div class="xb-pop-header" data-xb-drag="xbox-video-popup">
+            <span>XBOX VIDEO // DSP DRAWER</span>
+            <button type="button" class="xb-pop-close" data-xb-close="xbox-video-popup" data-xb-tip="Close"></button>
+        </div>
+        <div class="xb-video-screen">
+            <canvas id="xbox-big-canvas" width="280" height="168"></canvas>
+        </div>
+        <!-- Authentic x_vid_drawer.png (223x112) -->
+        <div class="xbox-vid-drawer" id="xbox-vid-drawer">
+            <button type="button" class="xd-reset-hit" style="top:45px;" data-reset="brightness" data-xb-tip="Reset Brightness"></button>
+            <div class="xd-slider-track" style="top:45px;" data-param="brightness" data-xb-tip="Brightness">
+                <div class="xd-slider-thumb" id="xthumb-brightness"></div>
+            </div>
+
+            <button type="button" class="xd-reset-hit" style="top:55px;" data-reset="contrast" data-xb-tip="Reset Contrast"></button>
+            <div class="xd-slider-track" style="top:55px;" data-param="contrast" data-xb-tip="Contrast">
+                <div class="xd-slider-thumb" id="xthumb-contrast"></div>
+            </div>
+
+            <button type="button" class="xd-reset-hit" style="top:65px;" data-reset="hue" data-xb-tip="Reset Hue"></button>
+            <div class="xd-slider-track" style="top:65px;" data-param="hue" data-xb-tip="Hue">
+                <div class="xd-slider-thumb" id="xthumb-hue"></div>
+            </div>
+
+            <button type="button" class="xd-reset-hit" style="top:75px;" data-reset="saturation" data-xb-tip="Reset Saturation"></button>
+            <div class="xd-slider-track" style="top:75px;" data-param="saturation" data-xb-tip="Saturation">
+                <div class="xd-slider-thumb" id="xthumb-saturation"></div>
+            </div>
+        </div>
     </div>
-</header>
-
-<!-- ==========================================================================
-     MAIN 12-COLUMN XBOX HEATSINK BENTO GRID
-     Framed with authentic 2002 Xbox 9-Slice Heatsink & Brushed-Steel Slices
-     ========================================================================== -->
-<main class="xbox-bento-grid">
 
     <!-- ======================================================================
-         MODULE 01: AUTHENTIC XBOX BIO-POD CONSOLE (main.png 350x216)
+         OPTIONAL WMP7 SATELLITE POPUP 2: plBox (Xbox Green Cathode Playlist)
+         Hidden on startup; toggled via plButton on Bio-Pod lens cradle
          ====================================================================== -->
-    <section class="xbox-heatsink-card bento-xbox-pod">
-        <!-- 9-Slice Outer Heatsink + Inner Brushed Steel Bevel -->
-        <div class="xh-edge-top"></div>
-        <div class="xh-edge-bot"></div>
-        <div class="xh-edge-left"></div>
-        <div class="xh-edge-right"></div>
-        <div class="xh-inner-top">
-            <span class="xh-card-title">01 // XBOX BIO-POD CONSOLE</span>
+    <div class="xbox-popup xbox-pl-popup" id="xbox-pl-popup" hidden>
+        <div class="xb-pop-header" data-xb-drag="xbox-pl-popup">
+            <span>XBOX PLAYLIST</span>
+            <button type="button" class="xb-pop-close" data-xb-close="xbox-pl-popup" data-xb-tip="Close"></button>
         </div>
-        <div class="xh-inner-bot">
-            <span class="xh-card-footer-tag">30-STEP VOL ARCH</span>
-            <span class="xh-card-footer-tag" id="pod-footer-vol">VOL: 85%</span>
+        <div class="xb-pl-toolbar">
+            <span id="xbox-now-title" class="xb-pl-current">Nessun brano</span>
+            <button type="button" class="xb-pl-load-btn" id="btn-xbox-pl-load">+ Open Track</button>
         </div>
-        <div class="xh-inner-left"></div>
-        <div class="xh-inner-right"></div>
-        <div class="xh-corner-tl"></div>
-        <div class="xh-corner-tr"><button type="button" class="xh-close-led-btn" title="Reset Pod"></button></div>
-        <div class="xh-corner-bl"></div>
-        <div class="xh-corner-br"></div>
-
-        <!-- Card Interior -->
-        <div class="xh-card-body">
-            <div class="biopod-stage-container">
-                <!-- Exact 350x216 Assembly of mainBox from xbox.wms -->
-                <div class="xbox-biopod-unit" id="xbox-biopod">
-                    <!-- Main Bio-Pod Shell (main.png) -->
-                    <div class="biopod-main-shell"></div>
-
-                    <!-- Top Window Micro-Buttons -->
-                    <button type="button" class="biopod-win-btn min" id="btn-pod-min" title="Toggle Dome Shutter"></button>
-                    <button type="button" class="biopod-win-btn full" id="btn-pod-full" title="Cycle Lens Mode"></button>
-                    <button type="button" class="biopod-win-btn close" id="btn-pod-close" title="Stop Playback"></button>
-
-                    <!-- Pulsing Xbox Jewel (x_pulse.png / x_pulse.gif) -->
-                    <button type="button" class="biopod-xbox-jewel" id="btn-pod-jewel" title="XBOX Jewel // Trigger Plasma Pulse"></button>
-
-                    <!-- Shutter Reverse Button (reverse_no.png at left:102, top:149) -->
-                    <button type="button" class="biopod-shutter-btn" id="btn-pod-shutter" title="Open / Close Green Dome Shutter"></button>
-
-                    <!-- Internal Lens Backdrop (screen_back_blur.jpg + nobang2.gif) -->
-                    <div class="biopod-lens-backdrop">
-                        <div class="biopod-nobang-gif" id="pod-nobang-layer"></div>
-                    </div>
-
-                    <!-- Embedded Lens EQ View (eq_back.png 169x69) -->
-                    <div class="biopod-lens-eq" id="pod-lens-eq"></div>
-
-                    <!-- Top Metadata & 32-Step Seek Arch (time_meta_back.png + seek.png) -->
-                    <div class="biopod-meta-arch">
-                        <div class="biopod-time-text" id="pod-time-readout">00:00</div>
-                        <div class="biopod-marquee-text" id="pod-marquee-text">QDG // XBOX LIVE SOUNDTRACK</div>
-                        <div class="biopod-seek-arch" id="pod-seek-arch" title="Trascina per fare Seek nella traccia (32 step)"></div>
-                    </div>
-
-                    <!-- Bottom Control Cradle & 30-Step Volume Arch (screen_buttons_back.png + vol.png) -->
-                    <div class="biopod-buttons-cradle">
-                        <div class="biopod-vol-arch" id="pod-vol-arch" title="Trascina per regolare il Volume (30 step)"></div>
-                        <button type="button" class="cradle-micro-btn cradle-eq-btn" id="btn-cradle-eq" title="Toggle Lens Equalizer"></button>
-                        <button type="button" class="cradle-micro-btn cradle-vis-btn" id="btn-cradle-vis" title="Cambia Effetto Visualizzatore"></button>
-                        <button type="button" class="cradle-micro-btn cradle-pl-btn" id="btn-cradle-pl" title="Salta a Traccia Casuale"></button>
-                    </div>
-
-                    <!-- Curved Lens Screen Cover & Translucent Green Dome Shutter (screen_cover.png + intro_anim.png) -->
-                    <div class="biopod-screen-cover">
-                        <div class="biopod-dome-iris" id="pod-dome-iris"></div>
-                    </div>
-
-                    <!-- Lower Transport Bar (up.gif / hover.gif / down.gif + pause_no.gif) -->
-                    <div class="biopod-transport-bar" id="pod-transport-bar">
-                        <div class="biopod-pause-overlay" id="pod-pause-overlay"></div>
-                        <button type="button" class="biopod-hit-btn play" id="btn-pod-play" title="Play / Pause"></button>
-                        <button type="button" class="biopod-hit-btn stop" id="btn-pod-stop" title="Stop"></button>
-                        <button type="button" class="biopod-hit-btn open" id="btn-pod-open" title="Next Radio Transmission"></button>
-                        <button type="button" class="biopod-hit-btn prev" id="btn-pod-prev" title="Previous Track"></button>
-                        <button type="button" class="biopod-hit-btn next" id="btn-pod-next" title="Next Track"></button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+        <div class="xb-pl-list" id="xbox-playlist-rows"></div>
+    </div>
 
     <!-- ======================================================================
-         MODULE 02: XBOX BIOS PLASMA VISUALIZER & TACTICAL SETTINGS DRAWER
-         Framed with 9-Slice Heatsink + x_vid_drawer.png (Brightness/Contrast/Hue/Sat)
+         OPTIONAL WMP7 SATELLITE POPUP 3: contentBox (2002 Xbox Showcase)
+         Hidden on startup; toggled via pulsing Xbox Jewel on Bio-Pod
          ====================================================================== -->
-    <section class="xbox-heatsink-card bento-xbox-viz">
-        <div class="xh-edge-top"></div>
-        <div class="xh-edge-bot"></div>
-        <div class="xh-edge-left"></div>
-        <div class="xh-edge-right"></div>
-        <div class="xh-inner-top">
-            <span class="xh-card-title">02 // BIOS FLUBBER PLASMA & VIDEO DRAWER</span>
+    <div class="xbox-popup xbox-content-popup" id="xbox-content-popup" hidden>
+        <div class="xb-pop-header" data-xb-drag="xbox-content-popup">
+            <span>XBOX 2002 ARCHIVE</span>
+            <button type="button" class="xb-pop-close" data-xb-close="xbox-content-popup" data-xb-tip="Close"></button>
         </div>
-        <div class="xh-inner-bot">
-            <span class="xh-card-footer-tag">60 FPS CATHODE MATRIX</span>
-            <span class="xh-card-footer-tag" id="viz-filter-readout">DSP MATRIX: NOMINAL</span>
-        </div>
-        <div class="xh-inner-left"></div>
-        <div class="xh-inner-right"></div>
-        <div class="xh-corner-tl"></div>
-        <div class="xh-corner-tr"><button type="button" class="xh-close-led-btn" id="btn-reset-viz-filters" title="Reset Matrix Sliders"></button></div>
-        <div class="xh-corner-bl"></div>
-        <div class="xh-corner-br"></div>
-
-        <div class="xh-card-body">
-            <!-- Main 60FPS Plasma Viewport -->
-            <div class="xbox-viz-viewport" id="xbox-viz-stage">
-                <canvas id="xbox-plasma-canvas"></canvas>
-
-                <div class="xbox-viz-hud-top">
-                    <span class="xbox-stat-pill">CH_X02 // DIRECT-SOUND 3D</span>
-                    <div class="viz-mode-pills">
-                        <button type="button" class="xbox-mode-pill active" data-vmode="flubber">BIOS FLUBBER</button>
-                        <button type="button" class="xbox-mode-pill" data-vmode="xray">X-RAY SCOPE</button>
-                        <button type="button" class="xbox-mode-pill" data-vmode="ring">JEWEL RING</button>
-                    </div>
-                </div>
-
-                <div class="xbox-viz-hud-bottom">
-                    <div>
-                        <h2 class="viz-track-headline" id="xbox-now-title">HALO // MJOLNIR MIX (QDG DUB)</h2>
-                        <div class="viz-track-subline" id="xbox-now-artist">DJ MARCO BETTIN // XBOX SOUNDTRACK ARCHIVE</div>
-                    </div>
-                    <span class="xbox-stat-pill" id="xbox-time-chip">00:00 / 03:42</span>
-                </div>
-            </div>
-
-            <!-- Authentic Xbox Video/DSP Settings Drawer (x_vid_drawer.png 223x112) -->
-            <div class="xbox-drawer-dock">
-                <div class="xbox-vid-drawer" id="xbox-vid-drawer">
-                    <!-- 6-Button Mini Transport Strip (x_d_no.png at left:60, top:25) -->
-                    <div class="drawer-mini-transport">
-                        <button type="button" class="drawer-mini-hit" data-dact="prev" title="Previous"></button>
-                        <button type="button" class="drawer-mini-hit" data-dact="play" title="Play"></button>
-                        <button type="button" class="drawer-mini-hit" data-dact="pause" title="Pause"></button>
-                        <button type="button" class="drawer-mini-hit" data-dact="stop" title="Stop"></button>
-                        <button type="button" class="drawer-mini-hit" data-dact="open" title="Next Station"></button>
-                        <button type="button" class="drawer-mini-hit" data-dact="next" title="Next"></button>
-                    </div>
-
-                    <!-- 4 Interactive Matrix Sliders (BRIGHTNESS, CONTRAST, HUE, SATURATION) -->
-                    <button type="button" class="drawer-reset-hit" style="top:45px;" data-reset="brightness" title="Reset Brightness"></button>
-                    <div class="drawer-slider-track" style="top:45px;" data-param="brightness" title="Trascina per regolare Brightness">
-                        <div class="drawer-slider-thumb" id="dthumb-brightness"></div>
-                    </div>
-
-                    <button type="button" class="drawer-reset-hit" style="top:55px;" data-reset="contrast" title="Reset Contrast"></button>
-                    <div class="drawer-slider-track" style="top:55px;" data-param="contrast" title="Trascina per regolare Contrast">
-                        <div class="drawer-slider-thumb" id="dthumb-contrast"></div>
-                    </div>
-
-                    <button type="button" class="drawer-reset-hit" style="top:65px;" data-reset="hue" title="Reset Hue"></button>
-                    <div class="drawer-slider-track" style="top:65px;" data-param="hue" title="Trascina per regolare Hue Shift">
-                        <div class="drawer-slider-thumb" id="dthumb-hue"></div>
-                    </div>
-
-                    <button type="button" class="drawer-reset-hit" style="top:75px;" data-reset="saturation" title="Reset Saturation"></button>
-                    <div class="drawer-slider-track" style="top:75px;" data-param="saturation" title="Trascina per regolare Saturation & Sub-Drive">
-                        <div class="drawer-slider-thumb" id="dthumb-saturation"></div>
-                    </div>
+        <div class="xb-content-stage">
+            <div class="xb-content-banner" id="xbox-content-banner"></div>
+            <div class="xb-content-bottom">
+                <div class="xb-content-gif" id="xbox-content-gif"></div>
+                <div class="xb-content-arrows">
+                    <button type="button" class="xb-c-arrow up" id="btn-xbox-c-prev"></button>
+                    <button type="button" class="xb-c-arrow down" id="btn-xbox-c-next"></button>
                 </div>
             </div>
         </div>
-    </section>
-
-    <!-- ======================================================================
-         MODULE 03: 10-BAND RADIOACTIVE PLASMA EQUALIZER (eq_back.png + thumb.png)
-         ====================================================================== -->
-    <section class="xbox-heatsink-card bento-xbox-eq">
-        <div class="xh-edge-top"></div>
-        <div class="xh-edge-bot"></div>
-        <div class="xh-edge-left"></div>
-        <div class="xh-edge-right"></div>
-        <div class="xh-inner-top">
-            <span class="xh-card-title">03 // 10-BAND PLASMA EQUALIZER</span>
-        </div>
-        <div class="xh-inner-bot">
-            <span class="xh-card-footer-tag">31Hz - 16kHz BIQUAD DSP</span>
-            <span class="xh-card-footer-tag">DRAG OR WHEEL</span>
-        </div>
-        <div class="xh-inner-left"></div>
-        <div class="xh-inner-right"></div>
-        <div class="xh-corner-tl"></div>
-        <div class="xh-corner-tr"><button type="button" class="xh-close-led-btn" id="btn-eq-flat" title="Reset Flat 0 dB"></button></div>
-        <div class="xh-corner-bl"></div>
-        <div class="xh-corner-br"></div>
-
-        <div class="xh-card-body">
-            <div class="xbox-eq-deck">
-                <!-- Authentic eq_back.png (2x magnified to 338x138) -->
-                <div class="xbox-eq-plasma-box" id="xbox-eq-box">
-                    <button type="button" class="xbox-eq-arrow prev" id="btn-eq-prev" title="Preset Precedente"></button>
-                    <div id="xbox-eq-bands-container"></div>
-                    <div class="xbox-eq-preset-label" id="xbox-eq-preset-name">XBOX SUB-PLASMA</div>
-                    <button type="button" class="xbox-eq-arrow next" id="btn-eq-next" title="Preset Successivo"></button>
-                </div>
-
-                <!-- Interactive Xbox Synth Sound Stingers -->
-                <div class="xbox-synth-pads">
-                    <button type="button" class="xbox-synth-pad" id="pad-bios-swell">
-                        <span>✳ BIOS SWELL</span>
-                        <small>2001 CHIME</small>
-                    </button>
-                    <button type="button" class="xbox-synth-pad" id="pad-shield-charge">
-                        <span>🛡 SHIELD RECHARGE</span>
-                        <small>MJOLNIR FX</small>
-                    </button>
-                    <button type="button" class="xbox-synth-pad" id="pad-plasma-drop">
-                        <span>☢ PLASMA DROP</span>
-                        <small>SUB-BASS 50Hz</small>
-                    </button>
-                    <button type="button" class="xbox-synth-pad" id="pad-overclock-pitch">
-                        <span>⚡ SPEED WARP</span>
-                        <small id="warp-rate-label">1.00x</small>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ======================================================================
-         MODULE 04: 2002 XBOX CONTENT SHOWCASE DECK (c_xbox.jpg / c_games.jpg / c_web.jpg)
-         ====================================================================== -->
-    <section class="xbox-heatsink-card bento-xbox-content">
-        <div class="xh-edge-top"></div>
-        <div class="xh-edge-bot"></div>
-        <div class="xh-edge-left"></div>
-        <div class="xh-edge-right"></div>
-        <div class="xh-inner-top">
-            <span class="xh-card-title">04 // 2002 XBOX ARCHIVE DECK</span>
-        </div>
-        <div class="xh-inner-bot">
-            <span class="xh-card-footer-tag" id="content-slide-counter">SLIDE 01 / 05</span>
-            <span class="xh-card-footer-tag">THE SKINS FACTORY</span>
-        </div>
-        <div class="xh-inner-left"></div>
-        <div class="xh-inner-right"></div>
-        <div class="xh-corner-tl"></div>
-        <div class="xh-corner-tr"><button type="button" class="xh-close-led-btn" id="btn-content-next-top" title="Next Card"></button></div>
-        <div class="xh-corner-bl"></div>
-        <div class="xh-corner-br"></div>
-
-        <div class="xh-card-body">
-            <div class="xbox-content-deck">
-                <div class="xbox-content-screen">
-                    <div class="xbox-content-banner" id="xbox-content-banner"></div>
-                    <div class="xbox-content-text-area">
-                        <div class="xbox-content-gif-text" id="xbox-content-gif"></div>
-                        <div class="xbox-content-nav-strip">
-                            <img src="assets/xbox/xbox_text.png" alt="XBOX.COM" height="14">
-                            <span style="font-family:'Share Tech Mono'; font-size:9px; color:#9ef161;" id="xbox-content-tag">SYSTEM ARCHIVE</span>
-                        </div>
-                        <div class="xbox-content-arrows">
-                            <button type="button" class="xbox-c-arrow up" id="btn-c-up" title="Slide Precedente"></button>
-                            <button type="button" class="xbox-c-arrow down" id="btn-c-down" title="Slide Successiva"></button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ======================================================================
-         MODULE 05: XBOX SOUNDTRACK PLAYLIST (plBox with shuff_no.png & rep_no.png)
-         ====================================================================== -->
-    <section class="xbox-heatsink-card bento-xbox-playlist">
-        <div class="xh-edge-top"></div>
-        <div class="xh-edge-bot"></div>
-        <div class="xh-edge-left"></div>
-        <div class="xh-edge-right"></div>
-        <div class="xh-inner-top">
-            <span class="xh-card-title">05 // XBOX SOUNDTRACK ROTATION</span>
-        </div>
-        <div class="xh-inner-bot">
-            <span class="xh-card-footer-tag" id="pl-mode-readout">SHUFFLE: OFF // REPEAT: ON</span>
-            <span class="xh-card-footer-tag">6 TRACKS READY</span>
-        </div>
-        <div class="xh-inner-left"></div>
-        <div class="xh-inner-right"></div>
-        <!-- Authentic Shuffle & Repeat Buttons inside Top-Left Heatsink Corner (from xbox.wms L251-259) -->
-        <div class="xh-corner-tl">
-            <button type="button" class="xh-shuff-btn" id="btn-pl-shuffle" title="Enable / Disable Shuffle"></button>
-            <button type="button" class="xh-rep-btn active" id="btn-pl-repeat" title="Enable / Disable Repeat"></button>
-        </div>
-        <div class="xh-corner-tr"><button type="button" class="xh-close-led-btn" title="Playlist Ready"></button></div>
-        <div class="xh-corner-bl"></div>
-        <div class="xh-corner-br"></div>
-
-        <div class="xh-card-body">
-            <div class="xbox-playlist-header">
-                <span>CH#</span>
-                <span>NAME // TRANSMISSION</span>
-                <span class="xbox-pl-header-album">ALBUM // SECTOR</span>
-                <span>TIME</span>
-            </div>
-            <div class="xbox-playlist-table" id="xbox-playlist-rows">
-                <!-- Populated dynamically by js/xbox/xbox.js -->
-            </div>
-        </div>
-    </section>
+    </div>
 
 </main>
 
 <script defer src="js/core/player-shell.js"></script>
-<script type="module" src="js/xbox/xbox.js"></script>
+<script defer src="js/xbox/xbox.js"></script>
 </body>
 </html>

@@ -112,7 +112,6 @@ class PirateMobilePlayerShell {
             try {
                 this.audioEl.pause();
                 this.audioEl.removeAttribute('autoplay');
-                this.defaultDemoSrc = this.audioEl.getAttribute('src') || 'test-track.mp3';
                 this.audioEl.removeAttribute('src');
             } catch (_) {}
         }
@@ -224,10 +223,6 @@ class PirateMobilePlayerShell {
                 </label>
                 <input type="file" id="ps-universal-file-input" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" hidden>
 
-                <button type="button" class="ps-demo-btn" id="ps-btn-use-demo">
-                    🎧 Oppure carica traccia demo (test-track.mp3)
-                </button>
-
                 <div class="ps-gate-footer-links">
                     <a href="index.html" class="ps-gate-link">← Menu Player</a>
                     <button type="button" class="ps-gate-link" id="ps-btn-cancel-gate" hidden>Annulla ✕</button>
@@ -256,10 +251,6 @@ class PirateMobilePlayerShell {
             dropzone.classList.remove('dragover');
             const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
             if (file) this.loadUserFile(file);
-        });
-
-        document.getElementById('ps-btn-use-demo').addEventListener('click', () => {
-            this.loadDemoTrack();
         });
 
         document.getElementById('ps-btn-cancel-gate').addEventListener('click', () => {
@@ -293,19 +284,7 @@ class PirateMobilePlayerShell {
             title: rawTitle,
             artist: 'Traccia Utente',
             fileName: file.name,
-            sizeLabel: `${mb} MB`,
-            isDemo: false
-        });
-    }
-
-    loadDemoTrack() {
-        this.applyTrackToPlayer({
-            url: this.defaultDemoSrc || 'test-track.mp3',
-            title: 'PIRATE ARCHIVE DEMO MIX',
-            artist: 'QDG Pirate Radio',
-            fileName: 'test-track.mp3',
-            sizeLabel: '2.9 MB',
-            isDemo: true
+            sizeLabel: `${mb} MB`
         });
     }
 
