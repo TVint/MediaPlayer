@@ -215,4 +215,17 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initialize with Power LED ready
     if (ledPower) ledPower.classList.add('on');
     resetVisuals();
+
+    window.addEventListener('pirate:trackloaded', (e) => {
+        const d = e.detail || {};
+        if (cassetteLabel && d.title) cassetteLabel.textContent = d.title.toUpperCase();
+        if (d.autoPlay) {
+            handlePlay(engine.currentTrackIndex || 0);
+        }
+    });
+
+    window.addEventListener('pirate:trackcleared', () => {
+        handleStop();
+        if (cassetteLabel) cassetteLabel.textContent = 'NESSUNA TRACCIA';
+    });
 });

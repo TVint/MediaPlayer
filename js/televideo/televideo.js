@@ -381,7 +381,19 @@
 
     audioEl.addEventListener('timeupdate', syncTrackTimer);
     audioEl.addEventListener('loadedmetadata', syncTrackTimer);
-    audioEl.addEventListener('ended', stopTrack);
+    audioEl.addEventListener('ended', () => {
+        if (window.pirateShell && window.pirateShell.handleTrackEnded()) return;
+        stopTrack();
+    });
+
+    window.addEventListener('pirate:trackloaded', (e) => {
+        const d = e.detail || {};
+        if (d.autoPlay) {
+            playTrack(state.activeRow || indexRows[0], false);
+        }
+    });
+
+    window.addEventListener('pirate:trackcleared', stopTrack);
 
     const DAYS = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
     const MONTHS = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];

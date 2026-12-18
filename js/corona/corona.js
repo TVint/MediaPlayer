@@ -231,12 +231,13 @@ class Wmp9CoronaSkinEngine {
         document.getElementById('btn-c9-play').addEventListener('click', () => this.togglePlay());
         document.getElementById('btn-c9-stop').addEventListener('click', () => this.stop());
         document.getElementById('btn-c9-prev').addEventListener('click', () => {
-            if (this.tracks.length > 1) this.playTrackAt((this.currentTrackIdx - 1 + this.tracks.length) % this.tracks.length);
+            if (window.pirateShell) window.pirateShell.prevTrack(true);
+            else if (this.tracks.length > 1) this.playTrackAt((this.currentTrackIdx - 1 + this.tracks.length) % this.tracks.length);
             else this.audioEl.currentTime = 0;
         });
         document.getElementById('btn-c9-next').addEventListener('click', () => {
-            if (this.tracks.length > 1) this.playTrackAt((this.currentTrackIdx + 1) % this.tracks.length);
-            else if (window.pirateShell) window.pirateShell.openTrackGate(false);
+            if (window.pirateShell) window.pirateShell.nextTrack(true);
+            else if (this.tracks.length > 1) this.playTrackAt((this.currentTrackIdx + 1) % this.tracks.length);
         });
         document.getElementById('btn-c9-mute').addEventListener('click', () => {
             this.isMuted = !this.isMuted;
@@ -473,6 +474,10 @@ class Wmp9CoronaSkinEngine {
     }
 
     playTrackAt(idx) {
+        if (window.pirateShell && window.pirateShell.tracks[idx]) {
+            window.pirateShell.selectTrack(idx, true);
+            return;
+        }
         if (!this.tracks[idx]) return;
         this.currentTrackIdx = idx;
         const tr = this.tracks[idx];
@@ -506,15 +511,34 @@ class Wmp9CoronaSkinEngine {
             if (dur > 0) this.updateSeekUI(cur / dur);
         });
 
-        this.audioEl.addEventListener('ended', () => this.stop());
+        this.audioEl.addEventListener('ended', () => {
+            if (window.pirateShell && window.pirateShell.handleTrackEnded()) return;
+            this.stop();
+        });
+
+        window.addEventListener('pirate:playlistupdated', (e) => {
+            const d = e.detail || {};
+            this.tracks = (d.tracks || []).map((t) => ({
+                title: t.title,
+                url: t.url,
+                sizeLabel: t.durationLabel !== '--:--' ? t.durationLabel : (t.sizeLabel || '')
+            }));
+            this.currentTrackIdx = typeof d.currentIndex === 'number' ? d.currentIndex : 0;
+            this.renderPlaylist();
+        });
 
         window.addEventListener('pirate:trackloaded', (e) => {
             const d = e.detail || {};
             if (!d.url) return;
             this.stop();
-            this.tracks.unshift({ title: d.title || 'Track', url: d.url, sizeLabel: d.sizeLabel || '' });
-            this.currentTrackIdx = 0;
-            this.renderPlaylist();
+            if (d.autoPlay) {
+                this.play();
+            }
+        });
+
+        window.addEventListener('pirate:trackcleared', () => {
+            this.stop();
+            document.getElementById('corona-track-title').textContent = 'NESSUNA TRACCIA';
         });
     }
 

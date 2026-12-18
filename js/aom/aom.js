@@ -877,21 +877,36 @@ class AgeOfMythologyWmp7Skin {
             this.selectTrack(0, true);
         });
 
-        // Sync with Universal Pre-Execution Track Gate
+        // Sync with Universal Right-Side Drag & Drop Tracklist
+        window.addEventListener('pirate:playlistupdated', (e) => {
+            const d = e.detail || {};
+            AOM_SOUNDTRACKS.length = 0;
+            (d.tracks || []).forEach((t) => {
+                AOM_SOUNDTRACKS.push({
+                    title: t.title || 'Audio Track',
+                    artist: t.artist || 'Local Audio',
+                    duration: (t.durationLabel && t.durationLabel !== '--:--') ? t.durationLabel : (t.sizeLabel || '--:--'),
+                    offset: 0,
+                    customUrl: t.url
+                });
+            });
+            this.currentTrackIdx = typeof d.currentIndex === 'number' ? Math.max(0, d.currentIndex) : 0;
+            this.renderPlaylist();
+        });
+
         window.addEventListener('pirate:trackloaded', (e) => {
             const d = e.detail || {};
             if (!d.url) return;
             this.stopPlayback();
-            AOM_SOUNDTRACKS.unshift({
-                title: d.title || 'Loaded Track',
-                artist: d.artist || 'Local Audio',
-                duration: d.sizeLabel || '--:--',
-                offset: 0,
-                customUrl: d.url
-            });
-            this.currentTrackIdx = 0;
-            this.renderPlaylist();
             document.getElementById('anubis-marquee-text').textContent = `${d.artist || 'Audio'} - ${d.title || 'Track'}`;
+            if (d.autoPlay) {
+                this.startPlayback();
+            }
+        });
+
+        window.addEventListener('pirate:trackcleared', () => {
+            this.stopPlayback();
+            document.getElementById('anubis-marquee-text').textContent = 'Nessuna traccia';
         });
     }
 
@@ -922,6 +937,10 @@ class AgeOfMythologyWmp7Skin {
     }
 
     selectTrack(idx, autoPlay = false) {
+        if (window.pirateShell && window.pirateShell.tracks.length) {
+            window.pirateShell.selectTrack(idx, autoPlay);
+            return;
+        }
         if (!AOM_SOUNDTRACKS.length) {
             if (window.pirateShell) window.pirateShell.openTrackGate(false);
             return;
@@ -1001,6 +1020,7 @@ class AgeOfMythologyWmp7Skin {
         });
 
         this.audioEl.addEventListener('ended', () => {
+            if (window.pirateShell && window.pirateShell.handleTrackEnded()) return;
             this.selectTrack(this.getNextTrackIndex(), true);
         });
 

@@ -237,13 +237,14 @@ class AlienwareInvaderWmpSkin {
         document.getElementById('btn-aw-stop').addEventListener('click', () => this.stop());
         document.getElementById('btn-aw-prev').addEventListener('click', () => {
             this.playClickSfx();
-            if (this.tracks.length > 1) this.playTrackAt((this.currentTrackIdx - 1 + this.tracks.length) % this.tracks.length);
+            if (window.pirateShell) window.pirateShell.prevTrack(true);
+            else if (this.tracks.length > 1) this.playTrackAt((this.currentTrackIdx - 1 + this.tracks.length) % this.tracks.length);
             else this.audioEl.currentTime = 0;
         });
         document.getElementById('btn-aw-next').addEventListener('click', () => {
             this.playClickSfx();
-            if (this.tracks.length > 1) this.playTrackAt((this.currentTrackIdx + 1) % this.tracks.length);
-            else if (window.pirateShell) window.pirateShell.openTrackGate(false);
+            if (window.pirateShell) window.pirateShell.nextTrack(true);
+            else if (this.tracks.length > 1) this.playTrackAt((this.currentTrackIdx + 1) % this.tracks.length);
         });
         document.getElementById('btn-aw-mute').addEventListener('click', () => {
             this.playClickSfx();
@@ -547,6 +548,10 @@ class AlienwareInvaderWmpSkin {
     }
 
     playTrackAt(idx) {
+        if (window.pirateShell && window.pirateShell.tracks[idx]) {
+            window.pirateShell.selectTrack(idx, true);
+            return;
+        }
         if (!this.tracks[idx]) return;
         this.currentTrackIdx = idx;
         const tr = this.tracks[idx];
@@ -582,15 +587,34 @@ class AlienwareInvaderWmpSkin {
             }
         });
 
-        this.audioEl.addEventListener('ended', () => this.stop());
+        this.audioEl.addEventListener('ended', () => {
+            if (window.pirateShell && window.pirateShell.handleTrackEnded()) return;
+            this.stop();
+        });
+
+        window.addEventListener('pirate:playlistupdated', (e) => {
+            const d = e.detail || {};
+            this.tracks = (d.tracks || []).map((t) => ({
+                title: t.title,
+                url: t.url,
+                sizeLabel: t.durationLabel !== '--:--' ? t.durationLabel : (t.sizeLabel || '')
+            }));
+            this.currentTrackIdx = typeof d.currentIndex === 'number' ? d.currentIndex : 0;
+            this.renderPlaylist();
+        });
 
         window.addEventListener('pirate:trackloaded', (e) => {
             const d = e.detail || {};
             if (!d.url) return;
             this.stop();
-            this.tracks.unshift({ title: d.title || 'Track', url: d.url, sizeLabel: d.sizeLabel || '' });
-            this.currentTrackIdx = 0;
-            this.renderPlaylist();
+            if (d.autoPlay) {
+                this.play();
+            }
+        });
+
+        window.addEventListener('pirate:trackcleared', () => {
+            this.stop();
+            document.getElementById('hud-track-title').textContent = 'NESSUNA TRACCIA';
         });
     }
 

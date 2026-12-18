@@ -984,5 +984,24 @@ class TechnicsSL1200Engine {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    window.technicsEngine = new TechnicsSL1200Engine();
+    const engine = new TechnicsSL1200Engine();
+    window.technicsEngine = engine;
+
+    window.addEventListener('pirate:trackloaded', (e) => {
+        const d = e.detail || {};
+        if (d.autoPlay) {
+            engine.initAudioEngine();
+            engine.powerOn = true;
+            engine.motorRunning = true;
+            engine.applyMotorPlaybackRate();
+            engine.audio.play().catch(() => {});
+            engine.syncHardwareUI();
+        }
+    });
+
+    window.addEventListener('pirate:trackcleared', () => {
+        engine.motorRunning = false;
+        engine.audio.pause();
+        engine.syncHardwareUI();
+    });
 });

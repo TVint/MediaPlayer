@@ -1,13 +1,17 @@
 /**
  * ============================================================================
- * UNIVERSAL MOBILE-FIRST PLAYER SHELL & PRE-EXECUTION TRACK LOADER
+ * UNIVERSAL MOBILE-FIRST PLAYER SHELL, PRE-EXECUTION TRACK LOADER
+ * & RIGHT-SIDE DRAG-AND-DROP TRACKLIST ENGINE
  * File: js/core/player-shell.js
  *
- * - Prompts user AT THE START of every player to load an audio track before run
- * - Upgrades top navbar into a mobile-first compact bar
- * - Provides vertical scrolling Player Switcher Drawer + link to index.html
- * - Injects chosen audio File (blob URL) into the active player's <audio> tag
- *   and syncs track titles across all 9 players
+ * - Prompts user at the start of every player to load audio track(s) before run
+ * - Provides a Right-Side Drag & Drop Tracklist Panel:
+ *     * Docked on the right side on Desktop (>= 900px), slide-in right drawer on Mobile
+ *     * Drag & Drop external audio files from OS/Finder to add tracks
+ *     * Multi-file picker (+ Aggiungi) to add one or multiple tracks
+ *     * Drag & Drop track rows (mouse + touch handle ⠿) to reorder the queue
+ *     * Per-track remove button (✕) + Clear All (🗑️)
+ *     * Click any track to play, Prev/Next queue controls, and Auto-Next
  * ============================================================================
  */
 
@@ -86,13 +90,21 @@ const PIRATE_PLAYERS_CATALOG = [
     }
 ];
 
+const VALID_AUDIO_EXT_RE = /\.(mp3|wav|m4a|ogg|flac|aac|opus|webm|aif|aiff)$/i;
+
 class PirateMobilePlayerShell {
     constructor() {
         this.audioEl = document.querySelector('audio');
-        this.currentBlobUrl = null;
+        this.tracks = [];
+        this.currentIndex = -1;
+        this.activeTrackId = null;
+        this.trackUidSeq = 1;
         this.hasLoadedInitialTrack = false;
-        this.currentPlayer = this.detectCurrentPlayer();
+        this.autoAdvance = true;
+        this.draggingTrackId = null;
+        this._lastEndedStamp = 0;
 
+        this.currentPlayer = this.detectCurrentPlayer();
         this.init();
     }
 
@@ -107,21 +119,44 @@ class PirateMobilePlayerShell {
     }
 
     init() {
-        // Hold audio execution until user selects the initial track
+        document.body.classList.add('ps-shell-ready');
+
+        // Open right-side tracklist by default on wide desktop screens (>= 900px)
+        if (window.innerWidth >= 900) {
+            document.body.classList.add('ps-playlist-open');
+        }
+
+        // Hold audio execution until user selects initial track(s)
         if (this.audioEl) {
             try {
                 this.audioEl.pause();
                 this.audioEl.removeAttribute('autoplay');
                 this.audioEl.removeAttribute('src');
             } catch (_) {}
+
+            // Universal fallback auto-advance if individual player doesn't call handleTrackEnded()
+            this.audioEl.addEventListener('ended', () => {
+                setTimeout(() => {
+                    this.handleTrackEnded();
+                }, 25);
+            });
         }
 
         this.upgradeTopNavbar();
         this.buildVerticalPlayerDrawer();
+        this.buildRightPlaylistPanel();
         this.buildPreExecutionTrackGate();
+        this.bindGlobalFileDropGuard();
 
-        // Always ask at the start of the player which track to load before execution
+        // Always ask at the start of the player which track(s) to load before execution
         this.openTrackGate(true);
+    }
+
+    getActiveTrack() {
+        if (this.currentIndex >= 0 && this.tracks[this.currentIndex]) {
+            return this.tracks[this.currentIndex];
+        }
+        return null;
     }
 
     /* ========================================================================
@@ -144,17 +179,17 @@ class PirateMobilePlayerShell {
                 <div class="ps-nav-player-name">${this.currentPlayer.emoji} ${this.currentPlayer.name}</div>
                 <div class="ps-nav-track-name" id="ps-nav-track-label">Nessuna traccia caricata</div>
             </div>
-            <button type="button" class="ps-nav-btn accent" id="ps-btn-change-track" aria-label="Carica traccia audio">
-                <span>📂</span><span>BRANO</span>
+            <button type="button" class="ps-nav-btn accent" id="ps-btn-toggle-playlist" aria-label="Apri o chiudi elenco tracce a destra">
+                <span>🎶</span><span>TRACCE</span><span class="ps-count-badge" id="ps-nav-track-count">0</span>
             </button>
         `;
 
         document.getElementById('ps-btn-open-drawer').addEventListener('click', () => this.openPlayerDrawer());
-        document.getElementById('ps-btn-change-track').addEventListener('click', () => this.openTrackGate(false));
+        document.getElementById('ps-btn-toggle-playlist').addEventListener('click', () => this.togglePlaylistPanel());
     }
 
     /* ========================================================================
-       2. VERTICAL SCROLLING PLAYER MENU DRAWER
+       2. LEFT VERTICAL SCROLLING PLAYER MENU DRAWER
        ======================================================================== */
     buildVerticalPlayerDrawer() {
         const wrap = document.createElement('div');
@@ -202,7 +237,141 @@ class PirateMobilePlayerShell {
     }
 
     /* ========================================================================
-       3. PRE-EXECUTION TRACK LOADER GATE
+       3. RIGHT-SIDE DRAG & DROP TRACKLIST PANEL
+       ======================================================================== */
+    buildRightPlaylistPanel() {
+        // Mobile backdrop when right drawer is open on small screens
+        const backdrop = document.createElement('div');
+        backdrop.className = 'ps-playlist-backdrop';
+        backdrop.id = 'ps-playlist-backdrop';
+        backdrop.addEventListener('click', () => this.closePlaylistPanel());
+        document.body.appendChild(backdrop);
+
+        // Right-edge quick pull tab when panel is collapsed
+        const edgeTab = document.createElement('button');
+        edgeTab.type = 'button';
+        edgeTab.className = 'ps-playlist-edge-tab';
+        edgeTab.id = 'ps-playlist-edge-tab';
+        edgeTab.title = 'Apri elenco tracce';
+        edgeTab.setAttribute('aria-label', 'Apri elenco tracce');
+        edgeTab.innerHTML = `
+            <span>‹</span>
+            <span>🎶</span>
+            <span class="ps-count-badge" id="ps-edge-track-count">0</span>
+        `;
+        edgeTab.addEventListener('click', () => this.openPlaylistPanel());
+        document.body.appendChild(edgeTab);
+
+        // Right-side Tracklist Panel
+        const panel = document.createElement('aside');
+        panel.className = 'ps-playlist-panel';
+        panel.id = 'ps-playlist-panel';
+        panel.setAttribute('aria-label', 'Elenco tracce con drag and drop');
+
+        panel.innerHTML = `
+            <div class="ps-pl-header">
+                <div class="ps-pl-header-left">
+                    <span class="ps-pl-title">ELENCO TRACCE</span>
+                    <span class="ps-count-badge" id="ps-panel-track-count">0</span>
+                </div>
+                <div class="ps-pl-header-actions">
+                    <button type="button" class="ps-pl-icon-btn danger" id="ps-btn-clear-playlist" title="Rimuovi tutte le tracce" hidden>🗑️ Svuota</button>
+                    <button type="button" class="ps-pl-icon-btn" id="ps-btn-close-playlist" title="Chiudi pannello tracce" aria-label="Chiudi pannello tracce">›</button>
+                </div>
+            </div>
+
+            <div class="ps-pl-dropzone-wrap">
+                <label class="ps-pl-dropzone" id="ps-sidebar-dropzone" for="ps-universal-file-input">
+                    <span class="ps-pl-drop-plus">+</span>
+                    <span class="ps-pl-drop-copy">
+                        <span class="ps-pl-drop-main">AGGIUNGI O TRASCINA BRANI</span>
+                        <span class="ps-pl-drop-sub">Drop file audio qui · selezione multipla</span>
+                    </span>
+                </label>
+            </div>
+
+            <div class="ps-pl-list" id="ps-playlist-list" role="list"></div>
+
+            <div class="ps-pl-footer">
+                <div class="ps-pl-transport-row">
+                    <button type="button" class="ps-pl-ctrl-btn" id="ps-pl-prev-btn" title="Traccia precedente" disabled>⏮ Prec</button>
+                    <button type="button" class="ps-pl-ctrl-btn toggle-on" id="ps-pl-autonext-btn" title="Passaggio automatico al brano successivo">🔁 Auto</button>
+                    <button type="button" class="ps-pl-ctrl-btn" id="ps-pl-next-btn" title="Traccia successiva" disabled>Succ ⏭</button>
+                </div>
+                <div class="ps-pl-hint">Trascina ⠿ per riordinare · ✕ per rimuovere</div>
+            </div>
+        `;
+
+        document.body.appendChild(panel);
+
+        document.getElementById('ps-btn-close-playlist').addEventListener('click', () => this.closePlaylistPanel());
+        document.getElementById('ps-btn-clear-playlist').addEventListener('click', () => this.clearAllTracks());
+
+        document.getElementById('ps-pl-prev-btn').addEventListener('click', () => this.prevTrack(true));
+        document.getElementById('ps-pl-next-btn').addEventListener('click', () => this.nextTrack(true));
+        document.getElementById('ps-pl-autonext-btn').addEventListener('click', (e) => {
+            this.autoAdvance = !this.autoAdvance;
+            e.currentTarget.classList.toggle('toggle-on', this.autoAdvance);
+        });
+
+        // External file Drag & Drop over the entire right-side panel
+        let extDragDepth = 0;
+        const isExternalFileDrag = (e) => {
+            if (this.draggingTrackId) return false;
+            const types = (e.dataTransfer && e.dataTransfer.types) ? Array.from(e.dataTransfer.types) : [];
+            return types.includes('Files');
+        };
+
+        panel.addEventListener('dragenter', (e) => {
+            if (!isExternalFileDrag(e)) return;
+            e.preventDefault();
+            extDragDepth++;
+            panel.classList.add('ext-dragover');
+        });
+
+        panel.addEventListener('dragover', (e) => {
+            if (!isExternalFileDrag(e)) return;
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+            panel.classList.add('ext-dragover');
+        });
+
+        panel.addEventListener('dragleave', (e) => {
+            if (!isExternalFileDrag(e)) return;
+            extDragDepth = Math.max(0, extDragDepth - 1);
+            if (extDragDepth === 0) {
+                panel.classList.remove('ext-dragover');
+            }
+        });
+
+        panel.addEventListener('drop', (e) => {
+            if (!isExternalFileDrag(e)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            extDragDepth = 0;
+            panel.classList.remove('ext-dragover');
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+                this.addFiles(e.dataTransfer.files);
+            }
+        });
+
+        this.renderPlaylistPanel();
+    }
+
+    openPlaylistPanel() {
+        document.body.classList.add('ps-playlist-open');
+    }
+
+    closePlaylistPanel() {
+        document.body.classList.remove('ps-playlist-open');
+    }
+
+    togglePlaylistPanel() {
+        document.body.classList.toggle('ps-playlist-open');
+    }
+
+    /* ========================================================================
+       4. PRE-EXECUTION TRACK LOADER GATE
        ======================================================================== */
     buildPreExecutionTrackGate() {
         const gate = document.createElement('div');
@@ -213,19 +382,19 @@ class PirateMobilePlayerShell {
         gate.innerHTML = `
             <div class="ps-gate-card" role="dialog" aria-modal="true" aria-labelledby="ps-gate-heading">
                 <div class="ps-gate-badge">${this.currentPlayer.emoji} ${this.currentPlayer.name}</div>
-                <h2 class="ps-gate-title" id="ps-gate-heading">Carica la traccia audio</h2>
-                <p class="ps-gate-desc">Scegli il brano dal tuo smartphone o computer prima di avviare il player.</p>
+                <h2 class="ps-gate-title" id="ps-gate-heading">Carica le tracce audio</h2>
+                <p class="ps-gate-desc">Seleziona o trascina uno o più brani prima di avviare il player. Potrai gestirli nell'elenco a destra.</p>
 
                 <label class="ps-upload-dropzone" id="ps-upload-dropzone" for="ps-universal-file-input">
                     <span class="ps-upload-icon">📂</span>
-                    <span class="ps-upload-cta-text">TOCCA PER CARICARE UN BRANO</span>
-                    <span class="ps-upload-formats">MP3 · WAV · M4A · OGG · AAC · FLAC</span>
+                    <span class="ps-upload-cta-text">TOCCA O TRASCINA QUI I BRANI</span>
+                    <span class="ps-upload-formats">MP3 · WAV · M4A · OGG · AAC · FLAC (anche multipli)</span>
                 </label>
-                <input type="file" id="ps-universal-file-input" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" hidden>
+                <input type="file" id="ps-universal-file-input" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" multiple hidden>
 
                 <div class="ps-gate-footer-links">
                     <a href="index.html" class="ps-gate-link">← Menu Player</a>
-                    <button type="button" class="ps-gate-link" id="ps-btn-cancel-gate" hidden>Annulla ✕</button>
+                    <button type="button" class="ps-gate-link" id="ps-btn-cancel-gate" hidden>Chiudi ✕</button>
                 </div>
             </div>
         `;
@@ -236,8 +405,9 @@ class PirateMobilePlayerShell {
         const dropzone = document.getElementById('ps-upload-dropzone');
 
         fileInput.addEventListener('change', (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (file) this.loadUserFile(file);
+            if (e.target.files && e.target.files.length) {
+                this.addFiles(e.target.files);
+            }
             fileInput.value = '';
         });
 
@@ -248,9 +418,11 @@ class PirateMobilePlayerShell {
         dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
         dropzone.addEventListener('drop', (e) => {
             e.preventDefault();
+            e.stopPropagation();
             dropzone.classList.remove('dragover');
-            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-            if (file) this.loadUserFile(file);
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+                this.addFiles(e.dataTransfer.files);
+            }
         });
 
         document.getElementById('ps-btn-cancel-gate').addEventListener('click', () => {
@@ -258,7 +430,35 @@ class PirateMobilePlayerShell {
         });
     }
 
+    bindGlobalFileDropGuard() {
+        // Prevent accidental browser page navigation if user drops audio files onto window
+        window.addEventListener('dragover', (e) => {
+            const types = (e.dataTransfer && e.dataTransfer.types) ? Array.from(e.dataTransfer.types) : [];
+            if (types.includes('Files')) {
+                e.preventDefault();
+            }
+        });
+
+        window.addEventListener('drop', (e) => {
+            const types = (e.dataTransfer && e.dataTransfer.types) ? Array.from(e.dataTransfer.types) : [];
+            if (!this.draggingTrackId && types.includes('Files')) {
+                e.preventDefault();
+                if (e.dataTransfer.files && e.dataTransfer.files.length) {
+                    this.addFiles(e.dataTransfer.files);
+                    this.openPlaylistPanel();
+                }
+            }
+        });
+    }
+
     openTrackGate(isInitial = false) {
+        if (!isInitial && this.tracks.length > 0) {
+            // When tracks already exist, opening from player Open button reveals the right-side panel & file picker
+            this.openPlaylistPanel();
+            const inp = document.getElementById('ps-universal-file-input');
+            if (inp) inp.click();
+            return;
+        }
         const gate = document.getElementById('ps-track-gate');
         const cancelBtn = document.getElementById('ps-btn-cancel-gate');
         if (cancelBtn) cancelBtn.hidden = isInitial && !this.hasLoadedInitialTrack;
@@ -266,35 +466,410 @@ class PirateMobilePlayerShell {
     }
 
     closeTrackGate() {
-        document.getElementById('ps-track-gate').hidden = true;
+        const gate = document.getElementById('ps-track-gate');
+        if (gate) gate.hidden = true;
     }
 
-    loadUserFile(file) {
-        if (this.currentBlobUrl) {
-            try { URL.revokeObjectURL(this.currentBlobUrl); } catch (_) {}
-        }
-        const blobUrl = URL.createObjectURL(file);
-        this.currentBlobUrl = blobUrl;
+    /* ========================================================================
+       5. MULTI-TRACK ADD, REMOVE, REORDER & SELECTION LOGIC
+       ======================================================================== */
+    addFiles(fileList) {
+        const files = Array.from(fileList || []).filter((f) => {
+            return (f.type && f.type.startsWith('audio/')) || VALID_AUDIO_EXT_RE.test(f.name || '');
+        });
+        if (!files.length) return;
 
-        const rawTitle = file.name.replace(/\.[^/.]+$/, '').replace(/[_]+/g, ' ').trim() || 'Audio Track';
-        const mb = (file.size / (1024 * 1024)).toFixed(1);
+        const wasEmpty = this.tracks.length === 0;
+
+        files.forEach((file) => {
+            const blobUrl = URL.createObjectURL(file);
+            const rawTitle = file.name.replace(/\.[^/.]+$/, '').replace(/[_]+/g, ' ').trim() || 'Audio Track';
+            const mb = (file.size / (1024 * 1024)).toFixed(1);
+            const trackObj = {
+                id: `trk-${this.trackUidSeq++}`,
+                url: blobUrl,
+                title: rawTitle,
+                artist: 'Traccia Utente',
+                fileName: file.name,
+                sizeLabel: `${mb} MB`,
+                durationLabel: '--:--'
+            };
+            this.tracks.push(trackObj);
+            this.probeTrackDuration(trackObj);
+        });
+
+        if (wasEmpty) {
+            // Load first track ready for playback (without forced autoplay before user presses Play)
+            this.selectTrack(0, false);
+        } else {
+            this.syncActiveIndex();
+            this.renderPlaylistPanel();
+            this.emitPlaylistUpdated();
+            this.closeTrackGate();
+        }
+    }
+
+    probeTrackDuration(trackObj) {
+        try {
+            const probe = new Audio();
+            probe.preload = 'metadata';
+            probe.src = trackObj.url;
+            probe.addEventListener('loadedmetadata', () => {
+                if (isFinite(probe.duration) && probe.duration > 0) {
+                    const m = String(Math.floor(probe.duration / 60)).padStart(2, '0');
+                    const s = String(Math.floor(probe.duration % 60)).padStart(2, '0');
+                    trackObj.durationLabel = `${m}:${s}`;
+                    this.renderPlaylistPanel();
+                    this.emitPlaylistUpdated();
+                }
+            }, { once: true });
+        } catch (_) {}
+    }
+
+    removeTrack(trackId) {
+        const idx = this.tracks.findIndex((t) => t.id === trackId);
+        if (idx === -1) return;
+
+        const removed = this.tracks[idx];
+        const wasActive = removed.id === this.activeTrackId;
+        const wasPlaying = Boolean(this.audioEl && !this.audioEl.paused);
+
+        this.tracks.splice(idx, 1);
+        if (removed.url) {
+            try { URL.revokeObjectURL(removed.url); } catch (_) {}
+        }
+
+        if (this.tracks.length === 0) {
+            this.resetEmptyState();
+            return;
+        }
+
+        if (wasActive) {
+            const nextIdx = Math.min(idx, this.tracks.length - 1);
+            this.selectTrack(nextIdx, wasPlaying);
+        } else {
+            this.syncActiveIndex();
+            this.renderPlaylistPanel();
+            this.emitPlaylistUpdated();
+        }
+    }
+
+    clearAllTracks() {
+        this.tracks.forEach((t) => {
+            if (t.url) {
+                try { URL.revokeObjectURL(t.url); } catch (_) {}
+            }
+        });
+        this.tracks = [];
+        this.resetEmptyState();
+    }
+
+    resetEmptyState() {
+        this.currentIndex = -1;
+        this.activeTrackId = null;
+        this.hasLoadedInitialTrack = false;
+
+        if (this.audioEl) {
+            try {
+                this.audioEl.pause();
+                this.audioEl.removeAttribute('src');
+                this.audioEl.load();
+            } catch (_) {}
+        }
+
+        const navTrack = document.getElementById('ps-nav-track-label');
+        if (navTrack) navTrack.textContent = 'Nessuna traccia caricata';
+
+        this.renderPlaylistPanel();
+        this.emitPlaylistUpdated();
+        window.dispatchEvent(new CustomEvent('pirate:trackcleared'));
+    }
+
+    reorderTrack(fromIdx, toIdx) {
+        if (
+            fromIdx === toIdx ||
+            fromIdx < 0 ||
+            toIdx < 0 ||
+            fromIdx >= this.tracks.length ||
+            toIdx >= this.tracks.length
+        ) {
+            return;
+        }
+        const [moved] = this.tracks.splice(fromIdx, 1);
+        this.tracks.splice(toIdx, 0, moved);
+        this.syncActiveIndex();
+        this.renderPlaylistPanel();
+        this.emitPlaylistUpdated();
+    }
+
+    syncActiveIndex() {
+        if (!this.activeTrackId) {
+            this.currentIndex = this.tracks.length ? 0 : -1;
+            return;
+        }
+        const idx = this.tracks.findIndex((t) => t.id === this.activeTrackId);
+        this.currentIndex = idx;
+    }
+
+    selectTrack(index, autoPlay = false) {
+        if (!this.tracks.length) {
+            this.openTrackGate(false);
+            return false;
+        }
+        const safeIdx = ((index % this.tracks.length) + this.tracks.length) % this.tracks.length;
+        const track = this.tracks[safeIdx];
+        this.currentIndex = safeIdx;
+        this.activeTrackId = track.id;
 
         this.applyTrackToPlayer({
-            url: blobUrl,
-            title: rawTitle,
-            artist: 'Traccia Utente',
-            fileName: file.name,
-            sizeLabel: `${mb} MB`
+            ...track,
+            index: safeIdx,
+            total: this.tracks.length,
+            autoPlay: Boolean(autoPlay)
+        });
+
+        this.renderPlaylistPanel();
+        this.emitPlaylistUpdated();
+        return true;
+    }
+
+    nextTrack(autoPlay = true) {
+        if (!this.tracks.length) {
+            this.openTrackGate(false);
+            return false;
+        }
+        if (this.tracks.length === 1) {
+            if (this.audioEl) this.audioEl.currentTime = 0;
+            if (autoPlay && this.audioEl) this.audioEl.play().catch(() => {});
+            return true;
+        }
+        return this.selectTrack(this.currentIndex + 1, autoPlay);
+    }
+
+    prevTrack(autoPlay = true) {
+        if (!this.tracks.length) {
+            this.openTrackGate(false);
+            return false;
+        }
+        if (this.tracks.length === 1) {
+            if (this.audioEl) this.audioEl.currentTime = 0;
+            if (autoPlay && this.audioEl) this.audioEl.play().catch(() => {});
+            return true;
+        }
+        return this.selectTrack(this.currentIndex - 1, autoPlay);
+    }
+
+    handleTrackEnded() {
+        const now = Date.now();
+        if (now - this._lastEndedStamp < 300) return true;
+        if (this.autoAdvance && this.tracks.length > 1) {
+            this._lastEndedStamp = now;
+            this.nextTrack(true);
+            return true;
+        }
+        return false;
+    }
+
+    emitPlaylistUpdated() {
+        window.dispatchEvent(new CustomEvent('pirate:playlistupdated', {
+            detail: {
+                tracks: this.tracks.slice(),
+                currentIndex: this.currentIndex,
+                activeTrackId: this.activeTrackId
+            }
+        }));
+    }
+
+    /* ========================================================================
+       6. RENDER RIGHT-SIDE DRAG & DROP TRACKLIST ROWS (MOUSE + TOUCH REORDER)
+       ======================================================================== */
+    renderPlaylistPanel() {
+        const count = this.tracks.length;
+        ['ps-nav-track-count', 'ps-edge-track-count', 'ps-panel-track-count'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = String(count);
+        });
+
+        const clearBtn = document.getElementById('ps-btn-clear-playlist');
+        if (clearBtn) clearBtn.hidden = count === 0;
+
+        const prevBtn = document.getElementById('ps-pl-prev-btn');
+        const nextBtn = document.getElementById('ps-pl-next-btn');
+        if (prevBtn) prevBtn.disabled = count === 0;
+        if (nextBtn) nextBtn.disabled = count === 0;
+
+        const listEl = document.getElementById('ps-playlist-list');
+        if (!listEl) return;
+        listEl.innerHTML = '';
+
+        if (count === 0) {
+            listEl.innerHTML = `
+                <div class="ps-pl-empty">
+                    <span class="ps-pl-empty-icon">🎵</span>
+                    <span class="ps-pl-empty-text">Nessuna traccia in coda.<br>Trascina qui i tuoi file audio o clicca <strong>+ Aggiungi</strong>.</span>
+                </div>
+            `;
+            return;
+        }
+
+        const clearDropClasses = () => {
+            listEl.querySelectorAll('.ps-track-row').forEach((r) => {
+                r.classList.remove('drop-before', 'drop-after', 'is-dragging');
+            });
+        };
+
+        this.tracks.forEach((tr, idx) => {
+            const isActive = tr.id === this.activeTrackId;
+            const row = document.createElement('div');
+            row.className = `ps-track-row${isActive ? ' active' : ''}`;
+            row.setAttribute('role', 'listitem');
+            row.setAttribute('draggable', 'true');
+            row.dataset.trackId = tr.id;
+            row.dataset.index = String(idx);
+
+            const numText = isActive ? '▶' : String(idx + 1).padStart(2, '0');
+
+            row.innerHTML = `
+                <span class="ps-track-handle" title="Trascina per riordinare" aria-label="Trascina per riordinare">⠿</span>
+                <span class="ps-track-index">${numText}</span>
+                <div class="ps-track-meta" title="${this.escapeAttr(tr.title)}">
+                    <span class="ps-track-title">${this.escapeHtml(tr.title)}</span>
+                    <span class="ps-track-sub">
+                        <span>${tr.durationLabel || '--:--'}</span>
+                        <span>·</span>
+                        <span>${tr.sizeLabel || ''}</span>
+                    </span>
+                </div>
+                <button type="button" class="ps-track-remove" title="Rimuovi traccia" aria-label="Rimuovi ${this.escapeAttr(tr.title)}">✕</button>
+            `;
+
+            // Click row to load & play track
+            row.addEventListener('click', (e) => {
+                if (e.target.closest('.ps-track-remove') || e.target.closest('.ps-track-handle')) return;
+                this.selectTrack(idx, true);
+            });
+
+            // Remove track button
+            row.querySelector('.ps-track-remove').addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.removeTrack(tr.id);
+            });
+
+            // HTML5 Desktop Drag & Drop Reordering
+            row.addEventListener('dragstart', (e) => {
+                this.draggingTrackId = tr.id;
+                row.classList.add('is-dragging');
+                if (e.dataTransfer) {
+                    e.dataTransfer.effectAllowed = 'move';
+                    try { e.dataTransfer.setData('text/plain', tr.id); } catch (_) {}
+                }
+            });
+
+            row.addEventListener('dragover', (e) => {
+                if (!this.draggingTrackId || this.draggingTrackId === tr.id) return;
+                e.preventDefault();
+                if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+
+                const rect = row.getBoundingClientRect();
+                const isAfter = (e.clientY - rect.top) > rect.height / 2;
+                row.classList.toggle('drop-before', !isAfter);
+                row.classList.toggle('drop-after', isAfter);
+            });
+
+            row.addEventListener('dragleave', () => {
+                row.classList.remove('drop-before', 'drop-after');
+            });
+
+            row.addEventListener('drop', (e) => {
+                if (!this.draggingTrackId) return;
+                e.preventDefault();
+                e.stopPropagation();
+
+                const draggedId = this.draggingTrackId;
+                this.draggingTrackId = null;
+
+                const fromIdx = this.tracks.findIndex((t) => t.id === draggedId);
+                let targetIdx = idx;
+                const rect = row.getBoundingClientRect();
+                const isAfter = (e.clientY - rect.top) > rect.height / 2;
+
+                clearDropClasses();
+                if (fromIdx === -1 || fromIdx === targetIdx) return;
+
+                if (fromIdx < targetIdx && !isAfter) targetIdx -= 1;
+                else if (fromIdx > targetIdx && isAfter) targetIdx += 1;
+
+                this.reorderTrack(fromIdx, Math.max(0, Math.min(this.tracks.length - 1, targetIdx)));
+            });
+
+            row.addEventListener('dragend', () => {
+                this.draggingTrackId = null;
+                clearDropClasses();
+            });
+
+            // Touch / Mobile Pointer Drag Reordering via ⠿ Handle
+            const handle = row.querySelector('.ps-track-handle');
+            handle.addEventListener('pointerdown', (e) => {
+                if (e.pointerType === 'mouse') return; // Mouse uses native HTML5 dragstart
+                e.preventDefault();
+                e.stopPropagation();
+                handle.setPointerCapture(e.pointerId);
+
+                this.draggingTrackId = tr.id;
+                row.classList.add('is-dragging');
+                let hoverTargetIdx = idx;
+                let hoverAfter = false;
+
+                const onMove = (ev) => {
+                    const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+                    const targetRow = hit && hit.closest ? hit.closest('.ps-track-row') : null;
+                    listEl.querySelectorAll('.ps-track-row').forEach((r) => {
+                        r.classList.remove('drop-before', 'drop-after');
+                    });
+                    if (targetRow && targetRow !== row) {
+                        const rIdx = Number(targetRow.dataset.index);
+                        const rect = targetRow.getBoundingClientRect();
+                        hoverAfter = (ev.clientY - rect.top) > rect.height / 2;
+                        hoverTargetIdx = rIdx;
+                        targetRow.classList.toggle('drop-before', !hoverAfter);
+                        targetRow.classList.toggle('drop-after', hoverAfter);
+                    }
+                };
+
+                const onUp = () => {
+                    handle.removeEventListener('pointermove', onMove);
+                    handle.removeEventListener('pointerup', onUp);
+                    handle.removeEventListener('pointercancel', onUp);
+                    const fromIdx = this.tracks.findIndex((t) => t.id === tr.id);
+                    this.draggingTrackId = null;
+                    clearDropClasses();
+
+                    let dest = hoverTargetIdx;
+                    if (fromIdx !== -1 && fromIdx !== dest) {
+                        if (fromIdx < dest && !hoverAfter) dest -= 1;
+                        else if (fromIdx > dest && hoverAfter) dest += 1;
+                        this.reorderTrack(fromIdx, Math.max(0, Math.min(this.tracks.length - 1, dest)));
+                    }
+                };
+
+                handle.addEventListener('pointermove', onMove);
+                handle.addEventListener('pointerup', onUp);
+                handle.addEventListener('pointercancel', onUp);
+            });
+
+            listEl.appendChild(row);
         });
     }
 
+    /* ========================================================================
+       7. APPLY LOADED TRACK TO ACTIVE PLAYER
+       ======================================================================== */
     applyTrackToPlayer(detail) {
         this.hasLoadedInitialTrack = true;
 
         if (this.audioEl) {
             try { this.audioEl.pause(); } catch (_) {}
 
-            // Remove restrictive crossorigin on blob: or file:// so Web Audio API works cleanly
             if (detail.url.startsWith('blob:') || window.location.protocol === 'file:') {
                 this.audioEl.removeAttribute('crossorigin');
             }
@@ -302,11 +877,9 @@ class PirateMobilePlayerShell {
             this.audioEl.load();
         }
 
-        // Update Top Navbar Indicator
         const navTrack = document.getElementById('ps-nav-track-label');
         if (navTrack) navTrack.textContent = `♪ ${detail.title}`;
 
-        // Sync display elements across all 9 players automatically
         const upperTitle = detail.title.toUpperCase();
         const titleTargets = [
             'cassette-track-title',
@@ -332,10 +905,21 @@ class PirateMobilePlayerShell {
             txMarquee.textContent = `*** TRACCIA CARICATA: ${upperTitle} (${detail.sizeLabel}) *** PREMI PLAY [100] PER AVVIARE LA RIPRODUZIONE ***`;
         }
 
-        // Dispatch universal event for player-specific engines (Classic, AoM, Technics vinyl decoder, etc.)
+        // Dispatch universal event for player-specific engines
         window.dispatchEvent(new CustomEvent('pirate:trackloaded', { detail }));
 
         this.closeTrackGate();
+    }
+
+    escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    escapeAttr(str) {
+        return this.escapeHtml(str).replace(/"/g, '&quot;');
     }
 }
 

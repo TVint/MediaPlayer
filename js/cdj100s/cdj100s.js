@@ -1096,5 +1096,29 @@ class PioneerCDJ100SEngine {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    window.cdj100sEngine = new PioneerCDJ100SEngine();
+    const engine = new PioneerCDJ100SEngine();
+    window.cdj100sEngine = engine;
+
+    window.addEventListener('pirate:trackloaded', (e) => {
+        const d = e.detail || {};
+        const deck = engine.decks.A;
+        if (deck) {
+            deck.discLoaded = true;
+            deck.cuePoint = 0;
+            deck.virtualTime = 0;
+            if (d.autoPlay) {
+                engine.startDeckPlayback('A');
+            } else {
+                engine.syncDeckUI('A');
+            }
+        }
+    });
+
+    window.addEventListener('pirate:trackcleared', () => {
+        engine.pauseDeckPlayback('A');
+        if (engine.decks.A) {
+            engine.decks.A.discLoaded = false;
+            engine.syncDeckUI('A');
+        }
+    });
 });

@@ -1,14 +1,28 @@
 /* ============================================================================
-   UNIVERSAL MOBILE-FIRST PLAYER SHELL & PRE-EXECUTION TRACK LOADER
+   UNIVERSAL MOBILE-FIRST PLAYER SHELL, PRE-EXECUTION TRACK LOADER
+   & RIGHT-SIDE DRAG-AND-DROP TRACKLIST PANEL
    File: css/player-shell.css
-   - Compact 46px mobile-first top bar (☰ Vertical Menu | Active Track | 📂 Load)
-   - Pre-execution Track Loader Gate (prompts user for audio track before run)
-   - Full-height Vertical Scrolling Player Menu Drawer
    ============================================================================ */
 
-/* Override legacy multi-pill retro-nav-bar into a clean mobile-first 46px bar */
+body.ps-shell-ready {
+    padding-top: 46px !important;
+    transition: padding-right 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 900px) {
+    body.ps-shell-ready.ps-playlist-open {
+        padding-right: 316px !important;
+    }
+}
+
+/* Fixed Full-Width 46px Top Bar */
 .retro-nav-bar.ps-upgraded {
-    width: 100%;
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100% !important;
+    height: 46px;
     min-height: 46px;
     padding: 6px 10px;
     background: #0c0f14;
@@ -18,9 +32,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    position: sticky;
-    top: 0;
-    z-index: 9500;
+    z-index: 9600;
 }
 
 .ps-nav-btn {
@@ -29,11 +41,11 @@
     color: #f8fafc;
     border: 1px solid #334155;
     border-radius: 6px;
-    padding: 7px 11px;
+    padding: 6px 10px;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.3px;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -56,6 +68,22 @@
     background: linear-gradient(180deg, #d97706 0%, #9a3412 100%);
     border-color: #f59e0b;
     color: #fffbeb;
+}
+
+.ps-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    color: #fde68a;
 }
 
 .ps-nav-center {
@@ -94,8 +122,11 @@
 
 .ps-gate-backdrop {
     position: fixed;
-    inset: 0;
-    z-index: 98000;
+    top: 46px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9550;
     background: rgba(5, 7, 12, 0.88);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -104,7 +135,13 @@
     justify-content: center;
     padding: 16px;
     opacity: 1;
-    transition: opacity 0.22s ease;
+    transition: opacity 0.22s ease, right 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 900px) {
+    body.ps-playlist-open .ps-gate-backdrop {
+        right: 316px;
+    }
 }
 
 .ps-gate-backdrop[hidden] {
@@ -157,7 +194,6 @@
     color: #94a3b8;
 }
 
-/* Big Thumb-Friendly File Drop / Tap Zone */
 .ps-upload-dropzone {
     display: flex;
     flex-direction: column;
@@ -222,7 +258,7 @@
 }
 
 /* ============================================================================
-   2. FULL-HEIGHT VERTICAL SCROLLING PLAYER DRAWER (#ps-player-drawer)
+   2. LEFT VERTICAL SCROLLING PLAYER DRAWER (#ps-player-drawer)
    ============================================================================ */
 
 .ps-drawer-backdrop {
@@ -277,7 +313,6 @@
     cursor: pointer;
 }
 
-/* Vertical Scrolling List inside Drawer */
 .ps-drawer-scroll {
     flex: 1;
     overflow-y: auto;
@@ -358,4 +393,462 @@
 .ps-player-era {
     font-size: 11px;
     color: #94a3b8;
+}
+
+/* ============================================================================
+   3. RIGHT-SIDE DRAG & DROP TRACKLIST PANEL (#ps-playlist-panel)
+   - Docked on the right side on Desktop (>= 900px)
+   - Slide-in right drawer with right-edge quick handle on Mobile (< 900px)
+   ============================================================================ */
+
+.ps-playlist-backdrop {
+    position: fixed;
+    top: 46px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9570;
+    background: rgba(3, 5, 10, 0.66);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+}
+
+body.ps-playlist-open .ps-playlist-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+@media (min-width: 900px) {
+    .ps-playlist-backdrop {
+        display: none !important;
+    }
+}
+
+/* Right-Edge Quick Pull Tab (shown whenever panel is collapsed) */
+.ps-playlist-edge-tab {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 9560;
+    appearance: none;
+    background: linear-gradient(180deg, #1a2230 0%, #0f141d 100%);
+    color: #fbbf24;
+    border: 1px solid #f59e0b;
+    border-right: none;
+    border-radius: 10px 0 0 10px;
+    padding: 10px 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: -6px 6px 20px rgba(0, 0, 0, 0.72);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    transition: transform 0.2s ease, opacity 0.2s ease, background 0.15s ease;
+}
+
+.ps-playlist-edge-tab:hover {
+    background: #242f42;
+}
+
+body.ps-playlist-open .ps-playlist-edge-tab {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(100%, -50%);
+}
+
+/* Right-Side Panel Container */
+.ps-playlist-panel {
+    position: fixed;
+    top: 46px;
+    right: 0;
+    bottom: 0;
+    width: min(90vw, 316px);
+    z-index: 9580;
+    background: linear-gradient(180deg, #111620 0%, #0b0e15 100%);
+    border-left: 1px solid #293446;
+    box-shadow: -14px 0 42px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    color: #f1f5f9;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+    transform: translateX(100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body.ps-playlist-open .ps-playlist-panel {
+    transform: translateX(0);
+}
+
+/* External OS File Drag-Over Glow State */
+.ps-playlist-panel.ext-dragover {
+    border-left-color: #f59e0b;
+    box-shadow: inset 0 0 0 2px #f59e0b, -14px 0 42px rgba(0, 0, 0, 0.85);
+}
+
+/* Panel Header */
+.ps-pl-header {
+    padding: 11px 12px;
+    background: #151c28;
+    border-bottom: 1px solid #222c3c;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.ps-pl-header-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.ps-pl-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8.5px;
+    color: #fbbf24;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.ps-pl-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.ps-pl-icon-btn {
+    appearance: none;
+    background: #1e2736;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    height: 27px;
+    padding: 0 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.ps-pl-icon-btn:hover {
+    background: #2b374b;
+    color: #ffffff;
+    border-color: #64748b;
+}
+
+.ps-pl-icon-btn.danger:hover {
+    background: rgba(220, 38, 38, 0.22);
+    border-color: #ef4444;
+    color: #fecaca;
+}
+
+.ps-pl-icon-btn[hidden] {
+    display: none !important;
+}
+
+/* Add / External File Dropzone inside Right Sidebar */
+.ps-pl-dropzone-wrap {
+    padding: 10px 10px 6px;
+}
+
+.ps-pl-dropzone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 10px 11px;
+    border-radius: 9px;
+    background: rgba(245, 158, 11, 0.09);
+    border: 1.5px dashed rgba(245, 158, 11, 0.65);
+    color: #fef3c7;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+}
+
+.ps-pl-dropzone:hover,
+.ps-pl-dropzone.dragover,
+.ps-playlist-panel.ext-dragover .ps-pl-dropzone {
+    background: rgba(245, 158, 11, 0.22);
+    border-color: #fde68a;
+}
+
+.ps-pl-dropzone:active {
+    transform: scale(0.985);
+}
+
+.ps-pl-drop-plus {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+    color: #0b0e15;
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ps-pl-drop-copy {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    min-width: 0;
+}
+
+.ps-pl-drop-main {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #fef3c7;
+}
+
+.ps-pl-drop-sub {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 1px;
+}
+
+/* Scrollable Track List */
+.ps-pl-list {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ps-pl-empty {
+    margin: auto 0;
+    padding: 26px 14px;
+    text-align: center;
+    color: #64748b;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.ps-pl-empty-icon {
+    font-size: 28px;
+    opacity: 0.7;
+}
+
+.ps-pl-empty-text {
+    font-size: 12px;
+    line-height: 1.45;
+    color: #94a3b8;
+}
+
+/* Individual Draggable Track Row */
+.ps-track-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 8px 8px 6px;
+    border-radius: 8px;
+    background: #161d29;
+    border: 1px solid #242f41;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, transform 0.12s ease;
+}
+
+.ps-track-row:hover {
+    background: #1d2636;
+    border-color: #3b4b66;
+}
+
+.ps-track-row.active {
+    background: linear-gradient(90deg, rgba(217, 119, 6, 0.24) 0%, rgba(26, 35, 50, 0.95) 100%);
+    border-color: #f59e0b;
+}
+
+.ps-track-row.is-dragging {
+    opacity: 0.45;
+    transform: scale(0.98);
+    border-style: dashed;
+}
+
+.ps-track-row.drop-before {
+    box-shadow: 0 -2px 0 0 #fbbf24;
+}
+
+.ps-track-row.drop-after {
+    box-shadow: 0 2px 0 0 #fbbf24;
+}
+
+/* Tactile Drag Handle (Mouse + Touch Reorder) */
+.ps-track-handle {
+    width: 20px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    font-size: 14px;
+    cursor: grab;
+    flex-shrink: 0;
+    touch-action: none;
+    border-radius: 4px;
+}
+
+.ps-track-handle:hover {
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.ps-track-handle:active {
+    cursor: grabbing;
+}
+
+.ps-track-index {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    background: #0e131b;
+    border: 1px solid #253042;
+    color: #94a3b8;
+    font-family: 'Share Tech Mono', Tahoma, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ps-track-row.active .ps-track-index {
+    background: #f59e0b;
+    border-color: #fde68a;
+    color: #0b0e15;
+    font-weight: 900;
+}
+
+.ps-track-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ps-track-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f1f5f9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ps-track-row.active .ps-track-title {
+    color: #fef3c7;
+}
+
+.ps-track-sub {
+    font-size: 10px;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Remove Track Button (✕) */
+.ps-track-remove {
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.ps-track-remove:hover {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: rgba(239, 68, 68, 0.55);
+    color: #fca5a5;
+}
+
+/* Panel Footer Queue Controls */
+.ps-pl-footer {
+    padding: 8px 10px;
+    background: #131924;
+    border-top: 1px solid #222c3c;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ps-pl-transport-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.ps-pl-ctrl-btn {
+    appearance: none;
+    flex: 1;
+    height: 29px;
+    border-radius: 6px;
+    background: #1c2433;
+    border: 1px solid #2f3d54;
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.ps-pl-ctrl-btn:hover:not(:disabled) {
+    background: #273348;
+    border-color: #4f6385;
+}
+
+.ps-pl-ctrl-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.ps-pl-ctrl-btn.toggle-on {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: rgba(245, 158, 11, 0.6);
+    color: #fde68a;
+}
+
+.ps-pl-hint {
+    text-align: center;
+    font-size: 10px;
+    color: #64748b;
 }

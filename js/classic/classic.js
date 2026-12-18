@@ -147,8 +147,12 @@ class WmpClassic2000Engine {
         document.getElementById('btn-classic-stop').addEventListener('click', () => this.stop());
 
         document.getElementById('btn-classic-prev').addEventListener('click', () => {
-            this.audioEl.currentTime = 0;
-            this.updateSeekThumb(0);
+            if (window.pirateShell && window.pirateShell.tracks.length > 1) {
+                window.pirateShell.prevTrack(true);
+            } else {
+                this.audioEl.currentTime = 0;
+                this.updateSeekThumb(0);
+            }
         });
 
         document.getElementById('btn-classic-rw').addEventListener('click', () => {
@@ -163,8 +167,10 @@ class WmpClassic2000Engine {
         });
 
         document.getElementById('btn-classic-next').addEventListener('click', () => {
-            if (window.pirateShell) {
-                window.pirateShell.openTrackGate();
+            if (window.pirateShell && window.pirateShell.tracks.length > 1) {
+                window.pirateShell.nextTrack(true);
+            } else if (window.pirateShell) {
+                window.pirateShell.openTrackGate(false);
             } else {
                 this.audioEl.currentTime = 0;
             }
@@ -375,6 +381,7 @@ class WmpClassic2000Engine {
         this.audioEl.addEventListener('timeupdate', updateTime);
         this.audioEl.addEventListener('loadedmetadata', updateTime);
         this.audioEl.addEventListener('ended', () => {
+            if (window.pirateShell && window.pirateShell.handleTrackEnded()) return;
             this.stop();
         });
     }
@@ -389,6 +396,17 @@ class WmpClassic2000Engine {
             document.getElementById('classic-copyright').textContent = d.sizeLabel ? `${d.sizeLabel} // Stereo PCM` : '©2000 Microsoft Corp.';
             document.getElementById('classic-window-title').textContent = `${d.title || 'Media'} - Windows Media Player`;
             document.getElementById('classic-status').textContent = 'Ready';
+            if (d.autoPlay) {
+                this.play();
+            }
+        });
+
+        window.addEventListener('pirate:trackcleared', () => {
+            this.stop();
+            document.getElementById('classic-clip').textContent = 'Nessuna traccia';
+            document.getElementById('classic-author').textContent = 'Trascina o aggiungi un brano';
+            document.getElementById('classic-window-title').textContent = 'Windows Media Player';
+            document.getElementById('classic-status').textContent = 'Waiting for Media';
         });
     }
 
