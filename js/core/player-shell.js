@@ -91,10 +91,136 @@ const PIRATE_PLAYERS_CATALOG = [
 ];
 
 const VALID_AUDIO_EXT_RE = /\.(mp3|wav|m4a|ogg|flac|aac|opus|webm|aif|aiff)$/i;
+const PS_STATE_STORAGE_KEY = 'pirate_mediaplayer_state_v1';
+
+/**
+ * Persistent IndexedDB store for user audio Files/Blobs across player switches.
+ * Falls back gracefully to in-memory only when IndexedDB is unavailable.
+ */
+class PirateTrackStore {
+    constructor() {
+        this.dbName = 'pirate_mediaplayer_db';
+        this.storeName = 'tracks';
+        this.version = 1;
+        this.dbPromise = null;
+    }
+
+    open() {
+        if (this.dbPromise) return this.dbPromise;
+        this.dbPromise = new Promise((resolve) => {
+            if (typeof indexedDB === 'undefined') {
+                resolve(null);
+                return;
+            }
+            try {
+                const req = indexedDB.open(this.dbName, this.version);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(this.storeName)) {
+                        db.createObjectStore(this.storeName, { keyPath: 'id' });
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => resolve(null);
+            } catch (_) {
+                resolve(null);
+            }
+        });
+        return this.dbPromise;
+    }
+
+    async getAll() {
+        const db = await this.open();
+        if (!db) return [];
+        return new Promise((resolve) => {
+            try {
+                const tx = db.transaction(this.storeName, 'readonly');
+                const store = tx.objectStore(this.storeName);
+                const req = store.getAll();
+                req.onsuccess = () => {
+                    const items = Array.isArray(req.result) ? req.result : [];
+                    items.sort((a, b) => (a.order || 0) - (b.order || 0));
+                    resolve(items);
+                };
+                req.onerror = () => resolve([]);
+            } catch (_) {
+                resolve([]);
+            }
+        });
+    }
+
+    async put(record) {
+        const db = await this.open();
+        if (!db) return false;
+        return new Promise((resolve) => {
+            try {
+                const tx = db.transaction(this.storeName, 'readwrite');
+                tx.objectStore(this.storeName).put(record);
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = () => resolve(false);
+            } catch (_) {
+                resolve(false);
+            }
+        });
+    }
+
+    async patch(id, partial) {
+        const db = await this.open();
+        if (!db) return false;
+        return new Promise((resolve) => {
+            try {
+                const tx = db.transaction(this.storeName, 'readwrite');
+                const store = tx.objectStore(this.storeName);
+                const getReq = store.get(id);
+                getReq.onsuccess = () => {
+                    const rec = getReq.result;
+                    if (rec) {
+                        store.put({ ...rec, ...partial });
+                    }
+                };
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = () => resolve(false);
+            } catch (_) {
+                resolve(false);
+            }
+        });
+    }
+
+    async delete(id) {
+        const db = await this.open();
+        if (!db) return false;
+        return new Promise((resolve) => {
+            try {
+                const tx = db.transaction(this.storeName, 'readwrite');
+                tx.objectStore(this.storeName).delete(id);
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = () => resolve(false);
+            } catch (_) {
+                resolve(false);
+            }
+        });
+    }
+
+    async clear() {
+        const db = await this.open();
+        if (!db) return false;
+        return new Promise((resolve) => {
+            try {
+                const tx = db.transaction(this.storeName, 'readwrite');
+                tx.objectStore(this.storeName).clear();
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = () => resolve(false);
+            } catch (_) {
+                resolve(false);
+            }
+        });
+    }
+}
 
 class PirateMobilePlayerShell {
     constructor() {
         this.audioEl = document.querySelector('audio');
+        this.store = new PirateTrackStore();
         this.tracks = [];
         this.currentIndex = -1;
         this.activeTrackId = null;
@@ -104,8 +230,30 @@ class PirateMobilePlayerShell {
         this.draggingTrackId = null;
         this._lastEndedStamp = 0;
 
+        this.loadUiState();
         this.currentPlayer = this.detectCurrentPlayer();
         this.init();
+    }
+
+    loadUiState() {
+        try {
+            const raw = localStorage.getItem(PS_STATE_STORAGE_KEY);
+            if (!raw) return;
+            const st = JSON.parse(raw);
+            if (typeof st.activeTrackId === 'string') this.activeTrackId = st.activeTrackId;
+            if (typeof st.autoAdvance === 'boolean') this.autoAdvance = st.autoAdvance;
+            if (typeof st.trackUidSeq === 'number' && st.trackUidSeq > 0) this.trackUidSeq = st.trackUidSeq;
+        } catch (_) {}
+    }
+
+    saveUiState() {
+        try {
+            localStorage.setItem(PS_STATE_STORAGE_KEY, JSON.stringify({
+                activeTrackId: this.activeTrackId,
+                autoAdvance: this.autoAdvance,
+                trackUidSeq: this.trackUidSeq
+            }));
+        } catch (_) {}
     }
 
     detectCurrentPlayer() {
@@ -148,8 +296,48 @@ class PirateMobilePlayerShell {
         this.buildPreExecutionTrackGate();
         this.bindGlobalFileDropGuard();
 
-        // Always ask at the start of the player which track(s) to load before execution
-        this.openTrackGate(true);
+        // Restore persisted tracklist across player switches; only open gate if queue is empty
+        this.restorePersistedTracks();
+    }
+
+    async restorePersistedTracks() {
+        let saved = [];
+        try {
+            saved = await this.store.getAll();
+        } catch (_) {
+            saved = [];
+        }
+
+        const usable = saved.filter((rec) => rec && rec.id && rec.file);
+        if (!usable.length) {
+            this.openTrackGate(true);
+            return;
+        }
+
+        let maxSeq = this.trackUidSeq;
+        this.tracks = usable.map((rec) => {
+            const m = /^trk-(\d+)$/.exec(rec.id);
+            if (m) maxSeq = Math.max(maxSeq, Number(m[1]) + 1);
+            return {
+                id: rec.id,
+                url: URL.createObjectURL(rec.file),
+                title: rec.title || 'Audio Track',
+                artist: rec.artist || 'Traccia Utente',
+                fileName: rec.fileName || rec.title || 'track.audio',
+                sizeLabel: rec.sizeLabel || '',
+                durationLabel: rec.durationLabel || '--:--'
+            };
+        });
+        this.trackUidSeq = maxSeq;
+
+        const restoredIdx = this.activeTrackId
+            ? Math.max(0, this.tracks.findIndex((t) => t.id === this.activeTrackId))
+            : 0;
+
+        this.selectTrack(restoredIdx, false);
+        this.tracks.forEach((tr) => {
+            if (tr.durationLabel === '--:--') this.probeTrackDuration(tr);
+        });
     }
 
     getActiveTrack() {
@@ -309,9 +497,12 @@ class PirateMobilePlayerShell {
 
         document.getElementById('ps-pl-prev-btn').addEventListener('click', () => this.prevTrack(true));
         document.getElementById('ps-pl-next-btn').addEventListener('click', () => this.nextTrack(true));
-        document.getElementById('ps-pl-autonext-btn').addEventListener('click', (e) => {
+        const autoBtn = document.getElementById('ps-pl-autonext-btn');
+        autoBtn.classList.toggle('toggle-on', this.autoAdvance);
+        autoBtn.addEventListener('click', (e) => {
             this.autoAdvance = !this.autoAdvance;
             e.currentTarget.classList.toggle('toggle-on', this.autoAdvance);
+            this.saveUiState();
         });
 
         // External file Drag & Drop over the entire right-side panel
@@ -494,9 +685,21 @@ class PirateMobilePlayerShell {
                 sizeLabel: `${mb} MB`,
                 durationLabel: '--:--'
             };
+            const order = this.tracks.length;
             this.tracks.push(trackObj);
+            this.store.put({
+                id: trackObj.id,
+                file,
+                fileName: trackObj.fileName,
+                title: trackObj.title,
+                artist: trackObj.artist,
+                sizeLabel: trackObj.sizeLabel,
+                durationLabel: trackObj.durationLabel,
+                order
+            });
             this.probeTrackDuration(trackObj);
         });
+        this.saveUiState();
 
         if (wasEmpty) {
             // Load first track ready for playback (without forced autoplay before user presses Play)
@@ -519,6 +722,7 @@ class PirateMobilePlayerShell {
                     const m = String(Math.floor(probe.duration / 60)).padStart(2, '0');
                     const s = String(Math.floor(probe.duration % 60)).padStart(2, '0');
                     trackObj.durationLabel = `${m}:${s}`;
+                    this.store.patch(trackObj.id, { durationLabel: trackObj.durationLabel });
                     this.renderPlaylistPanel();
                     this.emitPlaylistUpdated();
                 }
@@ -535,6 +739,8 @@ class PirateMobilePlayerShell {
         const wasPlaying = Boolean(this.audioEl && !this.audioEl.paused);
 
         this.tracks.splice(idx, 1);
+        this.store.delete(removed.id);
+        this.persistTrackOrder();
         if (removed.url) {
             try { URL.revokeObjectURL(removed.url); } catch (_) {}
         }
@@ -561,6 +767,7 @@ class PirateMobilePlayerShell {
             }
         });
         this.tracks = [];
+        this.store.clear();
         this.resetEmptyState();
     }
 
@@ -580,9 +787,16 @@ class PirateMobilePlayerShell {
         const navTrack = document.getElementById('ps-nav-track-label');
         if (navTrack) navTrack.textContent = 'Nessuna traccia caricata';
 
+        this.saveUiState();
         this.renderPlaylistPanel();
         this.emitPlaylistUpdated();
         window.dispatchEvent(new CustomEvent('pirate:trackcleared'));
+    }
+
+    persistTrackOrder() {
+        this.tracks.forEach((tr, i) => {
+            this.store.patch(tr.id, { order: i });
+        });
     }
 
     reorderTrack(fromIdx, toIdx) {
@@ -597,6 +811,7 @@ class PirateMobilePlayerShell {
         }
         const [moved] = this.tracks.splice(fromIdx, 1);
         this.tracks.splice(toIdx, 0, moved);
+        this.persistTrackOrder();
         this.syncActiveIndex();
         this.renderPlaylistPanel();
         this.emitPlaylistUpdated();
@@ -620,6 +835,7 @@ class PirateMobilePlayerShell {
         const track = this.tracks[safeIdx];
         this.currentIndex = safeIdx;
         this.activeTrackId = track.id;
+        this.saveUiState();
 
         this.applyTrackToPlayer({
             ...track,
