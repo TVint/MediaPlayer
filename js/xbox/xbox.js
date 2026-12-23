@@ -255,6 +255,16 @@ class XboxMp7SkinEngine {
             this.visIdx = (this.visIdx - 1 + this.visModes.length) % this.visModes.length;
         });
 
+        const visNextBtn = document.getElementById('btn-xbox-vis-next');
+        if (visNextBtn) {
+            visNextBtn.addEventListener('click', () => {
+                this.inLensEqOpen = false;
+                inLensEq.hidden = true;
+                eqBtn.classList.remove('active');
+                this.visIdx = (this.visIdx + 1) % this.visModes.length;
+            });
+        }
+
         document.getElementById('btn-xbox-pl').addEventListener('click', () => this.togglePopup('xbox-pl-popup'));
     }
 

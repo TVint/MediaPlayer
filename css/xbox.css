@@ -137,7 +137,7 @@ body.xbox-body {
     background-image: url('../assets/xbox/eq_back.png');
     background-repeat: no-repeat;
     background-size: 169px 69px;
-    z-index: 22;
+    z-index: 6;
 }
 
 .xbox-inlens-eq[hidden] {
@@ -208,7 +208,7 @@ body.xbox-body {
     background-image: url('../assets/xbox/time_meta_back.png');
     background-repeat: no-repeat;
     background-size: 175px 37px;
-    z-index: 15;
+    z-index: 11;
 }
 
 .xbox-time-text {
@@ -275,7 +275,7 @@ body.xbox-body {
     background-image: url('../assets/xbox/screen_buttons_back.png');
     background-repeat: no-repeat;
     background-size: 175px 45px;
-    z-index: 16;
+    z-index: 12;
 }
 
 /* 30-Frame Curved Volume Sprite (left:5, top:-4, 168x28, vol.png 5040x28) */
@@ -291,7 +291,7 @@ body.xbox-body {
     background-position: -4200px 0;
     cursor: pointer;
     touch-action: none;
-    z-index: 17;
+    z-index: 10;
 }
 
 .xbox-cradle-btn {
@@ -300,12 +300,12 @@ body.xbox-body {
     background-color: transparent;
     background-repeat: no-repeat;
     cursor: pointer;
-    z-index: 26;
+    z-index: 14;
 }
 
 .xbox-cradle-btn.vis-prev {
     left: 32px;
-    top: 28px;
+    top: 41px;
     width: 17px;
     height: 13px;
     background-image: url('../assets/xbox/vis_prev_no.gif');
@@ -326,7 +326,7 @@ body.xbox-body {
 
 .xbox-cradle-btn.vis-btn {
     left: 84px;
-    top: 21px;
+    top: 23px;
     width: 23px;
     height: 22px;
     background-image: url('../assets/xbox/vis_no.gif');
@@ -345,6 +345,16 @@ body.xbox-body {
 .xbox-cradle-btn.pl-btn.active { background-image: url('../assets/xbox/pl_hov.gif'); }
 .xbox-cradle-btn.pl-btn:active { background-image: url('../assets/xbox/pl_do.gif'); }
 
+.xbox-cradle-btn.vis-next {
+    left: 142px;
+    top: 40px;
+    width: 17px;
+    height: 13px;
+    background-image: url('../assets/xbox/vis_next_no.gif');
+}
+.xbox-cradle-btn.vis-next:hover  { background-image: url('../assets/xbox/vis_next_hov.gif'); }
+.xbox-cradle-btn.vis-next:active { background-image: url('../assets/xbox/vis_next_do.gif'); }
+
 /* Curved Glass Screen Cover & Dome Shutter (left:124, top:49, 175x121 screen_cover.png) */
 .xbox-screen-cover {
     position: absolute;
@@ -355,7 +365,7 @@ body.xbox-body {
     background-image: url('../assets/xbox/screen_cover.png');
     background-repeat: no-repeat;
     background-size: 175px 121px;
-    z-index: 23;
+    z-index: 20;
     pointer-events: none;
 }
 
@@ -376,7 +386,7 @@ body.xbox-body {
     opacity: 0.96;
 }
 
-/* Main Bio-Pod Shell (350x216 main.png) */
+/* Main Bio-Pod Shell (350x216 main.png) — exact base layer zIndex="1" from xbox.wms */
 .xbox-main-shell {
     position: absolute;
     left: 0;
@@ -386,7 +396,7 @@ body.xbox-body {
     background-image: url('../assets/xbox/main.png');
     background-repeat: no-repeat;
     background-size: 350px 216px;
-    z-index: 20;
+    z-index: 1;
     pointer-events: none;
 }
 
@@ -446,29 +456,29 @@ body.xbox-body {
     background-repeat: no-repeat;
     background-size: 19px 18px;
     cursor: pointer;
-    z-index: 35;
+    z-index: 150;
 }
 .xbox-reverse-btn:hover  { background-image: url('../assets/xbox/reverse_hov.png'); }
 .xbox-reverse-btn:active,
 .xbox-reverse-btn.closed { background-image: url('../assets/xbox/reverse_do.png'); }
 
-/* Lower Curved Transport Bar (left:46, top:165, 214x37 up.gif / hover.gif / down.gif) */
+/* Lower Curved Transport Bar (left:46, top:165, 214x37 keyed transparent PNGs) */
 .xbox-transport-bar {
     position: absolute;
     left: 46px;
     top: 165px;
     width: 214px;
     height: 37px;
-    background-image: url('../assets/xbox/up.gif');
+    background-image: url('../assets/xbox/up.png');
     background-repeat: no-repeat;
     background-size: 214px 37px;
-    z-index: 18;
+    z-index: 2;
 }
 .xbox-transport-bar:hover {
-    background-image: url('../assets/xbox/hover.gif');
+    background-image: url('../assets/xbox/hover.png');
 }
 .xbox-transport-bar.pressed {
-    background-image: url('../assets/xbox/down.gif');
+    background-image: url('../assets/xbox/down.png');
 }
 
 .xbox-pause-overlay {
@@ -481,6 +491,7 @@ body.xbox-body {
     background-repeat: no-repeat;
     opacity: 0;
     pointer-events: none;
+    z-index: 4;
 }
 .xbox-pause-overlay.visible {
     opacity: 1;
@@ -492,6 +503,7 @@ body.xbox-body {
     border: none;
     background: transparent;
     cursor: pointer;
+    z-index: 5;
 }
 .xbox-tbar-hit.hit-play { left: 0;   top: 0;  width: 48px; height: 34px; }
 .xbox-tbar-hit.hit-stop { left: 48px; top: 11px; width: 38px; height: 24px; }
