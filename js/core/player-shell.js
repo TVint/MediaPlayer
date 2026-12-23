@@ -33,14 +33,6 @@ const PIRATE_PLAYERS_CATALOG = [
         desc: 'Testa d\'oro scolpita di Anubi con portali a 14 frame e sfera cremisi'
     },
     {
-        id: 'xbox',
-        href: 'xbox.html',
-        emoji: '🟢',
-        name: 'OFFICIAL XBOX MP7.1',
-        year: '2002 // BIO-PLASMA CONSOLE',
-        desc: 'Bio-Pod verde catodico originale Xbox con equalizzatore a 10 bande'
-    },
-    {
         id: 'alienware',
         href: 'alienware.html',
         emoji: '👽',
@@ -1099,7 +1091,6 @@ class PirateMobilePlayerShell {
         const upperTitle = detail.title.toUpperCase();
         const titleTargets = [
             'cassette-track-title',
-            'xbox-now-title',
             'hud-track-title',
             'aom-now-title',
             'corona-track-title',
@@ -1110,7 +1101,7 @@ class PirateMobilePlayerShell {
             if (el) el.textContent = upperTitle;
         });
 
-        const marqueeTargets = ['anubis-marquee-text', 'pod-marquee-text'];
+        const marqueeTargets = ['anubis-marquee-text'];
         marqueeTargets.forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.textContent = `${detail.artist} - ${detail.title}`;
