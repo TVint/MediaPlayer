@@ -1,0 +1,839 @@
+/* ============================================================================
+   HEADSPACE FOR WINDOWS MEDIA PLAYER 7 (©2000 Microsoft Corporation)
+   css/headspace.css — 1:1 Reconstruction of headspace.wms & headspace.js
+   - Central Android Head (head.png 234x394 at left:261, top:0)
+   - Sliding Left Ear (EQ + Balance + Volume) & Right Ear (Green LCD Playlist)
+   - Forehead Sliding Visualization Chooser (viz_drop.png)
+   - Mobile-First Responsive Scaling + Smooth Pan when Ears Slide Open
+   ============================================================================ */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body.headspace-body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: #070c08;
+    background-image:
+        radial-gradient(circle at 50% 44%, rgba(65, 138, 16, 0.24) 0%, #0b140c 46%, #040705 100%),
+        repeating-linear-gradient(0deg, rgba(119, 206, 7, 0.018) 0px, rgba(119, 206, 7, 0.018) 1px, transparent 1px, transparent 3px);
+    color: #b7f562;
+    font-family: Verdana, Tahoma, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* Classic Windows 2000 / WMP7 Tooltip */
+.hs-wmp7-tooltip {
+    position: fixed;
+    z-index: 99999;
+    background-color: #ffffe1;
+    color: #000000;
+    border: 1px solid #000000;
+    padding: 2px 5px;
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* ============================================================================
+   1. MOBILE-FIRST SINGLE CENTERED STAGE & DYNAMIC SCALER
+   ============================================================================ */
+
+.hs-desktop-stage {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: calc(100dvh - 46px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 4px;
+    overflow: hidden;
+}
+
+.hs-view-scaler {
+    position: relative;
+    width: 760px;
+    height: 394px;
+    flex-shrink: 0;
+    transform-origin: 378px 197px;
+    /* Mobile-first default (closed ears = 342px wide, fills smartphone 1:1) */
+    transform: scale(0.96);
+    filter:
+        drop-shadow(0 22px 38px rgba(0, 0, 0, 0.92))
+        drop-shadow(0 0 24px rgba(119, 206, 7, 0.16));
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Dynamic mobile pan & scale when Left/Right ears slide out */
+.hs-view-scaler.eq-open:not(.pl-open) {
+    transform: translateX(92px) scale(0.66);
+}
+.hs-view-scaler.pl-open:not(.eq-open) {
+    transform: translateX(-92px) scale(0.66);
+}
+.hs-view-scaler.eq-open.pl-open {
+    transform: scale(0.47);
+}
+
+@media (max-width: 358px) {
+    .hs-view-scaler { transform: scale(0.86); }
+    .hs-view-scaler.eq-open:not(.pl-open) { transform: translateX(78px) scale(0.58); }
+    .hs-view-scaler.pl-open:not(.eq-open) { transform: translateX(-78px) scale(0.58); }
+    .hs-view-scaler.eq-open.pl-open { transform: scale(0.41); }
+}
+
+@media (min-width: 640px) {
+    .hs-view-scaler { transform: scale(1.12); }
+    .hs-view-scaler.eq-open:not(.pl-open) { transform: translateX(65px) scale(0.95); }
+    .hs-view-scaler.pl-open:not(.eq-open) { transform: translateX(-65px) scale(0.95); }
+    .hs-view-scaler.eq-open.pl-open { transform: scale(0.78); }
+}
+
+@media (min-width: 1120px) {
+    .hs-view-scaler { transform: scale(1.18); }
+    .hs-view-scaler.eq-open:not(.pl-open),
+    .hs-view-scaler.pl-open:not(.eq-open) { transform: scale(1.06); }
+    .hs-view-scaler.eq-open.pl-open { transform: scale(0.96); }
+}
+
+.hs-view {
+    position: relative;
+    width: 760px;
+    height: 394px;
+    image-rendering: pixelated;
+}
+
+/* ============================================================================
+   2. CENTRAL ANDROID HEAD (headspace.wms: left:261, top:0, 234x394)
+   ============================================================================ */
+
+.hs-head-group {
+    position: absolute;
+    left: 261px;
+    top: 0;
+    width: 234px;
+    height: 394px;
+    z-index: 10;
+}
+
+/* Visor Screen & 60fps Visualizer (left:9, top:59, 216x158) */
+.hs-visor-wrap {
+    position: absolute;
+    left: 9px;
+    top: 59px;
+    width: 216px;
+    height: 158px;
+    background-color: #050a03;
+    background-image: url('../assets/headspace/vid_bkgd.png');
+    background-repeat: no-repeat;
+    background-size: 216px 158px;
+    overflow: hidden;
+    z-index: 1;
+}
+
+#hs-vis-canvas {
+    position: absolute;
+    inset: 0;
+    width: 216px;
+    height: 158px;
+    display: block;
+}
+
+.hs-visor-hud {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    pointer-events: none;
+    z-index: 2;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+}
+
+.hs-visor-title {
+    font-family: Verdana, Tahoma, sans-serif;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #9ef161;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hs-visor-time {
+    font-family: 'Courier New', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    color: #d9f99d;
+    flex-shrink: 0;
+}
+
+/* Sliding Visualization Chooser Drop Bar (left:30, top:33 closed -> top:59 open) */
+.hs-vis-drop {
+    position: absolute;
+    left: 30px;
+    top: 33px;
+    width: 174px;
+    height: 26px;
+    background-image: url('../assets/headspace/viz_drop.png');
+    background-repeat: no-repeat;
+    z-index: 3;
+    opacity: 0;
+    pointer-events: none;
+    transition: top 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
+}
+
+.hs-vis-drop.open {
+    top: 59px;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.hs-vd-btn {
+    position: absolute;
+    border: none;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    cursor: pointer;
+}
+
+.hs-vd-btn.prev {
+    left: 9px;
+    top: 3px;
+    width: 22px;
+    height: 21px;
+    background-image: url('../assets/headspace/viz_drop_L_01_default.png');
+}
+.hs-vd-btn.prev:hover  { background-image: url('../assets/headspace/viz_drop_L_02_rollover.png'); }
+.hs-vd-btn.prev:active { background-image: url('../assets/headspace/viz_drop_L_03_down.png'); }
+
+.hs-vd-btn.next {
+    left: 135px;
+    top: 3px;
+    width: 22px;
+    height: 21px;
+    background-image: url('../assets/headspace/viz_drop_R_01_default.png');
+}
+.hs-vd-btn.next:hover  { background-image: url('../assets/headspace/viz_drop_R_02_rollover.png'); }
+.hs-vd-btn.next:active { background-image: url('../assets/headspace/viz_drop_R_03_down.png'); }
+
+.hs-vd-btn.close {
+    left: 157px;
+    top: 8px;
+    width: 13px;
+    height: 13px;
+    background-image: url('../assets/headspace/viz_drop_X_01_default.png');
+}
+.hs-vd-btn.close:hover  { background-image: url('../assets/headspace/viz_drop_X_02_rollover.png'); }
+.hs-vd-btn.close:active { background-image: url('../assets/headspace/viz_drop_X_03_down.png'); }
+
+.hs-vd-title {
+    position: absolute;
+    left: 31px;
+    top: 6px;
+    width: 103px;
+    text-align: center;
+    font-family: Verdana, Tahoma, sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    color: #e2f5c4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+}
+
+/* Android Metallic Head Shell (head.png 234x394, visor cutout transparent) */
+.hs-head-shell {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 234px;
+    height: 394px;
+    background-image: url('../assets/headspace/head.png');
+    background-repeat: no-repeat;
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* ============================================================================
+   3. HEAD FOREHEAD, CHEEK & MOUTH CONTROLS (Exact headspace.wms coordinates)
+   ============================================================================ */
+
+/* Minimize & Close Group (left:101, top:4, 29x16) */
+.hs-minclose-group {
+    position: absolute;
+    left: 101px;
+    top: 4px;
+    width: 29px;
+    height: 16px;
+    z-index: 12;
+}
+
+.hs-mc-btn {
+    position: absolute;
+    top: 0;
+    height: 16px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/headspace/minimize_close_01_default.png');
+    background-repeat: no-repeat;
+    cursor: pointer;
+}
+.hs-mc-btn:hover  { background-image: url('../assets/headspace/minimize_close_02_rollover.png'); }
+.hs-mc-btn:active { background-image: url('../assets/headspace/minimize_close_03_down.png'); }
+
+.hs-mc-btn.min   { left: 0;    width: 14px; background-position: 0 0; }
+.hs-mc-btn.close { left: 15px; width: 14px; background-position: -15px 0; }
+
+/* Forehead Play Controls Group (left:48, top:31, 144x25, per-button sprite slices!) */
+.hs-playcontrols-group {
+    position: absolute;
+    left: 48px;
+    top: 31px;
+    width: 144px;
+    height: 25px;
+    background-image: url('../assets/headspace/play_controls_01_default.png');
+    background-repeat: no-repeat;
+    z-index: 12;
+}
+
+.hs-pc-btn {
+    position: absolute;
+    top: 1px;
+    width: 23px;
+    height: 23px;
+    border: none;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    cursor: pointer;
+}
+.hs-pc-btn:hover  { background-image: url('../assets/headspace/play_controls_02_rollover.png'); }
+.hs-pc-btn:active { background-image: url('../assets/headspace/play_controls_03_down.png'); }
+
+.hs-pc-btn.prev { left: 1px;   background-position: -1px -1px; }
+.hs-pc-btn.play { left: 26px;  background-position: -26px -1px; }
+.hs-pc-btn.stop { left: 52px;  background-position: -52px -1px; }
+.hs-pc-btn.next { left: 77px;  background-position: -77px -1px; }
+.hs-pc-btn.vis  { left: 119px; background-position: -119px -1px; }
+
+/* Pause Button Overlay (left:74, top:32, 23x23, shown while playing) */
+.hs-pause-btn {
+    position: absolute;
+    left: 74px;
+    top: 32px;
+    width: 23px;
+    height: 23px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/headspace/pause_01_default.png');
+    background-repeat: no-repeat;
+    cursor: pointer;
+    z-index: 15;
+}
+.hs-pause-btn:hover  { background-image: url('../assets/headspace/pause_02_rollover.png'); }
+.hs-pause-btn:active { background-image: url('../assets/headspace/pause_03_down.png'); }
+.hs-pause-btn[hidden] { display: none !important; }
+
+/* Cheek EQ Button (left:15, top:214, 20x19) */
+.hs-eq-btn {
+    position: absolute;
+    left: 15px;
+    top: 214px;
+    width: 20px;
+    height: 19px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/headspace/EQ_01_DF.png');
+    background-repeat: no-repeat;
+    cursor: pointer;
+    z-index: 12;
+}
+.hs-eq-btn:hover,
+.hs-eq-btn.active { background-image: url('../assets/headspace/EQ_02_RV.png'); }
+.hs-eq-btn:active { background-image: url('../assets/headspace/EQ_03_Dwn.png'); }
+
+/* Cheek Playlist Button (left:204, top:214, 19x20) */
+.hs-pl-btn {
+    position: absolute;
+    left: 204px;
+    top: 214px;
+    width: 19px;
+    height: 20px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/headspace/PL_01_DF.png');
+    background-repeat: no-repeat;
+    cursor: pointer;
+    z-index: 12;
+}
+.hs-pl-btn:hover,
+.hs-pl-btn.active { background-image: url('../assets/headspace/PL_02_RV.png'); }
+.hs-pl-btn:active { background-image: url('../assets/headspace/PL_03_Dwn.png'); }
+
+/* Mouth Seek Bar (left:39, top:223, 163x9, thumb 18x9) */
+.hs-seek-bar {
+    position: absolute;
+    left: 39px;
+    top: 223px;
+    width: 163px;
+    height: 9px;
+    background-image: url('../assets/headspace/progressbar.png');
+    background-repeat: no-repeat;
+    cursor: pointer;
+    touch-action: none;
+    z-index: 12;
+}
+
+.hs-seek-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 9px;
+    width: 0%;
+    background-image: url('../assets/headspace/progressbar_foreground.png');
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+.hs-seek-thumb {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 18px;
+    height: 9px;
+    background-image: url('../assets/headspace/thumb_01_default.png');
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+.hs-seek-bar:hover .hs-seek-thumb    { background-image: url('../assets/headspace/thumb_02_rollover.png'); }
+.hs-seek-bar.dragging .hs-seek-thumb { background-image: url('../assets/headspace/thumb_03_down.png'); }
+
+/* Chin WMP Theme Button (left:101, top:232, 35x31) */
+.hs-theme-btn {
+    position: absolute;
+    left: 101px;
+    top: 232px;
+    width: 35px;
+    height: 31px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/headspace/themebutton_01_default.png');
+    background-repeat: no-repeat;
+    cursor: pointer;
+    z-index: 12;
+}
+.hs-theme-btn:hover  { background-image: url('../assets/headspace/themebutton_02_rollover.png'); }
+.hs-theme-btn:active { background-image: url('../assets/headspace/themebutton_03_down.png'); }
+
+/* ============================================================================
+   4. SLIDING LEFT EAR: GRAPHIC EQUALIZER, BALANCE & VOLUME (sEqEar)
+   top:86, width:269, height:170, left:207 (closed) <-> left:0 (open)
+   ============================================================================ */
+
+.hs-eq-ear {
+    position: absolute;
+    left: 207px;
+    top: 86px;
+    width: 269px;
+    height: 170px;
+    z-index: 2;
+    transition: left 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hs-eq-ear.open {
+    left: 0;
+}
+
+.hs-left-ear-plate {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 84px;
+    height: 170px;
+    background-image: url('../assets/headspace/left_ear.png');
+    background-repeat: no-repeat;
+    z-index: 4;
+}
+
+.hs-eq-handle {
+    position: absolute;
+    left: 8px;
+    top: 66px;
+    width: 18px;
+    height: 66px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/headspace/L_drwr_open_01_default.png');
+    background-repeat: no-repeat;
+    cursor: pointer;
+    z-index: 6;
+}
+.hs-eq-handle:hover  { background-image: url('../assets/headspace/L_drwr_open_02_rollover.png'); }
+.hs-eq-handle:active { background-image: url('../assets/headspace/L_drwr_open_03_down.png'); }
+
+.hs-eq-ear.open .hs-eq-handle        { background-image: url('../assets/headspace/L_drwr_close_01_default.png'); }
+.hs-eq-ear.open .hs-eq-handle:hover  { background-image: url('../assets/headspace/L_drwr_close_02_rollover.png'); }
+.hs-eq-ear.open .hs-eq-handle:active { background-image: url('../assets/headspace/L_drwr_close_03_down.png'); }
+
+.hs-eq-close {
+    position: absolute;
+    left: 72px;
+    top: 7px;
+    width: 11px;
+    height: 11px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/headspace/left_X_01_default.png');
+    background-repeat: no-repeat;
+    cursor: pointer;
+    z-index: 6;
+}
+.hs-eq-close:hover { background-image: url('../assets/headspace/left_X_02_rollover.png'); }
+.hs-eq-close[hidden] { display: none !important; }
+
+.hs-left-drawer-top {
+    position: absolute;
+    left: 84px;
+    top: 0;
+    width: 167px;
+    height: 10px;
+    background-image: url('../assets/headspace/left_drawer_top.png');
+    z-index: 3;
+}
+.hs-left-drawer-bottom {
+    position: absolute;
+    left: 84px;
+    top: 150px;
+    width: 168px;
+    height: 10px;
+    background-image: url('../assets/headspace/left_drawer_bottom.png');
+    z-index: 3;
+}
+.hs-left-drawer-right {
+    position: absolute;
+    left: 251px;
+    top: 0;
+    width: 16px;
+    height: 160px;
+    background-image: url('../assets/headspace/left_drawer_right.png');
+    z-index: 3;
+}
+
+.hs-eq-view {
+    position: absolute;
+    left: 84px;
+    top: 10px;
+    width: 171px;
+    height: 140px;
+    background-color: #285f03;
+    z-index: 2;
+}
+.hs-eq-view[hidden] { display: none !important; }
+
+/* Inner Green-LCD Drawer Shadow Borders */
+.hs-drwr-bg-left {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 10px;
+    height: 140px;
+    background-image: url('../assets/headspace/drawer_bkgrnd_left.png');
+    pointer-events: none;
+}
+.hs-drwr-bg-top {
+    position: absolute;
+    left: 10px;
+    top: 0;
+    width: 157px;
+    height: 11px;
+    background-image: url('../assets/headspace/drawer_bkgrnd_top.png');
+    pointer-events: none;
+}
+.hs-drwr-bg-bottom {
+    position: absolute;
+    left: 10px;
+    top: 137px;
+    width: 157px;
+    height: 3px;
+    background-image: url('../assets/headspace/drawer_bkgrnd_bottom.png');
+    pointer-events: none;
+}
+.hs-drwr-bg-right {
+    position: absolute;
+    left: 166px;
+    top: 0;
+    width: 5px;
+    height: 140px;
+    background-image: url('../assets/headspace/drawer_bkgrnd_right.png');
+    pointer-events: none;
+}
+
+/* Horizontal Balance & Volume Sliders */
+.hs-h-slider {
+    position: absolute;
+    width: 71px;
+    height: 11px;
+    background-image: url('../assets/headspace/horizontal_slider.png');
+    background-repeat: repeat-x;
+    cursor: ew-resize;
+    touch-action: none;
+    z-index: 5;
+}
+
+.hs-h-thumb {
+    position: absolute;
+    top: 0;
+    left: 31px;
+    width: 9px;
+    height: 11px;
+    background-image: url('../assets/headspace/horizontal_thumb.png');
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+.hs-lcd-label {
+    position: absolute;
+    font-family: Verdana, Tahoma, sans-serif;
+    font-size: 7.5px;
+    color: #77ce07;
+    pointer-events: none;
+    z-index: 5;
+}
+
+/* 10-Band Vertical Equalizer Sliders */
+.hs-v-slider {
+    position: absolute;
+    top: 44px;
+    width: 11px;
+    height: 76px;
+    background-image: url('../assets/headspace/vertical_slider.png');
+    background-repeat: repeat-y;
+    cursor: ns-resize;
+    touch-action: none;
+    z-index: 5;
+}
+
+.hs-v-thumb {
+    position: absolute;
+    left: 0;
+    top: 32px;
+    width: 11px;
+    height: 11px;
+    background-image: url('../assets/headspace/vertical_thumb.png');
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+.hs-eq-reset {
+    position: absolute;
+    left: 136px;
+    top: 124px;
+    background: transparent;
+    border: none;
+    color: #dddddd;
+    font-family: Verdana, Tahoma, sans-serif;
+    font-size: 8px;
+    text-decoration: underline;
+    cursor: pointer;
+    z-index: 6;
+}
+.hs-eq-reset:hover {
+    color: #ffffff;
+}
+
+/* ============================================================================
+   5. SLIDING RIGHT EAR: GREEN-LCD PLAYLIST DRAWER (sPlEar)
+   top:86, width:272, height:170, left:277 (closed) <-> left:488 (open)
+   ============================================================================ */
+
+.hs-pl-ear {
+    position: absolute;
+    left: 277px;
+    top: 86px;
+    width: 272px;
+    height: 170px;
+    z-index: 2;
+    transition: left 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hs-pl-ear.open {
+    left: 488px;
+}
+
+.hs-right-drawer-left {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 13px;
+    height: 160px;
+    background-image: url('../assets/headspace/right_drawer_left.png');
+    z-index: 3;
+}
+.hs-right-drawer-top {
+    position: absolute;
+    left: 13px;
+    top: 0;
+    width: 172px;
+    height: 10px;
+    background-image: url('../assets/headspace/right_drawer_top.png');
+    z-index: 3;
+}
+.hs-right-drawer-bottom {
+    position: absolute;
+    left: 13px;
+    top: 150px;
+    width: 172px;
+    height: 10px;
+    background-image: url('../assets/headspace/right_drawer_bottom.png');
+    z-index: 3;
+}
+
+.hs-right-ear-plate {
+    position: absolute;
+    left: 185px;
+    top: 0;
+    width: 87px;
+    height: 170px;
+    background-image: url('../assets/headspace/right_ear.png');
+    background-repeat: no-repeat;
+    z-index: 4;
+}
+
+.hs-pl-handle {
+    position: absolute;
+    left: 61px;
+    top: 65px;
+    width: 18px;
+    height: 67px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/headspace/R_drwr_open_01_default.png');
+    background-repeat: no-repeat;
+    cursor: pointer;
+    z-index: 6;
+}
+.hs-pl-handle:hover  { background-image: url('../assets/headspace/R_drwr_open_02_rollover.png'); }
+.hs-pl-handle:active { background-image: url('../assets/headspace/R_drwr_open_03_down.png'); }
+
+.hs-pl-ear.open .hs-pl-handle        { background-image: url('../assets/headspace/R_drwr_close_01_default.png'); }
+.hs-pl-ear.open .hs-pl-handle:hover  { background-image: url('../assets/headspace/R_drwr_close_02_rollover.png'); }
+.hs-pl-ear.open .hs-pl-handle:active { background-image: url('../assets/headspace/R_drwr_close_03_down.png'); }
+
+.hs-pl-close {
+    position: absolute;
+    left: 4px;
+    top: 7px;
+    width: 11px;
+    height: 11px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/headspace/right_X_01_default.png');
+    background-repeat: no-repeat;
+    cursor: pointer;
+    z-index: 6;
+}
+.hs-pl-close:hover { background-image: url('../assets/headspace/right_X_02_rollover.png'); }
+.hs-pl-close[hidden] { display: none !important; }
+
+.hs-pl-view {
+    position: absolute;
+    left: 13px;
+    top: 10px;
+    width: 172px;
+    height: 140px;
+    background-color: #285f03;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    padding: 5px 6px 6px 8px;
+}
+.hs-pl-view[hidden] { display: none !important; }
+
+.hs-pl-topbar {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px 3px;
+    border-bottom: 1px solid #488e12;
+    margin-bottom: 3px;
+}
+
+.hs-pl-dropdown-label {
+    font-family: Tahoma, Verdana, sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    color: #c5f77c;
+}
+
+.hs-pl-add-mini {
+    width: 16px;
+    height: 14px;
+    line-height: 12px;
+    border: 1px solid #77ce07;
+    background: #1b4302;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.hs-pl-add-mini:hover {
+    background: #3d8806;
+}
+
+.hs-pl-rows {
+    position: relative;
+    z-index: 4;
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.hs-pl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 2px 4px;
+    font-family: Tahoma, Verdana, sans-serif;
+    font-size: 9.5px;
+    color: #ffffff;
+    cursor: pointer;
+    border-radius: 2px;
+}
+.hs-pl-row:hover {
+    background: rgba(119, 206, 7, 0.25);
+}
+.hs-pl-row.active {
+    background: #5cb30a;
+    color: #091801;
+    font-weight: 700;
+}
+.hs-pl-row-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.hs-pl-row-dur {
+    flex-shrink: 0;
+    font-size: 8.5px;
+    opacity: 0.85;
+}

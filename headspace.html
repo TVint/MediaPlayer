@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Headspace — Windows Media Player 7 (2000)</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/player-shell.css">
+<link rel="stylesheet" href="css/headspace.css">
+</head>
+<body class="headspace-body" data-player-id="headspace">
+
+<!-- MOBILE-FIRST TOP BAR (Upgraded by js/core/player-shell.js) -->
+<nav class="retro-nav-bar"></nav>
+
+<!-- CORE AUDIO ELEMENT -->
+<audio id="headspace-audio" preload="auto"></audio>
+
+<!-- CLASSIC WINDOWS 2000 / WMP7 FLOATING YELLOW TOOLTIP -->
+<div id="hs-tooltip" class="hs-wmp7-tooltip" hidden></div>
+
+<!-- ==========================================================================
+     HEADSPACE FOR WINDOWS MEDIA PLAYER 7 (©2000 Microsoft Corporation)
+     1:1 Reconstruction of headspace.wms & headspace.js (760x394 stage):
+     - Central Android Head (head.png 234x394 at left:261, top:0)
+     - 60fps WMP7 Visualizer behind the visor + sliding viz_drop chooser
+     - Sliding Left Ear (sEqEar): Stereo Balance, Volume & 10-Band Graphic EQ
+     - Sliding Right Ear (sPlEar): Green-LCD WMP7 Playlist synced to user queue
+     ========================================================================== -->
+<main class="hs-desktop-stage">
+    <div class="hs-view-scaler" id="hs-view-scaler">
+        <div class="hs-view" id="hs-view">
+
+            <!-- ==============================================================
+                 1. SLIDING LEFT EAR: GRAPHIC EQUALIZER, BALANCE & VOLUME (sEqEar)
+                 Exact coordinates: top:86, width:269, height:170, left:207 <-> 0
+                 ============================================================== -->
+            <div class="hs-eq-ear" id="hs-eq-ear">
+                <div class="hs-left-ear-plate">
+                    <button type="button" class="hs-eq-handle" id="btn-hs-eq-handle" data-hs-tip="Open graphic equalizer controls" aria-label="Toggle Equalizer Drawer"></button>
+                    <button type="button" class="hs-eq-close" id="btn-hs-eq-close" data-hs-tip="Close graphic equalizer controls" aria-label="Close Equalizer" hidden></button>
+                </div>
+
+                <div class="hs-left-drawer-top"></div>
+                <div class="hs-left-drawer-bottom"></div>
+                <div class="hs-left-drawer-right"></div>
+
+                <div class="hs-eq-view" id="hs-eq-view" hidden>
+                    <div class="hs-drwr-bg-left"></div>
+                    <div class="hs-drwr-bg-top"></div>
+                    <div class="hs-drwr-bg-bottom"></div>
+                    <div class="hs-drwr-bg-right"></div>
+
+                    <!-- Balance Horizontal Slider (left:8, top:11, width:71, -100..100) -->
+                    <div class="hs-h-slider" id="hs-balance-slider" style="left:8px; top:11px;" data-hs-tip="Balance: Center">
+                        <div class="hs-h-thumb" id="hs-balance-thumb"></div>
+                    </div>
+                    <span class="hs-lcd-label" style="left:25px; top:22px;">Balance</span>
+
+                    <!-- Volume Horizontal Slider (left:89, top:11, width:71, 0..100) -->
+                    <div class="hs-h-slider" id="hs-volume-slider" style="left:89px; top:11px;" data-hs-tip="Volume: 85%">
+                        <div class="hs-h-thumb" id="hs-volume-thumb"></div>
+                    </div>
+                    <span class="hs-lcd-label" style="left:108px; top:22px;">Volume</span>
+
+                    <!-- 10-Band Vertical Graphic Equalizer Sliders (eq1..eq10, top:44, height:76) -->
+                    <div id="hs-eq-bands-host"></div>
+
+                    <!-- Authentic Underlined "reset" link (left:140, top:127) -->
+                    <button type="button" class="hs-eq-reset" id="btn-hs-eq-reset" data-hs-tip="Reset graphic equalizer controls">reset</button>
+                </div>
+            </div>
+
+            <!-- ==============================================================
+                 2. SLIDING RIGHT EAR: GREEN-LCD PLAYLIST DRAWER (sPlEar)
+                 Exact coordinates: top:86, width:272, height:170, left:277 <-> 488
+                 ============================================================== -->
+            <div class="hs-pl-ear" id="hs-pl-ear">
+                <div class="hs-right-drawer-left"></div>
+                <div class="hs-right-drawer-top"></div>
+                <div class="hs-right-drawer-bottom"></div>
+
+                <div class="hs-right-ear-plate">
+                    <button type="button" class="hs-pl-handle" id="btn-hs-pl-handle" data-hs-tip="Open playlist" aria-label="Toggle Playlist Drawer"></button>
+                    <button type="button" class="hs-pl-close" id="btn-hs-pl-close" data-hs-tip="Close playlist" aria-label="Close Playlist" hidden></button>
+                </div>
+
+                <div class="hs-pl-view" id="hs-pl-view" hidden>
+                    <div class="hs-drwr-bg-left"></div>
+                    <div class="hs-drwr-bg-top"></div>
+                    <div class="hs-drwr-bg-bottom"></div>
+                    <div class="hs-drwr-bg-right" style="left:167px;"></div>
+
+                    <div class="hs-pl-topbar">
+                        <span class="hs-pl-dropdown-label">Now Playing</span>
+                        <button type="button" class="hs-pl-add-mini" id="btn-hs-pl-add" data-hs-tip="Add Audio Tracks">+</button>
+                    </div>
+                    <div class="hs-pl-rows" id="hs-pl-rows"></div>
+                </div>
+            </div>
+
+            <!-- ==============================================================
+                 3. CENTRAL ANDROID HEAD (head.png 234x394 at left:261, top:0)
+                 ============================================================== -->
+            <div class="hs-head-group" id="hs-head-group">
+
+                <!-- Visor Screen & 60fps WMP7 Visualizer (left:9, top:59, 216x158) -->
+                <div class="hs-visor-wrap" id="hs-visor-wrap">
+                    <canvas id="hs-vis-canvas" width="216" height="158"></canvas>
+                    <div class="hs-visor-hud">
+                        <span class="hs-visor-title" id="hs-track-title">HEADSPACE READY</span>
+                        <span class="hs-visor-time" id="hs-time-readout">00:00</span>
+                    </div>
+                </div>
+
+                <!-- Sliding Visualization Chooser Drop Bar (left:30, top:33 -> 59) -->
+                <div class="hs-vis-drop" id="hs-vis-drop">
+                    <button type="button" class="hs-vd-btn prev" id="btn-hs-vis-prev" data-hs-tip="Previous visualization"></button>
+                    <div class="hs-vd-title" id="hs-vis-preset-title">Ambience: Water</div>
+                    <button type="button" class="hs-vd-btn next" id="btn-hs-vis-next" data-hs-tip="Next visualization"></button>
+                    <button type="button" class="hs-vd-btn close" id="btn-hs-vis-close" data-hs-tip="Close visualization chooser"></button>
+                </div>
+
+                <!-- Android Metallic Head Shell (head.png, visor cutout transparent) -->
+                <div class="hs-head-shell"></div>
+
+                <!-- Top Forehead Minimize & Close (left:101, top:4, 29x16) -->
+                <div class="hs-minclose-group">
+                    <button type="button" class="hs-mc-btn min" id="btn-hs-min" data-hs-tip="Close Drawers"></button>
+                    <button type="button" class="hs-mc-btn close" id="btn-hs-close" data-hs-tip="Stop &amp; Reset"></button>
+                </div>
+
+                <!-- Forehead Play Controls Group (left:48, top:31, 144x25) -->
+                <div class="hs-playcontrols-group">
+                    <button type="button" class="hs-pc-btn prev" id="btn-hs-prev" data-hs-tip="Previous"></button>
+                    <button type="button" class="hs-pc-btn play" id="btn-hs-play" data-hs-tip="Play"></button>
+                    <button type="button" class="hs-pc-btn stop" id="btn-hs-stop" data-hs-tip="Stop"></button>
+                    <button type="button" class="hs-pc-btn next" id="btn-hs-next" data-hs-tip="Next"></button>
+                    <button type="button" class="hs-pc-btn vis" id="btn-hs-vis" data-hs-tip="Open visualization chooser"></button>
+                </div>
+
+                <!-- Authentic Pause Button Overlay (left:74, top:32, 23x23) -->
+                <button type="button" class="hs-pause-btn" id="btn-hs-pause" data-hs-tip="Pause" hidden></button>
+
+                <!-- Left Cheek EQ Button (left:15, top:214, 20x19) -->
+                <button type="button" class="hs-eq-btn" id="btn-hs-eq" data-hs-tip="Open graphic equalizer controls"></button>
+
+                <!-- Right Cheek Playlist Button (left:204, top:214, 19x20) -->
+                <button type="button" class="hs-pl-btn" id="btn-hs-pl" data-hs-tip="Open playlist"></button>
+
+                <!-- Mouth Progress / Seek Bar (left:39, top:223, 163x9, borderSize:9) -->
+                <div class="hs-seek-bar" id="hs-seek-bar" data-hs-tip="Seek">
+                    <div class="hs-seek-fill" id="hs-seek-fill"></div>
+                    <div class="hs-seek-thumb" id="hs-seek-thumb"></div>
+                </div>
+
+                <!-- Chin WMP Theme / Tracklist Button (left:101, top:232, 35x31) -->
+                <button type="button" class="hs-theme-btn" id="btn-hs-theme" data-hs-tip="Toggle Right Tracklist"></button>
+
+            </div>
+        </div>
+    </div>
+</main>
+
+<script defer src="js/core/player-shell.js"></script>
+<script defer src="js/headspace/headspace.js"></script>
+</body>
+</html>

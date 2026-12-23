@@ -121,6 +121,7 @@ html, body.launcher-body {
 /* Theme Accent Left Borders */
 .launcher-card.theme-classic   { border-left: 4px solid #60a5fa; }
 .launcher-card.theme-aom       { border-left: 4px solid #f59e0b; }
+.launcher-card.theme-headspace { border-left: 4px solid #77ce07; }
 .launcher-card.theme-alienware { border-left: 4px solid #22d3ee; }
 .launcher-card.theme-corona    { border-left: 4px solid #38bdf8; }
 .launcher-card.theme-boombox   { border-left: 4px solid #cbd5e1; }

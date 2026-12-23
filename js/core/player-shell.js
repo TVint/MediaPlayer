@@ -33,6 +33,14 @@ const PIRATE_PLAYERS_CATALOG = [
         desc: 'Testa d\'oro scolpita di Anubi con portali a 14 frame e sfera cremisi'
     },
     {
+        id: 'headspace',
+        href: 'headspace.html',
+        emoji: '🤖',
+        name: 'HEADSPACE WMP7',
+        year: '2000 // MICROSOFT ANDROID',
+        desc: 'Testa androide con visore visualizzatore e orecchie scorrevoli EQ & Playlist'
+    },
+    {
         id: 'alienware',
         href: 'alienware.html',
         emoji: '👽',
@@ -1094,6 +1102,7 @@ class PirateMobilePlayerShell {
             'hud-track-title',
             'aom-now-title',
             'corona-track-title',
+            'hs-track-title',
             'cd-disc-label-a'
         ];
         titleTargets.forEach((id) => {
